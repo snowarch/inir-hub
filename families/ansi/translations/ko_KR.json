@@ -289,5 +289,13 @@
   "Translate this to %1:": "이것을 %1(으)로 번역해 줘:",
   "Write the name of a program": "프로그램 이름을 쓰세요",
   "Writing…": "쓰는 중…",
-  "Punctuation": "문장 부호"
+  "Punctuation": "문장 부호",
+  "Slats": "블라인드",
+  "Map": "지도",
+  "Tuner": "튜너",
+  "By folder": "폴더순",
+  "By color": "색상순",
+  "Run through": "차례로 보기",
+  "Favorites": "즐겨찾기",
+  "Pictures in order of": "이미지 정렬 기준"
 }

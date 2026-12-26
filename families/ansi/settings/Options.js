@@ -158,6 +158,10 @@ var pages = [
                 when(choice("switcher.scope", "Windows of", [["all", "Every workspace"], ["workspace", "This workspace"]]), "ansi.switcher.look!=none"),
                 system("altSwitcher.useMostRecentFirst", "Last used first", "switch", true)
             ] },
+            { title: "Wallpaper picker", rows: [
+                drawn("gallery", choice("wallpapers.look", "Style", [["slats", "Slats"], ["map", "Map"], ["tuner", "Tuner"], ["list", "List"]])),
+                when(choice("wallpapers.order", "Pictures in order of", [["colour", "Color"], ["folder", "Folder"]]), "ansi.wallpapers.look=map")
+            ] },
             { title: "Notifications", rows: [
                 choice("notifications.position", "Position", [["topRight", "Top right"], ["top", "Top"], ["topLeft", "Top left"], ["bottomRight", "Bottom right"], ["bottom", "Bottom"], ["bottomLeft", "Bottom left"], ["off", "Off"]]),
                 when(level("notifications.maxVisible", "Shown at once", 1, 8, 1), "ansi.notifications.position!=off"),

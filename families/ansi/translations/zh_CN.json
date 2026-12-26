@@ -289,5 +289,13 @@
   "Translate this to %1:": "把这段内容翻译成%1：",
   "Write the name of a program": "输入程序名称",
   "Writing…": "正在书写…",
-  "Punctuation": "标点"
+  "Punctuation": "标点",
+  "Slats": "百叶窗",
+  "Map": "地图",
+  "Tuner": "调台",
+  "By folder": "按文件夹",
+  "By color": "按颜色",
+  "Run through": "依次浏览",
+  "Favorites": "收藏",
+  "Pictures in order of": "图片排序方式"
 }

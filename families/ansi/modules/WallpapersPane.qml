@@ -5,6 +5,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.ansi.style
+import qs.modules.ansi.state
 
 // The folder on the left; on the right the picture under the cursor, written in cells until it is looked at.
 Pane {
@@ -20,11 +21,12 @@ Pane {
     readonly property int listCols: Math.max(24, Math.min(38, Math.floor(root.cols * 0.32)))
     // The catalogs of the web instead of the folder.
     property bool online: false
+    Component.onDestruction: AnsiState.online = false
     onOnlineChanged: if (!root.online) Qt.callLater(() => find.input.forceActiveFocus())
     title: ""
     status: root.online ? Wallhaven.providerName(web.item?.provider ?? "wallhaven") : root.nameOf(root.folder)
     rawStatus: true
-    hints: "⏎ " + Translation.tr("Wear") + "  ^w " + (root.online ? Translation.tr("Folder") + "  ^←→ " + Translation.tr("Source") : Translation.tr("Web") + "  ^r " + Translation.tr("Random")) + "  ^d " + Translation.tr("Dark or light")
+    hints: "⏎ " + Translation.tr("Wear") + "  ^w " + (root.online ? Translation.tr("Folder") + "  ^←→ " + Translation.tr("Source") : Translation.tr("Web") + "  ^r " + Translation.tr("Random")) + "  ^s " + Translation.tr("Style") + "  ^d " + Translation.tr("Dark or light")
 
     function nameOf(path: string): string { return String(path).split("/").pop() }
     function fits(path: string): bool { return root.words.length === 0 || root.nameOf(path).toLowerCase().includes(root.words) }
@@ -46,11 +48,12 @@ Pane {
         const at = root.lines.findIndex(line => line.path === Wallpapers.effectiveWallpaperPath)
         if (at > 0) { root._aimed = true; list.currentIndex = at }
     }
-    Component.onCompleted: { Wallpapers.load(); Wallpapers.generateThumbnail("large"); root.aim() }
+    Component.onCompleted: { root.online = AnsiState.online; Wallpapers.load(); Wallpapers.generateThumbnail("large"); root.aim() }
     onActiveChanged: if (root.active) find.input.forceActiveFocus()
     function key(event: var): bool {
         root._aimed = true
         if (event.modifiers & Qt.ControlModifier && event.key === Qt.Key_W) { root.online = !root.online; return true }
+        if (event.modifiers & Qt.ControlModifier && event.key === Qt.Key_S) { AnsiState.wearGallery(AnsiState.galleries[1]); return true }
         if (root.online) return event.key === Qt.Key_D && event.modifiers & Qt.ControlModifier ? (MaterialThemeLoader.setDarkMode(!Appearance.m3colors.darkmode), true) : web.item?.key(event) ?? false
         if (event.modifiers & Qt.ControlModifier) {
             if (event.key === Qt.Key_R) { Wallpapers.randomFromCurrentFolder(); return true }

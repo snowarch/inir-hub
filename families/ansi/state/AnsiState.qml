@@ -16,7 +16,7 @@ Singleton {
     readonly property bool worn: Plugins.active === "ansi"
     readonly property var ansi: Config.options?.ansi
 
-    // "", "board", "launcher", "leader" (a letter for everything) or "pane" (one module alone, beside the part of the bar that asked for it).
+    // "", "board", "launcher", "leader" (a letter for everything), "gallery" (the wallpapers over the whole screen) or "pane" (one module alone, beside the part of the bar that asked for it).
     property string view: ""
     property string pane: ""
     property string output: ""
@@ -44,20 +44,34 @@ Singleton {
     // A name from the bar, a key or the command line: a view, or any module by its id.
     function known(name: string): bool { return ["board", "launcher", "leader", "power"].includes(name) || ModuleList.has(name) }
     function isOpen(name: string): bool {
+        if (name === "wallpapers" && root.view === "gallery") return true
         return name === "power" ? root.powerOpen : ["board", "launcher", "leader"].includes(name) ? root.view === name : root.view === "pane" && root.pane === name
     }
     function toggle(name: string): void { root.isOpen(name) ? root.close() : root.open(name) }
     function open(name: string): void {
         if (name === "power") { root.view = ""; GlobalStates.sessionOpen = true; return }
         if (["board", "launcher", "leader"].includes(name)) { root.query = ""; root.show(name, "", "", -1, root.edge); return }
-        if (ModuleList.has(name)) root.show("pane", name, "", -1, root.edge)
+        if (ModuleList.has(name)) root.show(root.viewOf(name), name, "", -1, root.edge)
     }
+    function viewOf(name: string): string { return name === "wallpapers" && root.gallery !== "list" ? "gallery" : "pane" }
     function fromBar(name: string, output: string, anchor: real, edge: string): void {
         if (root.isOpen(name) && root.output === output) { root.close(); return }
         if (name === "power") { root.output = output; root.open(name); return }
         if (["board", "launcher", "leader"].includes(name)) root.show(name, "", output, -1, edge)
-        else if (ModuleList.has(name)) root.show("pane", name, output, anchor, edge)
+        else if (ModuleList.has(name)) root.show(root.viewOf(name), name, output, anchor, edge)
     }
+
+    // ── Wallpapers ──────────────────────────────────────────────────────
+    // Ways to go through them: the folder as a list beside the picture, or over the whole screen.
+    readonly property var galleries: ["list", "slats", "map", "tuner"]
+    readonly property var galleryNames: ({ list: Translation.tr("List"), slats: Translation.tr("Slats"), map: Translation.tr("Map"), tuner: Translation.tr("Tuner") })
+    readonly property string gallery: root.galleries.includes(root.ansi?.wallpapers?.look) ? root.ansi.wallpapers.look : "slats"
+    property bool online: false     // the list opens on the catalogs of the web
+    function wearGallery(name: string): void {
+        Config.setNestedValue("ansi.wallpapers.look", name)
+        if (root.isOpen("wallpapers")) root.show(name === "list" ? "pane" : "gallery", "wallpapers", root.output, -1, root.edge)
+    }
+    function browseWeb(): void { root.online = true; root.show("pane", "wallpapers", root.output, -1, root.edge) }
 
     // ── Alt+Tab ─────────────────────────────────────────────────────────
     readonly property var switchers: ["panes", "list", "stack", "line", "none"]
@@ -78,7 +92,7 @@ Singleton {
     function publish(): void {
         if (!root.worn) return
         const clips = root.view === "pane" && root.pane === "clipboard"
-        const walls = root.view === "pane" && root.pane === "wallpapers"
+        const walls = root.isOpen("wallpapers")
         const launcher = root.view === "launcher"
         if (GlobalStates.clipboardOpen !== clips) GlobalStates.clipboardOpen = clips
         if (GlobalStates.wallpaperSelectorOpen !== walls) GlobalStates.wallpaperSelectorOpen = walls

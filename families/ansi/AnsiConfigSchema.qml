@@ -132,6 +132,12 @@ JsonObject {
         property string home: "recent"
         property var usage: ({})
     }
+    property JsonObject wallpapers: JsonObject {
+        // "list", "slats", "map" (all of them at once) or "tuner" (a set with a channel for each).
+        property string look: "slats"
+        // The map goes by "colour" or as the "folder" has them.
+        property string order: "colour"
+    }
     // Alt+Tab, when the shell and not the compositor answers it.
     property JsonObject switcher: JsonObject {
         // "panes", "list", "stack", "line" (the status line turns into them) or "none" (nothing drawn).

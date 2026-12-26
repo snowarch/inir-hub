@@ -20,6 +20,8 @@ Item {
     property real grain: 1
     // A cell of half blocks as so many pixels across, for a picture too small for the grid's.
     property int pixel: 0
+    // How many pixels across it is read at, at most.
+    property int most: 1024
     // The pixels of a `from` on the screen, for one of its own.
     property real density: 1
     property color ground: Tui.bg
@@ -51,7 +53,7 @@ Item {
         retainWhileLoading: true
         fillMode: Image.Stretch
         // An icon is asked for whole: a theme gives back only a corner of one asked for by its width alone.
-        sourceSize: root.see ? Qt.size(Math.round(root.width * 1.5), Math.round(root.width * 1.5)) : Qt.size(Math.min(1024, Math.round(root.width * 1.5)), 0)
+        sourceSize: root.see ? Qt.size(Math.round(root.width * 1.5), Math.round(root.width * 1.5)) : Qt.size(Math.min(root.most, Math.round(root.width * 1.5)), 0)
         mipmap: true
     }
     Loader {

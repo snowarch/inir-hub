@@ -23,7 +23,7 @@ Flow {
 
     // Cells across and down of a sample.
     readonly property var room: ({ palette: [14, 2], accent: [8, 1], frame: [12, 3], title: [17, 3], gauge: [14, 1], graph: [16, 3], digits: [15, 3], clock: [15, 3], picture: [18, 5],
-        colours: [18, 5], cursor: [11, 1], bar: [20, 3], separator: [13, 1], workspaces: [14, 1], dockStyle: [18, 3], dockGround: [18, 3], dockMarks: [18, 3], motion: [18, 5], scene: [16, 5], switcher: [16, 5] })[root.art] ?? [12, 1]
+        colours: [18, 5], cursor: [11, 1], bar: [20, 3], separator: [13, 1], workspaces: [14, 1], dockStyle: [18, 3], dockGround: [18, 3], dockMarks: [18, 3], motion: [18, 5], scene: [16, 5], switcher: [16, 5], gallery: [16, 5] })[root.art] ?? [12, 1]
     readonly property var wave: Array.from({ length: 64 }, (_, i) => 0.42 + 0.3 * Math.sin(i / 4) + 0.2 * Math.sin(i / 1.7))
     rightPadding: 0
     spacing: Tui.cw * 2
@@ -48,7 +48,7 @@ Flow {
                 height: root.room[1] * Tui.ch
                 property string value: tile.value
                 sourceComponent: ({ palette: palette, accent: accent, frame: frame, title: title, gauge: gauge, graph: graph, digits: digits, clock: clock, picture: picture,
-                    colours: colours, cursor: cursor, bar: bar, separator: separator, workspaces: workspaces, dockStyle: dock, dockGround: dock, dockMarks: dock, motion: motion, scene: scene, switcher: switcher })[root.art] ?? null
+                    colours: colours, cursor: cursor, bar: bar, separator: separator, workspaces: workspaces, dockStyle: dock, dockGround: dock, dockMarks: dock, motion: motion, scene: scene, switcher: switcher, gallery: gallery })[root.art] ?? null
                 onLoaded: item.value = Qt.binding(() => tile.value)
             }
             Rectangle {
@@ -145,6 +145,40 @@ Flow {
             model: tab.value === "niri" ? 3 : 0
             Rectangle { required property int index; x: Tui.cw * (0.5 + index * 5); y: tab.u * 3; width: Tui.cw * 5 - 4; height: tab.u * 4; radius: 3; color: Tui.bg; border.width: 1; border.color: Tui.soft }
         }
+    } }
+    // The wallpaper as each picker shows it among others.
+    Component { id: gallery; Sample {
+        id: way
+        readonly property int u: Math.floor(Tui.ch / 2)
+        clip: true
+        Rectangle { anchors.fill: parent; color: Tui.bg }
+        TPicture { visible: way.value === "slats" || way.value === "tuner"; anchors.fill: parent; source: Wallpapers.effectiveWallpaperUrl; kind: Tui.wallpaper; grain: Tui.wallpaperGrain; answers: false }
+        Rectangle { visible: way.value === "slats"; x: Tui.cw * 4 - 2; y: way.u * 5 - 2; width: Tui.cw * 8 + 4; height: way.u * 4.5 + 4; color: Tui.bg; border.width: 1; border.color: Tui.accent }
+        Image { visible: way.value === "slats"; x: Tui.cw * 4; y: way.u * 5; width: Tui.cw * 8; height: way.u * 4.5; source: visible ? Wallpapers.effectiveWallpaperUrl : ""; sourceSize.width: 160; asynchronous: true; fillMode: Image.PreserveAspectCrop }
+        Repeater {
+            model: way.value === "slats" ? [2.5, 1.25, 0.25, 12.5, 14, 15.25] : []
+            Rectangle { required property real modelData; required property int index; x: Tui.cw * modelData; y: way.u * 5 + (index % 3) * 3 + 2; width: Tui.cw * (index % 3 === 0 ? 1 : 0.75); height: way.u * 4.5 - (index % 3) * 6 - 4; color: Tui.hues[index]; border.width: 1; border.color: Tui.bg }
+        }
+        Repeater {
+            model: way.value === "map" ? 40 : 0
+            Rectangle {
+                required property int index
+                readonly property int col: Math.floor(index / 5)
+                x: col * Tui.cw * 2
+                y: Math.round((index % 5) * way.height / 5)
+                width: Tui.cw * 2 - 1
+                height: Math.round(way.height / 5) - 1
+                color: Qt.hsva(col / 8, col === 7 ? 0 : 0.62, 0.95 - (index % 5) * 0.17, 1)
+            }
+        }
+        Rectangle { visible: way.value === "tuner"; x: Tui.cw * 11; y: way.u * 0.75; width: Tui.cw * 4; height: Tui.ch; color: Tui.bg; TText { x: Math.floor(Tui.cw / 2); say: "012"; color: Tui.accent; font.bold: true; elide: Text.ElideNone } }
+        Rectangle { visible: way.value === "tuner"; y: way.height - Tui.ch * 1.5; width: parent.width; height: Tui.ch * 1.5; color: Tui.bg }
+        Repeater {
+            model: way.value === "tuner" ? 16 : 0
+            Rectangle { required property int index; x: index * Tui.cw + 2; width: Tui.cw - 4; height: Math.round(Tui.ch * (index % 5 === 3 ? 1.1 : 0.7)); y: way.height - height - 3; color: index === 8 ? Tui.accent : Tui.hues[(index * 5) % 6] }
+        }
+        Column { visible: way.value === "list"; x: Tui.cw; y: way.u; spacing: Math.round(way.u * 0.7); Repeater { model: [5, 3.5, 5, 4.5]; Rectangle { required property real modelData; required property int index; width: Tui.cw * (index === 1 ? 6 : modelData); height: Math.round(way.u * 1.2); color: index === 1 ? Tui.accent : Tui.dim } } }
+        TPicture { visible: way.value === "list"; x: Tui.cw * 8; y: way.u; width: Tui.cw * 7; height: way.height - way.u * 2; source: Wallpapers.effectiveWallpaperUrl; answers: false }
     } }
     Component { id: colours; Sample { id: inks; TPicture { anchors.fill: parent; source: Wallpapers.effectiveWallpaperUrl; colours: inks.value || "own"; answers: false } } }
     Component { id: cursor; Sample { id: block; TText { id: typed; x: Tui.cw * 2; say: "$ ls"; color: Tui.soft } TCursor { x: Tui.cw * 7; y: Tui.lead; kind: block.value; running: false } } }

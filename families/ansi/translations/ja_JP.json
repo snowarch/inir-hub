@@ -289,5 +289,13 @@
   "Translate this to %1:": "これを%1に翻訳してください:",
   "Write the name of a program": "プログラム名を入力",
   "Writing…": "書いています…",
-  "Punctuation": "記号"
+  "Punctuation": "記号",
+  "Slats": "ブラインド",
+  "Map": "マップ",
+  "Tuner": "チューナー",
+  "By folder": "フォルダー順",
+  "By color": "色順",
+  "Run through": "順に表示",
+  "Favorites": "お気に入り",
+  "Pictures in order of": "画像の並び順"
 }

@@ -7,6 +7,7 @@ import qs.modules.ansi.style
 import qs.modules.ansi.state
 import qs.modules.ansi.bar
 import qs.modules.ansi.board
+import qs.modules.ansi.gallery
 import qs.modules.ansi.launcher
 import qs.modules.ansi.modules
 
@@ -33,8 +34,8 @@ Scope {
             screen: Quickshell.screens.find(screen => screen.name === root.heldOutput) ?? Quickshell.screens[0]
             namespace: "ansi-stage"
             shown: root.held.length > 0
-            veil: AnsiState.view === "pane" || AnsiState.view === "leader" ? 0 : Tui.clamp(Number(window.board?.veil ?? 0.3), 0, 0.9)
-            blurs: root.held === "board" ? boardRegions : root.held === "launcher" ? (launcher.item?.blurs ? [launcher.item.region] : []) : root.held === "leader" ? (leader.item?.blurs ? [leader.item.region] : []) : pane.item?.blurs ? [pane.item.region] : []
+            veil: AnsiState.view === "pane" || AnsiState.view === "leader" || AnsiState.view === "gallery" && AnsiState.gallery !== "map" ? 0 : Tui.clamp(Number(window.board?.veil ?? 0.3), 0, 0.9)
+            blurs: root.held === "board" ? boardRegions : root.held === "gallery" ? gallery.item?.blurs ?? [] : root.held === "launcher" ? (launcher.item?.blurs ? [launcher.item.region] : []) : root.held === "leader" ? (leader.item?.blurs ? [leader.item.region] : []) : pane.item?.blurs ? [pane.item.region] : []
             readonly property var boardRegions: board.item ? board.item.reveals.filter(item => item.blurs).map(item => item.region) : []
             onDismissed: AnsiState.close()
 
@@ -74,6 +75,14 @@ Scope {
                 width: Tui.snapW(window.width - Tui.cw * 2)
                 height: window.roomHeight - (AnsiBars.on("bottom", window.output) ? 0 : Math.round(Tui.ch / 2))
                 sourceComponent: LeaderStrip { open: window.asked && root.view === "leader"; onFinished: AnsiState.close() }
+                onLoaded: item.forceActiveFocus()
+            }
+            Loader {
+                id: gallery
+                active: root.held === "gallery"
+                focus: active
+                anchors.fill: parent
+                sourceComponent: AnsiGallery { focus: true; open: window.asked && root.view === "gallery"; top0: window.roomTop; bottom0: window.roomBottom; onFinished: AnsiState.close() }
                 onLoaded: item.forceActiveFocus()
             }
             Loader {
@@ -119,7 +128,7 @@ Scope {
                     }
                 }
             }
-            TScan { anchors.fill: parent; visible: strength > 0 && window.asked && root.held !== "pane" }
+            TScan { anchors.fill: parent; visible: strength > 0 && window.asked && root.held !== "pane" && root.held !== "gallery" }
         }
     }
 }
