@@ -50,7 +50,12 @@ Item {
         return root.same(said.label, root.title) || root.echoes(said.label, root.title) || root.enabler(said) || about.length === 0 ? Translation.tr(about)
             : Translation.tr(String(said.label)) + " · " + Translation.tr(about)
     }
-    readonly property var retained: ({ note: "", on: true })
+    readonly property var retained: ({ note: "", on: true, locked: false })
+    readonly property bool locked: {
+        if (!root.reading) return root.retained.locked
+        root.retained.locked = root.masterSwitch && PrismModel.locked(root.master)
+        return root.retained.locked
+    }
     readonly property string note: {
         if (!root.reading) return root.retained.note
         const _ = PrismModel.revision
@@ -126,7 +131,7 @@ Item {
         anchors.right: parent.right
         y: Math.max(0, Math.round((name.implicitHeight - height) / 2))
         checked: root.on
-        enabled: root.masterSwitch && !PrismModel.locked(root.master)
+        enabled: root.masterSwitch && !root.locked
         onToggled: value => PrismModel.write(root.master, value)
     }
 }
