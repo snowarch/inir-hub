@@ -12,12 +12,35 @@ Canvas {
     // Hangs from the top instead of standing on the floor.
     property bool upside: false
 
-    readonly property var palette: [root.tone, Tui.green, Tui.yellow, Tui.red, Tui.track, root.heat, root.kind, Tui.cw, Tui.ch, root.most]
-    onPaletteChanged: root.requestPaint()
-    onValuesChanged: root.requestPaint()
-    onWidthChanged: root.requestPaint()
-    onHeightChanged: root.requestPaint()
-    onVisibleChanged: if (root.visible) root.requestPaint()
+    readonly property var palette: [root.tone, Tui.green, Tui.yellow, Tui.red, Tui.track, root.heat, root.kind, Tui.cw, Tui.ch, root.width, root.height]
+    onPaletteChanged: root.redraw()
+    onValuesChanged: root.weigh()
+    onMostChanged: root.weigh()
+    onVisibleChanged: root.redraw()
+
+    // It is painted when a dot of it changes, thirty times a second at most, and never unseen: a sound sends sixty
+    // readings a second, and asking for a paint out of sight still redraws the whole window.
+    readonly property bool dots: root.kind === "braille" || root.kind === "line"
+    readonly property int up: root.dots ? 4 : 8
+    property var levels: []
+    property bool late: false
+    Timer { id: pace; interval: 33; onTriggered: if (root.late) { root.late = false; root.weigh() } }
+    function redraw(): void { root.levels = []; if (root.visible) { root.weigh(); root.requestPaint() } }
+    function weigh(): void {
+        if (!root.visible) return
+        if (pace.running && root.levels.length > 0) { root.late = true; return }
+        const count = Tui.cols(root.width) * (root.dots ? 2 : 1), most = Tui.rows(root.height) * root.up
+        const list = root.values ?? [], from = list.length - count, top_ = root.most > 0 ? root.most : 1
+        const now = []
+        for (let i = 0; i < count; i++) {
+            const v = Number(list[from + i])
+            now.push(isNaN(v) ? 0 : Math.max(0, Math.min(most, Math.round(v / top_ * most))))
+        }
+        if (now.length === root.levels.length && now.every((level, i) => level === root.levels[i])) return
+        root.levels = now
+        root.requestPaint()
+        pace.restart()
+    }
 
     onPaint: {
         const ctx = getContext("2d")
@@ -25,20 +48,14 @@ Canvas {
         const cols = Tui.cols(root.width)
         const rows = Tui.rows(root.height)
         if (cols < 1 || rows < 1) return
-        const dots = root.kind === "braille" || root.kind === "line"
+        const dots = root.dots
         const across = dots ? 2 : 1
-        const up = dots ? 4 : 8
+        const up = root.up
         const wide = Tui.cw / across
         const tall = Tui.ch / up
         const count = cols * across
         const levels = rows * up
-        const list = Array.from(root.values ?? [])
-        const from = list.length - count
-        const top_ = root.most > 0 ? root.most : 1
-        const levelAt = i => {
-            const v = Number(list[from + i])
-            return isNaN(v) ? 0 : Math.max(0, Math.min(levels, Math.round(v / top_ * levels)))
-        }
+        const levelAt = i => root.levels[i] ?? 0
         const colourAt = row => {
             const share = row / Math.max(1, levels - 1)
             return !root.heat ? root.tone : share > 0.8 ? Tui.red : share > 0.5 ? Tui.yellow : Tui.green

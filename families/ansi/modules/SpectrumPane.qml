@@ -26,7 +26,7 @@ Pane {
         kind: root.look
         most: Math.max(1, CavaService.normalizationCeiling)
         values: {
-            const points = CavaService.points ?? []
+            const points = root.wanted ? CavaService.points ?? [] : []
             if (points.length === 0) return []
             const want = root.bars
             const out = []
