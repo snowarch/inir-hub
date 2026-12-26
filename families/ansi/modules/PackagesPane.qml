@@ -63,7 +63,14 @@ Pane {
             end: !item ? "" : !root.finding ? (item.from ? item.from + " → " : "") + item.to : item.version + "  " + item.repo
         }
     }
-    TText { anchors.centerIn: list; visible: root.lines.length === 0; label: true; say: root.busy ? Translation.tr("Searching…") : root.finding ? Translation.tr("Nothing like that") : Updates.known ? Translation.tr("Up to date") : Translation.tr("Write the name of a program"); color: Tui.dim }
+    TEmpty {
+        anchors.centerIn: list
+        visible: root.lines.length === 0
+        cols: root.cols
+        rows: Tui.rows(list.height)
+        say: root.busy ? Translation.tr("Searching…") : root.finding ? Translation.tr("Nothing like that") : Updates.known ? Translation.tr("Up to date") : Translation.tr("Write the name of a program")
+        drawing: root.busy ? "" : root.finding ? "ghost" : Updates.known ? "check" : "box"
+    }
     TText {
         visible: root.told && root.here !== null
         y: parent.height - Tui.ch * 2

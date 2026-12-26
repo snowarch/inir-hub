@@ -35,6 +35,28 @@ FocusScope {
         if (next >= 0) list.currentIndex = next
         return true
     }
+    // In a short one each row has a letter of its own, lit in its words: that of a word if it is free, or any other. The four
+    // that walk a list keep doing so.
+    readonly property var hots: {
+        if (root.tall) return []
+        const taken = { h: true, j: true, k: true, l: true }
+        return root.rows.map(row => {
+            if (!root.able(row) || row.back) return -1
+            const words = String(row.text ?? "").toLowerCase()
+            const free = at => /[^\s\d!-\/:-@\[-`{-~\u2e80-\uffff]/.test(words[at]) && !taken[words[at]] && !/[\u2e80-\uffff]/.test(words.slice(0, at))
+            const all = Array.from({ length: Math.min(words.length, 40) }, (_, at) => at).filter(free)
+            const plain = all.filter(at => words[at] >= "a" && words[at] <= "z")      // on every Latin keyboard
+            const good = plain.length > 0 ? plain : all
+            const at = good.find(at => at === 0 || words[at - 1] === " ") ?? good[0] ?? -1
+            if (at >= 0) taken[words[at]] = true
+            return at
+        })
+    }
+    function press(text: string): bool {
+        const at = text.length === 0 ? -1 : root.hots.findIndex((hot, i) => hot >= 0 && String(root.rows[i].text).toLowerCase()[hot] === text.toLowerCase())
+        if (at >= 0) root.take(root.rows[at])
+        return at >= 0
+    }
     function point(at: int): void { if (at >= 0 && at < root.rows.length) { list.currentIndex = at; list.positionViewAtIndex(at, ListView.Center) } }
 
     readonly property int cols: Math.max(14, Math.min(46, root.rows.reduce((most, row) => Math.max(most, String(row.text ?? "").length + (row.sub || row.handle ? 3 : 0)), root.title.length) + (root.marks ? 4 : 0) + (root.images ? 3 : 0) + 3))
@@ -56,7 +78,7 @@ FocusScope {
     focus: true
     Keys.onPressed: event => {
         if (event.key === Qt.Key_Escape) { if (root.here) root.take({ back: true }); else root.finished(); event.accepted = true; return }
-        if (!(event.modifiers & (Qt.ControlModifier | Qt.AltModifier)) && root.seek(event.text)) { event.accepted = true; return }
+        if (!(event.modifiers & (Qt.ControlModifier | Qt.AltModifier)) && (root.seek(event.text) || root.press(event.text))) { event.accepted = true; return }
         if ((event.key === Qt.Key_Left || event.key === Qt.Key_H) && root.here) { root.take({ back: true }); event.accepted = true; return }
         if ((event.key === Qt.Key_Right || event.key === Qt.Key_L) && (root.rows[list.currentIndex]?.sub || root.rows[list.currentIndex]?.handle)) { root.take(root.rows[list.currentIndex]); event.accepted = true; return }
         event.accepted = list.key(event)
@@ -91,6 +113,7 @@ FocusScope {
                     list: list
                     label: cell.entry.raw !== true
                     words: String(cell.entry.text ?? "")
+                    hot: root.hots[cell.index] ?? -1
                     lead: root.marks && cell.entry.on !== undefined ? (cell.entry.on ? "[x]" : "[ ]") : root.marks ? "   " : ""
                     leadTone: cell.entry.on ? Tui.accent : Tui.dim
                     tone: cell.entry.enabled === false ? Tui.dim : cell.entry.danger ? Tui.red : Tui.fg

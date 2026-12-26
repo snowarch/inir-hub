@@ -20,6 +20,7 @@ Pane {
     readonly property var away: Array.from(MinimizedWindows.minimizedIds ?? []).map(id => (NiriService.windows ?? []).find(win => win.id === id)).filter(win => win)
     status: String((NiriService.windows ?? []).length)
     wants: Math.max(3, root.lines.length)
+    drawing: "window"
     empty: root.lines.length === 0 ? Translation.tr("No windows") : ""
     hints: "⏎ " + Translation.tr("Go") + "  m " + Translation.tr("Minimize") + "  x " + Translation.tr("Close") + "  1-9 " + Translation.tr("Workspace")
 

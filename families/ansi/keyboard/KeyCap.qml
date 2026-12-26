@@ -35,7 +35,9 @@ OskKey {
             anchors.horizontalCenter: parent.horizontalCenter
             y: Math.round((parent.height - Tui.ch) / 2)
             elide: Text.ElideNone
-            readonly property string said: root.isBackspace ? "←" : root.isEnter ? "↵" : root.shape === "space" ? "␣"
+            // The arrows some layouts write are not in the typeface.
+            readonly property string said: word.replace(/[⇦⇨⇧⇩]/g, sign => ({ "⇦": "←", "⇨": "→", "⇧": "↑", "⇩": "↓" })[sign])
+            readonly property string word: root.isBackspace ? "←" : root.isEnter ? "↵" : root.shape === "space" ? "␣"
                 : root.toggled && root.keyData.labelToggled ? root.keyData.labelToggled
                 : Ydotool.shiftMode === 2 ? root.keyData.labelCaps || root.keyData.labelShift || root.keyData.label
                 : Ydotool.shiftMode === 1 ? root.keyData.labelShift || root.keyData.label : root.keyData.label

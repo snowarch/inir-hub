@@ -24,6 +24,7 @@ Pane {
     rawStatus: true
     hints: root.policy === 0 ? "" : root.asking.length > 0 ? "esc " + Translation.tr("Back")
         : (Ai.busy ? "^s " + Translation.tr("Stop") : "^n " + Translation.tr("New chat")) + "  ^o " + Translation.tr("Model") + "  ^l " + Translation.tr("Chats") + "  ^k " + Translation.tr("API key")
+    drawing: "robot"
     empty: root.policy === 0 ? Translation.tr("The assistant is off") : ""
     cure: Translation.tr("Turn on")
     onCured: Config.setNestedValue("policies.ai", 1)
@@ -131,14 +132,13 @@ Pane {
             }
         }
     }
-    TText {
+    TEmpty {
         anchors.centerIn: parent
         visible: talk.visible && root.turns.length === 0 && !Ai.currentModelReady
-        width: root.width
-        horizontalAlignment: Text.AlignHCenter
-        label: true
+        cols: root.cols
+        rows: root.rows - 4
         say: Translation.tr("No model is connected yet: ^o picks one, ^k takes its key")
-        color: Tui.dim
+        drawing: "robot"
     }
     // Nothing said yet: what was copied last is usually what the question is about.
     Column {
@@ -173,7 +173,7 @@ Pane {
             end: item && !item.ready ? Tui.say(Translation.tr("Needs a key")) : ""
         }
     }
-    TText { anchors.centerIn: list; visible: list.visible && root.found.length === 0; label: true; say: root.asking === "chat" ? Translation.tr("No saved chats") : Translation.tr("Nothing like that"); color: Tui.dim }
+    TEmpty { anchors.centerIn: list; visible: list.visible && root.found.length === 0; cols: root.cols; rows: Tui.rows(list.height); say: root.asking === "chat" ? Translation.tr("No saved chats") : Translation.tr("Nothing like that"); drawing: "ghost" }
     TField {
         id: line
         visible: root.policy > 0 && !root.desk

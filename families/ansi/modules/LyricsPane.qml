@@ -12,6 +12,7 @@ Pane {
     onWantedChanged: root.wanted ? LyricsService.subscribe(root) : LyricsService.unsubscribe(root)
     Component.onCompleted: if (root.wanted) LyricsService.subscribe(root)
     Component.onDestruction: LyricsService.unsubscribe(root)
+    drawing: "mic"
     empty: root.lines.length === 0 ? Translation.tr(MprisController.activePlayer ? "No lyrics for this song" : "Nothing playing") : ""
     ListView {
         id: list

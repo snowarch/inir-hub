@@ -19,7 +19,7 @@ Pane {
     property bool lost: false
     readonly property int score: Math.max(0, root.body.length - 4)
     status: root.score + " / " + root.best
-    hints: "←↑↓→  space " + (root.going ? Translation.tr("Pause") : Translation.tr("Play"))
+    hints: "←↑↓→  ␣ " + (root.going ? Translation.tr("Pause") : Translation.tr("Start"))
     onActiveChanged: if (!root.active) root.going = false
     onAcrossChanged: root.lay()
     onDownChanged: root.lay()

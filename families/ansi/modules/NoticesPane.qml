@@ -11,10 +11,10 @@ Pane {
     readonly property var log: Array.from(Notifications.list ?? []).slice().sort((a, b) => b.time - a.time)
     readonly property var here: root.log[list.currentIndex] ?? null
     status: Notifications.silent ? Translation.tr("Silenced") : root.log.length > 0 ? String(root.log.length) : ""
-    wants: root.log.length === 0 ? 9 : Math.min(19, root.log.length * 2 + 1)
+    wants: Math.min(19, root.log.length * 2 + 1)
     empty: root.log.length === 0 ? Translation.tr("No notifications") : ""
-    emptyArt: [".-------------.", "|\\           /|", "| \\   ___   / |", "|  '-'   '-'  |", "| /         \\ |", "'-------------'"]
-    hints: "⏎ " + Translation.tr("Open") + "  x " + Translation.tr("Dismiss") + "  c " + Translation.tr("Clear all") + "  s " + Translation.tr("Silence")
+    drawing: "bell"
+    hints: "⏎ " + Translation.tr("Open") + "  x " + Translation.tr("Dismiss") + "  c " + Translation.tr("Clear all") + "  s " + Translation.tr("Mute")
     readonly property bool wanted: root.live && root.visible
     onWantedChanged: if (root.wanted) Notifications.markAllRead()
     Component.onCompleted: { Notifications.ensureInitialized(); if (root.wanted && !root.desk) Notifications.markAllRead() }

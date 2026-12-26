@@ -1,4 +1,14 @@
 {
+  "C changes its colour.": "C-p qalipaataa allanngortittarpaa.",
+  "Frame and colours of its own": "Nammineq sinaa qalipaataalu",
+  "Palette colours": "Qalipaatit katersukkat",
+  "The palette as it came": "Qalipaatit aallaqqaataanni",
+  "Colour by element": "Qalipaat immikkoortumut",
+  "Quiet words": "Oqaatsit nipaatsut",
+  "Selected row": "Titarneq toqqagaq",
+  "Each surface": "Qaavi tamaasa",
+  "Mix": "Akuleruk",
+  "Lightness": "Qaamassusia",
   "Update all": "Tamaasa nutarterikkit",
   "Framed": "Frame-ilik",
   "Headlines": "Qulequtat",
@@ -314,14 +324,5 @@
   "Options you made yours: %1. We only hold the desktop up by now.": "Toqqagassat pigilikkatit: %1. Uagut desktop tigummiinnarparput.",
   "Everything inside": "Imarisai tamaasa",
   "Complete the path": "Aqqut naammassiuk",
-  "C changes its colour.": "C-p qalipaataa allanngortittarpaa.",
-  "Frame and colours of its own": "Nammineq sinaa qalipaataalu",
-  "Palette colours": "Qalipaatit katersukkat",
-  "The palette as it came": "Qalipaatit aallaqqaataanni",
-  "Colour by element": "Qalipaat immikkoortumut",
-  "Quiet words": "Oqaatsit nipaatsut",
-  "Selected row": "Titarneq toqqagaq",
-  "Each surface": "Qaavi tamaasa",
-  "Mix": "Akuleruk",
-  "Lightness": "Qaamassusia"
+  "Pairing…": "Attaveqarpoq…"
 }

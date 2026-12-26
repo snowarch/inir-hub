@@ -75,6 +75,13 @@ FocusScope {
     onOpenChanged: if (root.open) root.begin()
     Component.onCompleted: if (root.open) root.begin()
     Component.onDestruction: LauncherSearch.query = ""
+    // What a line can start with to be read as something else.
+    readonly property var signs: {
+        const by = Config.options?.search?.prefix
+        return [[by?.app ?? ">", Translation.tr("Apps")], [by?.math ?? "=", Translation.tr("Math")], [by?.shellCommand ?? "$", Translation.tr("Command")],
+            [by?.webSearch ?? "?", Translation.tr("Web")], [by?.emojis ?? ":", Translation.tr("Emoji")], [by?.clipboard ?? ";", Translation.tr("Clipboard")]]
+    }
+    function write(text: string): void { line.text = text; LauncherSearch.query = text; line.input.forceActiveFocus() }
     function begin(): void {
         line.text = AnsiState.query
         LauncherSearch.query = AnsiState.query
@@ -84,7 +91,7 @@ FocusScope {
     function use(row: var): void {
         if (!row) return
         // The word is there; what it needs is still to be written.
-        if (row.fill) { line.text = row.fill; LauncherSearch.query = row.fill; return }
+        if (row.fill) { root.write(row.fill); return }
         if (row.kind === "app" && row.id) {
             const counts = Object.assign({}, root.usage)
             counts[row.id] = (counts[row.id] ?? 0) + 1
@@ -125,7 +132,9 @@ FocusScope {
             padX: 0
             title: Translation.tr("Run")
             status: root.rows.length + "/" + (AppSearch.list.length + root.windows.length)
-            footerRight: (Config.options?.ansi?.board?.hints ?? true) ? "> app  = sum  $ sh  ? web  : emoji  ; clip" : ""
+            footerRight: (Config.options?.ansi?.board?.hints ?? true) ? Tui.say(root.signs.map(sign => sign.join(" ")).join("  ")) : ""
+            pressable: true
+            onHinted: (words, sign) => root.write(sign)
 
             TField {
                 id: line
@@ -195,12 +204,13 @@ FocusScope {
                     }
                 }
             }
-            TText {
+            TEmpty {
                 anchors.centerIn: list
                 visible: root.rows.length === 0 && root.words.length > 0 && LauncherSearch.settledQuery === LauncherSearch.query
-                label: true
+                cols: Tui.cols(list.width)
+                rows: Tui.rows(list.height)
                 say: Translation.tr("Nothing like that")
-                color: Tui.dim
+                drawing: "ghost"
             }
 
             Rectangle { visible: reveal.wide; x: reveal.listCols * Tui.cw + Math.floor(Tui.cw / 2); y: list.y; width: 1; height: list.height; color: Tui.line }
@@ -229,6 +239,13 @@ FocusScope {
                     source: preview.rested ? AppSearch.resolveIcon(preview.rested.icon ?? "", "application-x-executable") : ""
                     grain: 0.5
                     see: true
+                }
+                // One without a picture stands by its letter.
+                TBig {
+                    visible: art.visible && preview.rested !== null && (art.source.toString().length === 0 || art.failed)
+                    text: visible ? String(preview.rested.name ?? "").slice(0, 1) : ""
+                    anchors.centerIn: art
+                    size: 2
                 }
                 TBig {
                     id: sum

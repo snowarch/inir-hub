@@ -37,6 +37,7 @@ Pane {
         return entry.event.allDay ? "--:--" : Qt.locale().toString(entry.event.at, "HH:mm")
     }
     status: root.events.length > 0 ? String(root.events.length) : ""
+    drawing: "palm"
     empty: root.events.length === 0 ? Translation.tr("Nothing coming up") : ""
     wants: Math.max(4, Math.min(16, root.lines.length))
     hints: "↑↓ " + Translation.tr("Move")

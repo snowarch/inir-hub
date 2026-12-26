@@ -9,6 +9,7 @@ import qs.modules.ansi.style
 import qs.modules.ansi.state
 import qs.modules.ansi.modules
 import "../state/Layouts.js" as Layouts
+import "../style/KeySigns.js" as KeySigns
 
 // The tiled board: the panes of one page, tiled as its tree says, and the status line under them. The keys go to the pane
 // in focus; in edit mode they move, split, close and change panes instead.
@@ -130,6 +131,8 @@ FocusScope {
         case "[": root.turn(-1); return true
         case "]": root.turn(1); return true
         }
+        const page = event.text >= "1" && event.text <= "9" ? Number(event.text) - 1 : -1
+        if (page >= 0 && page < AnsiState.pages.length) { root.at = 0; AnsiState.setPage(page); return true }
         return false
     }
     FocusScope {
@@ -313,11 +316,13 @@ FocusScope {
         Row {
             anchors.right: parent.right
             TText {
+                id: told
                 visible: (Config.options?.ansi?.board?.hints ?? true) && root.cols >= 96
                 elide: Text.ElideNone
                 say: Tui.say(root.editing ? Translation.tr("Arrows move") + "  " + Translation.tr("Shift resize") + "  n " + Translation.tr("New page") + "  r " + Translation.tr("Rename") + "  d " + Translation.tr("Delete page")
-                    : "tab " + Translation.tr("Next pane") + "  z " + Translation.tr("Zoom") + "  [ ] " + Translation.tr("Page")) + "  "
+                    : "tab " + Translation.tr("Next pane") + "  z " + Translation.tr("Zoom") + (AnsiState.pages.length > 1 ? "  1-" + AnsiState.pages.length + " " + Translation.tr("Page") : "")) + "  "
                 color: Tui.dim
+                THints { anchors.fill: parent; words: told.say; onHinted: (words, sign) => { const press = KeySigns.event(sign); if (press) root.pressed(press) } }
             }
             TButton { focusable: false; hot: "e"; label: root.editing ? Translation.tr("Done") : Translation.tr("Edit"); on: root.editing; onClicked: { root.editing = !root.editing; root.take() } }
         }

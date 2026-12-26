@@ -31,6 +31,7 @@ Pane {
     }
     status: Boolean(root.pick("hideLocation", false)) ? "" : Weather.visibleCity
     rawStatus: true
+    drawing: "cloud"
     empty: !Weather.enabled ? Translation.tr("Weather is off") : !root.known ? Translation.tr("No weather yet") : ""
     hints: "r " + Translation.tr("Refresh")
     function key(event: var): bool {

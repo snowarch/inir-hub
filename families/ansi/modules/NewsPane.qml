@@ -11,6 +11,7 @@ Pane {
     readonly property var lines: Array.from(NewsService.articles ?? [])
     readonly property string topicName: root.topic < 0 ? "" : NewsService.topics[root.topic]
     status: NewsService.loading ? Translation.tr("Reading…") : root.topic < 0 ? Translation.tr("Headlines") : Translation.tr(root.topicName.charAt(0) + root.topicName.slice(1).toLowerCase())
+    drawing: NewsService.loading ? "" : "antenna"
     empty: root.lines.length > 0 ? "" : NewsService.loading ? Translation.tr("Reading…") : NewsService.lastError.length > 0 ? NewsService.lastError : Translation.tr("No news")
     hints: "⏎ " + Translation.tr("Open") + "  ←→ " + Translation.tr("Topic") + "  r " + Translation.tr("Refresh")
     function read(): void { root.topic < 0 ? NewsService.fetch("top", "") : NewsService.fetch("topic", root.topicName) }

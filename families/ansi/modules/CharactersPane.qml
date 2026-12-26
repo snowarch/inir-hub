@@ -134,7 +134,7 @@ Pane {
             TText { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideNone; say: cell.item?.sign ?? ""; color: cell.on ? Tui.inkOnAccent : Tui.fg }
         }
     }
-    TText { anchors.centerIn: grid; visible: root.signs.length === 0; label: true; say: Translation.tr("Nothing like that"); color: Tui.dim }
+    TEmpty { anchors.centerIn: grid; visible: root.signs.length === 0; cols: root.cols; rows: Tui.rows(grid.height); say: Translation.tr("Nothing like that"); drawing: "ghost" }
     TText {
         visible: !root.desk && root.here !== null
         y: parent.height - Tui.ch

@@ -1,4 +1,9 @@
 {
+  "Enter copies it": "Enter-ip nuutsinneqassaaq",
+  "Work out sums": "Naatsorsuutit suliakkit",
+  "Sums, units and currencies": "Naatsorsuutit, uuttuutit aningaasallu",
+  "Calculator page": "Naatsorsuutip quppernera",
+  "What you work out stays here": "Naatsorsukkatit maani uninngasarput",
   "Top tabs": "Top tabs",
   "Choose the edge the glass bar sits on and how it meets it.": "Glass bar sit-anersoq edge toqqaruk, aamma qanoq attaveqarnersoq.",
   "Lock every widget": "Widget-it tamaasa parnaarukkit",
@@ -254,10 +259,5 @@
   "A page of the dashboard": "Dashboard-imi qupperneq ammaruk",
   "Star": "Ulloriaq",
   "Sun": "Seqineq",
-  "Weather unavailable": "Sila pissarsiarineqarsinnaanngilaq",
-  "Enter copies it": "Enter-ip nuutsinneqassaaq",
-  "Work out sums": "Naatsorsuutit suliakkit",
-  "Sums, units and currencies": "Naatsorsuutit, uuttuutit aningaasallu",
-  "Calculator page": "Naatsorsuutip quppernera",
-  "What you work out stays here": "Naatsorsukkatit maani uninngasarput"
+  "Weather unavailable": "Sila pissarsiarineqarsinnaanngilaq"
 }

@@ -15,7 +15,8 @@ Pane {
     property string answer: ""
     property bool lacking: false
     readonly property string last: String(root.tape[root.tape.length - 1]?.is ?? "0")
-    hints: "⏎ " + Translation.tr("Keep") + "  ^c " + Translation.tr("Copy") + "  ^x " + Translation.tr("Clear")
+    hints: "⏎ " + Translation.tr("Save") + "  ^c " + Translation.tr("Copy") + "  ^x " + Translation.tr("Clear")
+    drawing: "box"
     empty: root.lacking ? Translation.tr("It needs qalc, from the package libqalculate") : ""
     onActiveChanged: if (root.active) line.input.forceActiveFocus()
     function work(): void { root.answer = ""; if (line.text.trim().length > 0) wait.restart(); else wait.stop() }
@@ -57,6 +58,7 @@ Pane {
             if (event.key === Qt.Key_X) { Config.setNestedValue("ansi.calculator.tape", []); return true }
             return false
         }
+        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { root.keep(); return true }
         if ([Qt.Key_Up, Qt.Key_Down, Qt.Key_PageUp, Qt.Key_PageDown].includes(event.key)) return list.key(event)
         if (event.text.length > 0 && event.text >= " ") { line.input.forceActiveFocus(); line.input.insert(line.input.length, event.text); return true }
         return false

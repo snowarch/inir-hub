@@ -14,10 +14,11 @@ Pane {
     Component.onCompleted: root.read()
     Connections { target: ScreenTime; function onDataChanged(): void { root.read() } }
     status: root.total > 0 ? ScreenTime.formatDuration(root.total) : ""
+    drawing: "hourglass"
     empty: !ScreenTime.enabled ? Translation.tr("Screen time is off") : root.apps.length === 0 ? Translation.tr("Nothing counted yet") : ""
     cure: ScreenTime.enabled ? "" : Translation.tr("Turn on")
     onCured: Config.setNestedValue("screenTime.enable", true)
-    wants: root.empty.length > 0 ? 5 : Math.min(14, root.apps.length)
+    wants: Math.min(14, root.apps.length)
     Column {
         width: parent.width
         Repeater {

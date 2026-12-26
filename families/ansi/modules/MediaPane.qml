@@ -29,7 +29,7 @@ Pane {
     empty: root.player ? "" : SongRec.running ? Translation.tr("Listening…") : root.named.length > 0 ? root.named : Translation.tr("Nothing playing")
     cure: root.player || root.desk ? "" : SongRec.running ? Translation.tr("Stop") : Translation.tr("Name this song")
     onCured: root.listen()
-    emptyArt: [".------------------.", "| .--------------. |", "| | A  iNiR C-60 | |", "| |  (*)====(*)  | |", "| '--------------' |", "|   o  .____.  o   |", "'-----/------\\-----'"]
+    drawing: "cassette"
     rawStatus: true
     status: !root.player ? "" : SongRec.running ? Tui.say(Translation.tr("Listening…")) : MprisController.playerDisplayName(root.player)
     hints: "␣ " + Translation.tr("Play") + "  n/p " + Translation.tr("Next, previous") + "  ←→ " + Translation.tr("Seek") + "  r " + Translation.tr("Name this song")

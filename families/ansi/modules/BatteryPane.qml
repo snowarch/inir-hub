@@ -19,6 +19,7 @@ Pane {
     readonly property bool slim: root.cols < 28
     readonly property bool lasts: Boolean(root.pick("showTime", true)) && root.remaining > 0
     readonly property bool lit: !root.slim && Number.isFinite(Number(root.screen?.brightness))
+    drawing: "plug"
     empty: !Battery.available && root.slim ? Translation.tr("This computer has no battery") : ""
     wants: (Battery.available ? 5 : 0) + (root.profiles ? 1 : 0) + (root.lit ? 2 : 0) + 2
     hints: "←→ " + Translation.tr("Profile") + (root.lit ? "  +/- " + Translation.tr("Brightness") : "")

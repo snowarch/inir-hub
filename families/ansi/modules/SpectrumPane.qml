@@ -25,11 +25,12 @@ Pane {
             return out
         }
     }
-    TText {
+    TEmpty {
         anchors.centerIn: parent
         visible: !root.quiet && !sound.audioSignalActive
-        label: true
+        cols: root.cols
+        rows: root.rows - 1
         say: Translation.tr("Silence")
-        color: Tui.dim
+        drawing: "speaker"
     }
 }

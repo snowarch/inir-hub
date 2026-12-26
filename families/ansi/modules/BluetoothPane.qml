@@ -12,11 +12,12 @@ Pane {
         .sort((a, b) => (b.connected - a.connected) || (b.paired - a.paired) || String(a.name).localeCompare(String(b.name)))
     readonly property bool on: root.adapter?.enabled ?? false
     readonly property bool wanted: root.live && root.visible && !root.desk
+    drawing: "bluetooth"
     empty: !root.adapter ? Translation.tr("No Bluetooth here") : !root.on ? Translation.tr("Bluetooth is off") : root.devices.length === 0 ? Translation.tr("No devices found") : ""
     status: !root.on ? Translation.tr("Off") : root.adapter?.discovering ? Translation.tr("Searching") : BluetoothStatus.activeDeviceCount > 0 ? String(BluetoothStatus.activeDeviceCount) : ""
     cure: root.adapter && !root.on ? Translation.tr("Turn on") : ""
     onCured: root.adapter.enabled = true
-    wants: root.empty.length > 0 ? 5 : Math.max(4, root.devices.length)
+    wants: Math.max(4, root.devices.length)
     hints: !root.adapter ? "" : "⏎ " + Translation.tr("Connect") + "  r " + Translation.tr("Search") + "  b bluetooth"
     onWantedChanged: root.search(root.wanted)
     Component.onCompleted: root.search(root.wanted)
@@ -47,7 +48,7 @@ Pane {
             leadTone: Tui.accent
             strong: device?.connected ?? false
             tone: device?.connected ? Tui.accent : device?.paired ? Tui.fg : Tui.soft
-            end: device?.connected && device.batteryAvailable ? Math.round(device.battery * 100) + "%" : device?.pairing ? Tui.say(Translation.tr("Pairing")) : device?.paired ? "" : Tui.say(Translation.tr("New"))
+            end: device?.connected && device.batteryAvailable ? Math.round(device.battery * 100) + "%" : device?.pairing ? Tui.say(Translation.tr("Pairing…")) : device?.paired ? "" : Tui.say(Translation.tr("New"))
         }
     }
 }

@@ -28,6 +28,7 @@ Pane {
     readonly property int count: root.lines.filter(line => line.keys).length
     status: root.count > 0 ? String(root.count) : ""
     hints: "/ " + Translation.tr("Search") + "  e " + Translation.tr("Edit")
+    drawing: "ghost"
     empty: root.lines.length === 0 ? Translation.tr("Nothing like that") : ""
     function key(event: var): bool {
         if (find.input.activeFocus) return false

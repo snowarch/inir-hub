@@ -20,7 +20,8 @@ Pane {
     readonly property int cell: root.wide ? 3 : Math.max(3, Math.min(6, Math.floor((root.cols + 1) / 7)))
     readonly property int weeks: Math.ceil((root.lead + new Date(root.year, root.month + 1, 0).getDate()) / 7) > 5 ? 6 : 5
     // Beside the month while they fit there, under it when they are more.
-    wants: root.cols >= 38 && root.agenda.length < 8 ? Math.max(root.weeks, root.agenda.length) + 1 : root.weeks + 2 + Math.max(1, Math.min(8, root.agenda.length))
+    // Room for six weeks in every month, so the keys under it stay where they are.
+    wants: root.cols >= 38 && root.agenda.length < 8 ? Math.max(6, root.agenda.length) + 1 : 6 + 2 + Math.max(1, Math.min(8, root.agenda.length))
     // With room to spare the weeks stand a row apart.
     readonly property int air: !root.wide && root.cell > 4 && root.rows >= root.weeks * 2 + 5 ? 1 : 0
     readonly property int listRows: root.wide ? root.rows : root.rows - root.weeks * (1 + root.air) - 2

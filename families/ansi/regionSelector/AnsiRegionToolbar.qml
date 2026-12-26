@@ -13,7 +13,7 @@ Item {
     signal fullscreenRequested()
     signal colorPickerRequested()
 
-    implicitWidth: Math.max(acts.implicitWidth, shapes.implicitWidth + whole.implicitWidth + Tui.cw * 3) + Tui.cw * 4
+    implicitWidth: Math.max(acts.implicitWidth, shapes.implicitWidth + whole.implicitWidth) + Tui.cw * 4
     implicitHeight: Tui.ch * 4
 
     // The next capture starts from this one, but never by recording.
@@ -28,6 +28,9 @@ Item {
         anchors.fill: parent
         ground: true
         padX: 1
+        footerRight: Tui.say("esc " + Translation.tr("Close"))
+        pressable: true
+        onHinted: root.dismiss()
         TSegmented {
             id: acts
             accessibleName: Translation.tr("Screenshot")
@@ -51,11 +54,11 @@ Item {
         }
         Row {
             id: whole
+            x: shapes.implicitWidth
             y: Tui.ch
-            anchors.right: parent.right
+            TText { say: "│"; color: Tui.line }
             TButton { plain: true; label: Translation.tr("Capture fullscreen"); onClicked: root.fullscreenRequested() }
             TButton { plain: true; label: Translation.tr("Color picker"); onClicked: root.colorPickerRequested() }
-            TButton { hot: "esc"; label: Translation.tr("Close"); onClicked: root.dismiss() }
         }
     }
 }

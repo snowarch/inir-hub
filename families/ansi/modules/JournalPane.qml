@@ -20,6 +20,7 @@ Pane {
     readonly property var here: root.shown[list.currentIndex] ?? null
     status: root.follows ? "" : Translation.tr("Paused")
     hints: "←→ " + Translation.tr("Source") + "  / " + Translation.tr("Search")
+    drawing: "ghost"
     empty: root.shown.length === 0 && !settle.running ? Translation.tr("Nothing here yet") : ""
     onFromChanged: root.read()
     onWantedChanged: root.wanted ? root.read() : run.running = false

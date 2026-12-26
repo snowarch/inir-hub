@@ -10,7 +10,7 @@ Pane {
     readonly property int undone: root.lines.filter(line => !line.task.done).length
     readonly property var here: root.lines[list.currentIndex] ?? null
     status: root.lines.length > 0 ? (root.lines.length - root.undone) + "/" + root.lines.length : ""
-    wants: Math.max(3, root.lines.length) + 2
+    wants: (root.lines.length > 0 ? Math.max(3, root.lines.length) : 9) + 2
     hints: "a " + Translation.tr("Add") + "  ␣ " + Translation.tr("Done") + "  x " + Translation.tr("Delete") + "  c " + Translation.tr("Clear done")
     function flip(line: var): void { if (line) line.task.done ? Todo.markUnfinished(line.at) : Todo.markDone(line.at) }
     function key(event: var): bool {
@@ -38,7 +38,7 @@ Pane {
             tone: line?.task?.done ? Tui.dim : Tui.fg
         }
     }
-    TText { anchors.centerIn: list; visible: root.lines.length === 0; label: true; say: Translation.tr("Nothing to do"); color: Tui.dim }
+    TEmpty { anchors.centerIn: list; visible: root.lines.length === 0; cols: root.cols; rows: Tui.rows(list.height); say: Translation.tr("Nothing to do"); drawing: "mug" }
     TField {
         id: add
         visible: !root.desk
