@@ -40,8 +40,11 @@ THand {
     function press(button: int): void {
         if (button === Qt.RightButton) root.menuAsked()
         else if (button === Qt.MiddleButton || root.windows.length === 0) root.launch()
+        else if (root.away.length > 0 && (root.current < 0 || root.windows.length === root.away.length)) MinimizedWindows.restore(root.away[root.away.length - 1])
+        else if (root.current >= 0 && root.windows.length === 1 && (Config.options?.ansi?.dock?.clickMinimizes ?? true) && MinimizedWindows.actionReady) MinimizedWindows.minimize()
         else root.step(1)
     }
+    readonly property var away: root.shelf.sample ? [] : Array.from(MinimizedWindows.minimizedIds ?? []).filter(id => String(MinimizedWindows.minimizedWindows[id]?.appId ?? "").toLowerCase() === String(root.app.appId).toLowerCase())
     onPressed: mouse => { root.took = false; root.from = Qt.point(mouse.x, mouse.y) }
     // A kept app is carried along the dock to another place.
     onMouseXChanged: root.carry()
@@ -132,7 +135,8 @@ THand {
                 readonly property int extent: root.shelf.marks === "dots" ? marks.thin : lit ? Math.max(Tui.cw * 2, Math.round(root.along * 0.7)) : Tui.cw
                 width: root.shelf.upright ? marks.thin : extent
                 height: root.shelf.upright ? extent : marks.thin
-                color: lit ? Tui.accent : Tui.soft
+                // All of them put away: only a trace.
+                color: lit ? Tui.accent : root.away.length >= root.windows.length ? Tui.line : Tui.soft
             }
         }
     }

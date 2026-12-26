@@ -1,7 +1,7 @@
 import QtQuick
 import qs.services
-import qs.services.deferred
 import qs.modules.common
+import qs.modules.common.widgets
 
 // A written picture kept as one texture, and what moves in its cells: `motion` and the real picture under the pointer. At
 // rest it draws the kept texture and nothing else; moving, it takes fifteen steps a second.
@@ -20,17 +20,9 @@ Item {
 
     readonly property var motions: ["none", "rain", "swell", "stars", "sound"]
     readonly property bool moves: root.motion !== "none" && !root.live && Appearance.animationsEnabled
-    readonly property bool hears: root.moves && root.running && root.motion === "sound" && !GameMode.visualizersSuppressed
-    property int subscription: -1
-    onHearsChanged: root.follow()
-    Component.onCompleted: root.follow()
-    Component.onDestruction: if (root.subscription >= 0) CavaService.unsubscribe(root.subscription)
-    function follow(): void {
-        if (root.hears && root.subscription < 0) root.subscription = CavaService.subscribe(64)
-        else if (!root.hears && root.subscription >= 0) { CavaService.unsubscribe(root.subscription); root.subscription = -1 }
-    }
+    CavaProcess { id: sound; active: root.moves && root.running && root.motion === "sound"; sampleCount: 64 }
     function listen(): void {
-        const points = CavaService.points ?? [], most = Math.max(1, CavaService.normalizationCeiling)
+        const points = sound.points, most = Math.max(1, sound.normalizationCeiling)
         const at = i => points.length === 0 ? 0 : Math.min(1, (points[Math.min(points.length - 1, Math.floor(i * points.length / 32))] ?? 0) / most)
         for (let i = 0; i < 8; i++) effect["s" + i] = Qt.vector4d(at(i * 4), at(i * 4 + 1), at(i * 4 + 2), at(i * 4 + 3))
     }

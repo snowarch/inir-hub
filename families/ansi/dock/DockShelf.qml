@@ -32,6 +32,9 @@ Item {
     readonly property int pad: Math.round(Tui.cw * (root.look === "names" || root.look === "letters" ? 0.4 : 0.6))
     readonly property int across: root.look === "names" ? (root.upright ? root.widest : Tui.ch) : root.look === "letters" && !root.upright ? Tui.ch : root.icon
     readonly property int thick: root.across + (root.pad + root.line) * 2
+    // What a tile is drawn with, as plain values: a tile outlives the dock by a moment, and would read a dock already gone.
+    readonly property var traits: ({ sample: root.sample, apps: root.sample ? root.apps : [], look: root.look, marks: root.marks, ground: root.ground, colours: root.colours, edge: root.edge,
+        upright: root.upright, icon: root.icon, gap: root.gap, line: root.line, thick: root.thick, pixel: root.pixel })
     property int widest: Tui.cw * 6
     function measure(): void {
         let wide = Tui.cw * 6
@@ -121,7 +124,7 @@ Item {
                 Accessible.name: Translation.tr("Launcher")
                 onOverChanged: { if (key.over) { root.pointed = Translation.tr("Launcher"); root.pointedAt = root.ends + (root.upright ? key.height : key.width) / 2 } else if (root.pointed === Translation.tr("Launcher")) root.pointed = "" }
                 Rectangle { visible: root.ground === "none"; anchors.centerIn: parent; width: Tui.cw * 4; height: Tui.ch; color: Tui.ground }
-                TText { anchors.centerIn: parent; say: ">_"; elide: Text.ElideNone; font.bold: true; color: key.over ? Tui.fg : Tui.accent }
+                TText { x: root.look === "names" && root.upright ? root.line + Tui.cw : Math.round((parent.width - width) / 2); anchors.verticalCenter: parent.verticalCenter; say: ">_"; elide: Text.ElideNone; font.bold: true; color: key.over ? Tui.fg : Tui.accent }
             }
             Repeater {
                 id: rep
@@ -138,7 +141,7 @@ Item {
                         DockTile {
                             id: app
                             app: slot.modelData
-                            shelf: root
+                            shelf: root.traits
                             readonly property real middle: root.ends + (root.upright ? slot.y + app.height / 2 - flick.contentY : slot.x + app.width / 2 - flick.contentX)
                             onOverChanged: { if (app.over) { root.pointedAt = app.middle; root.pointed = app.title } else if (root.pointed === app.title) root.pointed = "" }
                             onMenuAsked: root.menuAsked(slot.modelData, app.middle)

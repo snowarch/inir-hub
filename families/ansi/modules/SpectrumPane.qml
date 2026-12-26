@@ -1,32 +1,23 @@
 import QtQuick
 import qs.services
-import qs.services.deferred
 import qs.modules.common
+import qs.modules.common.widgets
 import qs.modules.ansi.style
 
 // The sound in the room, as columns of cells.
 Pane {
     id: root
-    readonly property bool wanted: root.live && root.visible && !GameMode.visualizersSuppressed
-    property int subscription: -1
     property bool quiet: false
-    onWantedChanged: root.follow()
-    Component.onCompleted: root.follow()
-    Component.onDestruction: if (root.subscription >= 0) CavaService.unsubscribe(root.subscription)
-    onColsChanged: if (root.subscription >= 0) CavaService.updateSubscription(root.subscription, root.bars)
     readonly property string own: String(root.pick("ansi.graph", "auto"))
     readonly property string look: Tui.graphs.includes(root.own) ? root.own : Tui.graph
     readonly property int bars: Math.max(4, Math.min(100, root.look === "braille" || root.look === "line" ? root.cols * 2 : root.cols))
-    function follow(): void {
-        if (root.wanted && root.subscription < 0) root.subscription = CavaService.subscribe(root.bars)
-        else if (!root.wanted && root.subscription >= 0) { CavaService.unsubscribe(root.subscription); root.subscription = -1 }
-    }
+    CavaProcess { id: sound; active: root.live && root.visible; sampleCount: root.bars }
     TGraph {
         anchors.fill: parent
         kind: root.look
-        most: Math.max(1, CavaService.normalizationCeiling)
+        most: Math.max(1, sound.normalizationCeiling)
         values: {
-            const points = root.wanted ? CavaService.points ?? [] : []
+            const points = sound.points
             if (points.length === 0) return []
             const want = root.bars
             const out = []
@@ -36,7 +27,7 @@ Pane {
     }
     TText {
         anchors.centerIn: parent
-        visible: !root.quiet && !CavaService.audioSignalActive
+        visible: !root.quiet && !sound.audioSignalActive
         label: true
         say: Translation.tr("Silence")
         color: Tui.dim

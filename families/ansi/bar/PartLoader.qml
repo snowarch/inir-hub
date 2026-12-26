@@ -7,6 +7,7 @@ import qs
 import qs.services
 import qs.services.deferred
 import qs.modules.common
+import qs.modules.common.widgets
 import qs.modules.ansi.style
 import qs.modules.ansi.state
 import qs.modules.ansi.modules
@@ -64,7 +65,8 @@ Loader {
         Component.onDestruction: ResourceUsage.releaseKeepAlive(meter)
     }
 
-    Component { id: logo; Part { value: String(root.bar?.mark || "iNiR"); filled: true; strong: true; tone: Tui.accent } }
+    Component { id: logo; Part { value: String(root.bar?.mark || "iNiR"); filled: true; strong: true; tone: Tui.accent
+        press: button => root.open(button === Qt.RightButton ? "leader" : "board") } }
     Component { id: clock; Part {
         value: (root.bar?.date ?? true ? Tui.say(Translation.locale.toString(DateTime.clock.date, "ddd d MMM")) + "  " : "") + DateTime.timeDisplay
         strong: true
@@ -149,7 +151,7 @@ Loader {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-                    onClicked: mouse => mouse.button === Qt.MiddleButton ? NiriService.closeWindow(modelData.id) : NiriService.focusWindow(modelData.id)
+                    onClicked: mouse => mouse.button === Qt.MiddleButton ? NiriService.closeWindow(modelData.id) : MinimizedWindows.reach(modelData.id)
                     Accessible.role: Accessible.Button
                     Accessible.name: String(modelData.title ?? "")
                     Rectangle { anchors.fill: parent; color: win.modelData.is_focused ? Tui.cursorRow : win.containsMouse ? Tui.hover : "transparent" }
@@ -171,13 +173,10 @@ Loader {
         onTurned: by => by > 0 ? MprisController.previous() : MprisController.next()
     } }
     Component { id: spectrum; Part {
-        id: sound
-        property int subscription: -1
-        wanted: CavaService.audioSignalActive && !GameMode.visualizersSuppressed
+        wanted: sound.audioSignalActive
         own: 12
-        Component.onCompleted: sound.subscription = CavaService.subscribe(24)
-        Component.onDestruction: if (sound.subscription >= 0) CavaService.unsubscribe(sound.subscription)
-        TGraph { anchors.fill: parent; values: CavaService.points ?? []; most: Math.max(1, CavaService.normalizationCeiling); heat: false }
+        CavaProcess { id: sound; active: true; sampleCount: 24 }
+        TGraph { anchors.fill: parent; values: sound.points; most: Math.max(1, sound.normalizationCeiling); heat: false }
     } }
     Component { id: cpu; Meter { name: "cpu"; reading: ResourceUsage.cpuUsage } }
     Component { id: memory; Meter { name: "mem"; reading: ResourceUsage.memoryUsedPercentage } }
