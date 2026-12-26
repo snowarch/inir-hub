@@ -219,7 +219,8 @@ AbstractBackgroundWidget {
     FileView {
         id: journal
         path: root.activeJournal ? root.dataPath : ""
-        watchChanges: root.activeJournal
+        // Nothing to watch until the first set creates the journal and its folder.
+        watchChanges: root.activeJournal && root.journalPresent
         printErrors: false
         onLoaded: { root.journalPresent = true; root.acceptDocument(journal.text()) }
         onFileChanged: if (root.activeJournal && !root.writing) journal.reload()
