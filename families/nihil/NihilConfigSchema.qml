@@ -81,6 +81,7 @@ JsonObject {
             property string logo: ""
             property string media: ""
             property string focus: ""
+            property string calculator: ""
             property string clipboard: ""
             property string wallpapers: ""
             property string weather: ""
@@ -98,6 +99,7 @@ JsonObject {
             property string spacer: "off"
             property string spacer2: "off"
             property string focus: "off"
+            property string calculator: "off"
             property string clipboard: "off"
             property string wallpapers: "off"
             property string workspaces: "start"
@@ -108,7 +110,7 @@ JsonObject {
             property string clock: "end"
             property string power: "end"
         }
-        property list<string> order: ["logo", "workspaces", "windows", "media", "focus", "clipboard", "wallpapers", "tray", "status", "clock", "power", "weather", "notifications", "spacer", "spacer2"]
+        property list<string> order: ["logo", "workspaces", "windows", "media", "focus", "calculator", "clipboard", "wallpapers", "tray", "status", "clock", "power", "weather", "notifications", "spacer", "spacer2"]
         // "dots" or "numbers".
         property string workspaceStyle: "dots"
         // The open windows of the workspace, at most this many; fewer when the bar has no room.
@@ -147,6 +149,11 @@ JsonObject {
         // Pages of the dashboard.
         property bool media: true
         property bool focus: true
+        property bool calculator: true
+    }
+    property JsonObject calculator: JsonObject {
+        // What was worked out, newest first: [{ of, is }]
+        property var tape: []
     }
     // The overview is the compositor's own (Niri's or Umbriel's): it moves the live windows. NiHiL dresses it with the
     // search line, the dash, the workspace list and what stands behind it.
@@ -232,6 +239,8 @@ JsonObject {
         property bool showEntry: true
         property real width: 1
         property int maxRows: 8
+        // A sum written in the search is worked out.
+        property bool sums: true
     }
     property JsonObject switcher: JsonObject {
         // "off", "all" (every screen) or "current" (the focused one).

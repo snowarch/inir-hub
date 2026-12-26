@@ -46,6 +46,7 @@ FocusScope {
         { id: "today", glyph: "calendar", name: Translation.tr("Today"), on: dashboard.panelOn("nToday") },
         { id: "media", glyph: "music", name: Translation.tr("Media"), on: dashboard.modules?.media ?? true },
         { id: "focus", glyph: "timer", name: Translation.tr("Focus"), on: dashboard.modules?.focus ?? true },
+        { id: "calculator", glyph: "calculator", name: Translation.tr("Calculator"), on: dashboard.modules?.calculator ?? true },
         { id: "clipboard", glyph: "clipboard", name: Translation.tr("Clipboard"), on: dashboard.panelOn("nClipboard") },
         { id: "wallpapers", glyph: "image", name: Translation.tr("Wallpapers"), on: dashboard.panelOn("nWallpapers") },
         { id: "weather", glyph: "partly_cloudy", name: Translation.tr("Weather"), on: Weather.enabled }
@@ -62,6 +63,7 @@ FocusScope {
         today: "../today/NihilToday.qml",
         media: "../media/NihilMedia.qml",
         focus: "../focus/NihilFocus.qml",
+        calculator: "../calculator/NihilCalculator.qml",
         clipboard: "../clipboard/NihilClipboard.qml",
         wallpapers: "../wallpapers/NihilWallpapers.qml",
         weather: "../today/NihilWeather.qml"

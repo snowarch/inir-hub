@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.services
+import qs.services.deferred
 import qs.modules.common
 import qs.modules.nihil.style
 import qs.modules.shared.background.widgets
@@ -62,6 +63,19 @@ Item {
             return [{ value: "", label: Translation.tr("Automatic") }].concat(Quickshell.screens.map(screen => ({ value: screen.name, label: screen.name })))
         case "soundEvents":
             return Audio.eventPackChoices(root.option.soundEvent)
+        // A recording takes a system sound from an output's monitor.
+        case "soundOutputs":
+            return [{ value: "", label: Translation.tr("Default output") }]
+                .concat(Audio.outputDevices.map(node => ({ value: node.name + ".monitor", label: Audio.friendlyDeviceName(node) })))
+        case "microphones":
+            return [{ value: "", label: Translation.tr("Default microphone") }]
+                .concat(Audio.inputDevices.map(node => ({ value: String(node.name), label: Audio.friendlyDeviceName(node) })))
+        case "videoCodecs":
+            Qt.callLater(RecorderStatus.requestRecordingCapabilities)
+            return [{ value: "auto", label: Translation.tr("Auto") }]
+                .concat(RecorderStatus.recordingVideoCodecs.map(codec => ({ value: codec, label: ({ h264: "H.264", hevc: "H.265 / HEVC", av1: "AV1" })[codec] ?? codec })))
+        case "dates":
+            return root.option.options.map(option => ({ value: option.value, label: DateTime.said(option.value) }))
         case "soundPacks":
             return Audio.packChoices.map(pack => ({ value: pack, label: Audio.packLabel(pack) }))
         case "families":
@@ -80,6 +94,8 @@ Item {
             return spec.invert ? !Boolean(value) : value
         }
         if (root.spec) { CompositorConfig.revision; return CompositorConfig.value(root.spec) }
+        // A figure never written is an empty field, not a nought.
+        if (root.option.numeric) return Number(Config.getNestedValue(root.option.key, 0)) || ""
         if (root.base) return root.host.plain(Config.getNestedValue(root.option.key, root.option.fallback))
         return root.host.read(root.option.key)
     }
@@ -111,8 +127,16 @@ Item {
             Audio.chooseEventPack(root.option.soundEvent, String(value))
         } else if (root.option.key === "sounds.pack") {
             Audio.choosePack(String(value))
+        } else if (root.option.key === "screenRecord.qualityPreset") {
+            RecorderStatus.applyQualityPreset(String(value))
+        } else if (root.option.key === "screenRecord.audioMode") {
+            RecorderStatus.setConfiguredAudioMode(String(value))
+        } else if (root.option.key === "screenRecord.systemAudioSource") {
+            RecorderStatus.setConfiguredSystemAudioSource(value)
+        } else if (root.option.key === "screenRecord.microphoneSource") {
+            RecorderStatus.setConfiguredMicrophoneSource(value)
         } else if (root.base) {
-            Config.setNestedValue(root.option.key, value)
+            Config.setNestedValue(root.option.key, root.option.numeric ? Number(value) || 0 : value)
         } else {
             root.host.write(root.option.key, value)
         }
@@ -141,7 +165,8 @@ Item {
         case "ms": return Math.round(value) + " ms"
         case "s": return Math.round(value / 1000) + " s"
         case "min": return Math.round(value) + " min"
-        case "K": return Math.round(value) + " K"
+        case "K": case "fps": return Math.round(value) + " " + root.option.unit
+        case "days": return Translation.tr("%1 days").arg(Math.round(value))
         case "times": return value.toFixed(2) + "x"
         default: return String(Math.round(value * 100) / 100)
         }
@@ -394,7 +419,7 @@ Item {
             width: Math.min(NihilStyle.s(230), root.width)
             value: String(root.value ?? "")
             placeholder: root.widgetSpec?.placeholder ?? root.option.placeholder ?? ""
-            accepts: root.spec?.accepts ?? null
+            accepts: root.option.numeric ? text => Number.isFinite(Number(text.trim())) : root.spec?.accepts ?? null
             onCommitted: text => root.write(text.trim())
         }
     }
@@ -439,9 +464,10 @@ Item {
         id: actionControl
 
         NButton {
-            label: Translation.tr(root.widgetSpec?.button ?? root.option.button ?? "")
+            label: root.option.raw === true ? root.option.button : Translation.tr(root.widgetSpec?.button ?? root.option.button ?? "")
             onClicked: {
-                if (root.widgetSpec?.label === "Edit desktop widgets") root.host.editWidgets()
+                if (root.option.run) root.option.run()
+                else if (root.widgetSpec?.label === "Edit desktop widgets") root.host.editWidgets()
                 else if (root.widgetSpec) root.widgetSpec.run?.()
                 else root.host.act(root.option.act)
             }

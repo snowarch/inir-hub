@@ -6,6 +6,7 @@ var list = [
     { id: "windows", label: "Open windows", glyph: "windows", zone: "start", note: "Middle click closes one, right click minimizes" },
     { id: "media", label: "What plays", glyph: "music", zone: "center", note: "Middle click plays or pauses, right click skips" },
     { id: "focus", label: "Focus", glyph: "timer", zone: "off" },
+    { id: "calculator", label: "Calculator", glyph: "calculator", zone: "off" },
     { id: "clipboard", label: "Clipboard", glyph: "clipboard", zone: "off" },
     { id: "wallpapers", label: "Wallpapers", glyph: "image", zone: "off" },
     { id: "tray", label: "Tray", glyph: "category", zone: "end" },

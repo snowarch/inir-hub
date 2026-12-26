@@ -1,5 +1,6 @@
 .pragma library
 .import "../bar/BarParts.js" as Parts
+.import "root:modules/common/models/SharedOptions.js" as Shared
 
 // Every option NiHiL offers, page by page. Settings draws its rows from this list and nothing else, so an option exists
 // for people the moment it is written here. Keys are relative to `nihil.`.
@@ -171,7 +172,7 @@ var pages = [
             ] },
             { title: "Module icons", module: "modules.panel", rows: [
                 ["panel.icons.logo", "logo"], ["panel.icons.media", "media"],
-                ["panel.icons.focus", "focus"], ["panel.icons.clipboard", "clipboard"],
+                ["panel.icons.focus", "focus"], ["panel.icons.calculator", "calculator"], ["panel.icons.clipboard", "clipboard"],
                 ["panel.icons.wallpapers", "wallpapers"], ["panel.icons.weather", "weather"],
                 ["panel.icons.notifications", "notifications"], ["panel.icons.status", "status"],
                 ["panel.icons.clock", "clock"], ["panel.icons.power", "power"]
@@ -204,6 +205,7 @@ var pages = [
                 toggle("search.showEntry", "Search line over the workspaces"),
                 when(level("search.width", "Width", 0.5, 2, 0.05, "times"), "nihil.search.showEntry"),
                 level("search.maxRows", "Rows for each kind of result", 1, 20, 1),
+                toggle("search.sums", "Work out sums", "Sums, units and currencies"),
                 choice("overview.highlight", "Matches in results", [["bold", "Bold"], ["underline", "Underlined"], ["none", "Unmarked"]])
             ] },
             { title: "Super key", rows: [
@@ -356,7 +358,8 @@ var pages = [
                 level("dashboard.height", "Height", 440, 960, 10, "px"),
                 level("dashboard.dim", "Dim the desktop behind", 0, 0.6, 0.01, "percent"),
                 toggle("modules.media", "Media page"),
-                toggle("modules.focus", "Focus page", "Tasks, a timer and a note")
+                toggle("modules.focus", "Focus page", "Tasks, a timer and a note"),
+                toggle("modules.calculator", "Calculator page", "Sums, units and currencies")
             ] },
             { title: "Volume and brightness popup", module: "modules.osd", rows: [
                 choice("osd.position", "Position", [["center", "Centre"]].concat(corners)),
@@ -462,6 +465,7 @@ var pages = [
             ] }
         ]
     },
+    Object.assign({ glyph: "select" }, Shared.captures),
     {
         id: "power", summary: "Battery, sleep, lock and game mode", title: "Power and lock", glyph: "power",
         sections: [
@@ -633,6 +637,8 @@ var pages = [
         id: "about", summary: "The family and its defaults", title: "About", glyph: "info", view: "about"
     }
 ]
+
+Shared.into("nihil", pages)
 
 // Every row of every page, each knowing the page it lives on.
 function allRows() {

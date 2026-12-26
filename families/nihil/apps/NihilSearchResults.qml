@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 import qs.modules.common
+import qs.modules.common.functions
 import qs.modules.nihil.style
 import qs.modules.nihil.state
 
@@ -23,6 +24,17 @@ Item {
     readonly property bool dotted: root.words.startsWith("..")
     readonly property string sought: root.dotted ? root.words.slice(2).trim() : root.words
     readonly property string highlight: Config.options?.nihil?.overview?.highlight ?? "bold"
+
+    // A sum is worked out as it is written, under its prefix or by its look; its answer leads what was found.
+    readonly property string mathPrefix: Config.options?.search?.prefix?.math ?? "="
+    readonly property string sum: {
+        const typed = NihilState.query.trim()
+        if (root.scope !== "all" || !(Config.options?.nihil?.search?.sums ?? true)) return ""
+        if (root.mathPrefix.length > 0 && typed.startsWith(root.mathPrefix)) return typed.slice(root.mathPrefix.length).trim()
+        return calculation.isSum(typed) ? typed : ""
+    }
+    readonly property var sums: calculation.answer.length > 0 ? [{ kind: "sum", id: "sum", name: calculation.answer, of: root.sum }] : []
+    Sum { id: calculation; words: root.sum }
 
     readonly property var windows: {
         const only = root.scope === "windows"
@@ -62,7 +74,7 @@ Item {
         if (root.scope === "recent")
             return root.recents
         const apps = catalog.items.slice(0, root.most)
-        return (root.options.windowsOrder ?? "last") === "first" ? [...root.windows, ...apps] : [...apps, ...root.windows]
+        return root.sums.concat((root.options.windowsOrder ?? "last") === "first" ? [...root.windows, ...apps] : [...apps, ...root.windows])
     }
     property int current: 0
 
@@ -102,7 +114,7 @@ Item {
     }
 
     function activateFirst(): void {
-        if (root.asGrid)
+        if (root.asGrid && root.sums.length === 0)
             grid.item?.activateFirst()
         else
             root.take(root.rows[root.current])
@@ -114,6 +126,8 @@ Item {
         const reach = root.options.activateSettings ?? "default"
         if (row.kind === "file")
             Qt.openUrlExternally(row.url)
+        else if (row.kind === "sum")
+            Quickshell.clipboardText = row.name.replace(/^[≈~]\s*/, "")
         else if (row.kind !== "window")
             catalog.launch(row)
         else if (reach === "bring")
@@ -141,6 +155,7 @@ Item {
     Loader {
         id: grid
         anchors.fill: parent
+        anchors.topMargin: root.sums.length > 0 ? root.rowHeight + NihilStyle.s(8) : 0
         active: root.asGrid
         sourceComponent: NihilApps { takesKeys: false }
     }
@@ -161,7 +176,7 @@ Item {
         clip: true
         interactive: contentHeight > height
         boundsBehavior: Flickable.StopAtBounds
-        model: root.rows
+        model: root.asGrid ? root.sums : root.rows
 
         delegate: MouseArea {
             id: row
@@ -169,6 +184,7 @@ Item {
             required property int index
             readonly property bool marked: root.current === row.index
             readonly property bool isFile: row.modelData.kind === "file"
+            readonly property bool isSum: row.modelData.kind === "sum"
 
             width: ListView.view.width
             height: root.rowHeight
@@ -187,16 +203,16 @@ Item {
                 id: mark
                 x: NihilStyle.s(14)
                 anchors.verticalCenter: parent.verticalCenter
-                visible: !row.isFile
-                appId: row.isFile ? "" : (row.modelData.icon || row.modelData.id)
+                visible: !row.isFile && !row.isSum
+                appId: row.isFile || row.isSum ? "" : (row.modelData.icon || row.modelData.id)
                 size: root.rowHeight - NihilStyle.s(24)
             }
             NIcon {
                 anchors.centerIn: mark
-                visible: row.isFile
-                text: "page"
+                visible: row.isFile || row.isSum
+                text: row.isSum ? "calculator" : "page"
                 size: NihilStyle.s(22)
-                color: NihilStyle.textSecondary
+                color: row.isSum ? NihilStyle.accent : NihilStyle.textSecondary
             }
             NText {
                 anchors.left: mark.right
@@ -205,17 +221,18 @@ Item {
                 anchors.rightMargin: NihilStyle.s(12)
                 anchors.verticalCenter: parent.verticalCenter
                 textFormat: Text.StyledText
-                text: root.marked(row.modelData.name)
+                text: row.isSum ? root.escaped(row.modelData.name) : root.marked(row.modelData.name)
                 elide: Text.ElideRight
-                font.pixelSize: NihilStyle.s(16)
+                font.pixelSize: NihilStyle.s(row.isSum ? 20 : 16)
+                font.weight: row.isSum ? Font.DemiBold : Font.Medium
             }
             NText {
                 id: kind
                 anchors.right: parent.right
                 anchors.rightMargin: NihilStyle.s(16)
                 anchors.verticalCenter: parent.verticalCenter
-                visible: row.modelData.kind === "window" || row.isFile
-                text: row.isFile ? Translation.tr("Recent file") : Translation.tr("Open window")
+                visible: row.modelData.kind === "window" || row.isFile || row.isSum
+                text: row.isSum ? Translation.tr("Enter copies it") : row.isFile ? Translation.tr("Recent file") : Translation.tr("Open window")
                 font.pixelSize: NihilStyle.textSmall
                 color: NihilStyle.textSecondary
             }

@@ -36,6 +36,12 @@ Rectangle {
     // Takes the keys with what is written kept, the cursor after it: typing goes on from there.
     function resume(): void { input.forceActiveFocus(); input.cursorPosition = input.length }
     function clear(): void { input.text = ""; root.edited("") }
+    // Keys on the screen write where the cursor is.
+    function put(words: string): void {
+        if (input.selectedText.length > 0) input.remove(input.selectionStart, input.selectionEnd)
+        input.insert(input.cursorPosition, words)
+        root.edited(input.text)
+    }
 
     onValueChanged: if (!input.activeFocus) input.text = root.value
     // The tile given the keys (`focus: true` in its scope) hands them to the line inside it.

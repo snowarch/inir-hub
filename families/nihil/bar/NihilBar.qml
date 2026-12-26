@@ -234,10 +234,11 @@ Item {
                     : slot.modelData === "notifications" ? NihilState.availablePage("today")
                     : slot.modelData === "media" ? (!!MprisController.activePlayer || NihilState.separatePanels) && (Config.options?.nihil?.modules?.media ?? true)
                     : slot.modelData === "focus" ? (Config.options?.nihil?.modules?.focus ?? true)
+                    : slot.modelData === "calculator" ? (Config.options?.nihil?.modules?.calculator ?? true)
                     : slot.modelData === "clipboard" ? (Config.options?.enabledPanels ?? []).includes("nClipboard")
                     : slot.modelData === "wallpapers" ? (Config.options?.enabledPanels ?? []).includes("nWallpapers") : true
                 sourceComponent: slot.spring ? spacerPart : ({ weather: weatherPart, notifications: notificationsPart, logo: logoPart, workspaces: workspacesPart, windows: windowsPart, media: mediaPart,
-                                    tray: trayPart, status: statusPart, clock: clockPart, power: powerPart, focus: focusPart, clipboard: clipboardPart, wallpapers: wallpapersPart })[slot.modelData] ?? null
+                                    tray: trayPart, status: statusPart, clock: clockPart, power: powerPart, focus: focusPart, calculator: calculatorPart, clipboard: clipboardPart, wallpapers: wallpapersPart })[slot.modelData] ?? null
             }
         }
     }
@@ -697,6 +698,17 @@ Item {
             name: Translation.tr("Focus")
             highlighted: bar.selected("focus", "")
             onClicked: bar.openPart("focus", focusKey, "")
+        }
+    }
+    Component {
+        id: calculatorPart
+        BarKey {
+            id: sumKey
+            part: "calculator"
+            glyph: "calculator"
+            name: Translation.tr("Calculator")
+            highlighted: bar.selected("calculator", "")
+            onClicked: bar.openPart("calculator", sumKey, "")
         }
     }
     Component {

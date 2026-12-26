@@ -82,9 +82,10 @@ Singleton {
     readonly property bool onStage: root.nativeStage && root.overviewOpen && (root.view === "windows" || root.overWindows)
 
     // The one page the dashboard carries, or nothing: the dashboard is open while there is one.
-    readonly property var pages: ["apps", "control", "today", "media", "focus", "clipboard", "wallpapers", "weather"]
+    readonly property var pages: ["apps", "control", "today", "media", "focus", "calculator", "clipboard", "wallpapers", "weather"]
+    property bool calculatorOpen: false
     readonly property string page: root.launcherOpen ? "apps" : root.controlOpen ? "control" : root.todayOpen ? "today"
-        : root.mediaOpen ? "media" : root.focusOpen ? "focus" : root.clipboardOpen ? "clipboard"
+        : root.mediaOpen ? "media" : root.focusOpen ? "focus" : root.calculatorOpen ? "calculator" : root.clipboardOpen ? "clipboard"
         : root.wallpapersOpen ? "wallpapers" : root.weatherOpen ? "weather" : ""
     readonly property bool dashboardOpen: root.page.length > 0
     function closePages(except: string): void {
@@ -93,6 +94,7 @@ Singleton {
         if (except !== "today") root.todayOpen = false
         if (except !== "media") root.mediaOpen = false
         if (except !== "focus") root.focusOpen = false
+        if (except !== "calculator") root.calculatorOpen = false
         if (except !== "weather") root.weatherOpen = false
         if (root.sidebar.length && except !== root.sidebar) root.sidebar = ""
         if (except !== "clipboard") GlobalStates.clipboardOpen = false
@@ -121,6 +123,7 @@ Singleton {
         case "wallpapers": return enabled.includes("nWallpapers")
         case "media": return root.nihil?.modules?.media ?? true
         case "focus": return root.nihil?.modules?.focus ?? true
+        case "calculator": return root.nihil?.modules?.calculator ?? true
         default: return false
         }
     }
@@ -217,6 +220,7 @@ Singleton {
     }
     onMediaOpenChanged: if (root.mediaOpen) root.closePages("media")
     onFocusOpenChanged: if (root.focusOpen) root.closePages("focus")
+    onCalculatorOpenChanged: if (root.calculatorOpen) root.closePages("calculator")
     onWeatherOpenChanged: if (root.weatherOpen) root.closePages("weather")
     onClipboardOpenChanged: if (root.clipboardOpen) root.closePages("clipboard")
     onWallpapersOpenChanged: if (root.wallpapersOpen) root.closePages("wallpapers")
@@ -311,6 +315,7 @@ Singleton {
         case "sidebarRight": GlobalStates.toggleSidebarRight(); break
         case "media": root.mediaOpen = !root.mediaOpen; break
         case "focus": root.focusOpen = !root.focusOpen; break
+        case "calculator": root.calculatorOpen = !root.calculatorOpen; break
         case "clipboard": GlobalStates.clipboardOpen = !GlobalStates.clipboardOpen; break
         case "wallpapers": GlobalStates.wallpaperSelectorOpen = !root.wallpapersOpen; break
         case "dashboard":
@@ -336,6 +341,7 @@ Singleton {
         case "weather": if (Weather.enabled) root.weatherOpen = true; break
         case "media": root.mediaOpen = true; break
         case "focus": root.focusOpen = true; break
+        case "calculator": root.calculatorOpen = true; break
         case "clipboard": GlobalStates.clipboardOpen = true; break
         case "wallpapers": GlobalStates.wallpaperSelectorOpen = true; break
         }

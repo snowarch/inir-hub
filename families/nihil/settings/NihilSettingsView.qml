@@ -13,6 +13,7 @@ import qs.modules.nihil.style
 import qs.modules.shared.background.widgets
 import qs
 import "NihilOptions.js" as Options
+import "root:modules/common/functions/Find.js" as Find
 import "../state/NihilProfiles.js" as Profiles
 
 // NiHiL's Settings, built like the dashboard: the search and the pages down the side, the page beside them, all on one
@@ -43,6 +44,7 @@ Item {
             modules: ["dashboard.presentation", "dashboard.sidebar"],
             windows: [],
             input: [],
+            captures: ["regionSelector.ocrLanguage", "screenRecord.audioMode", "screenRecord.qualityPreset"],
             sound: [],
             power: [],
             wallpaper: ["background.transition.type", "background.videoPause"],
@@ -88,13 +90,31 @@ Item {
                 if (section.group)
                     for (const spec of CompositorSettingRows.of(section.group))
                         rows.push({ type: "compositor", spec: spec, label: spec.label, note: spec.description ?? "", page: page.title, section: section.title })
+        for (const page of Options.pages)
+            rows.push({ type: "action", act: "page:" + page.id, label: page.title, note: page.summary ?? "", page: page.heading ?? "Pages", section: page.title, button: "Open it", keywords: page.keywords ?? [] })
         return rows.concat(root.widgetOptions).map(row => {
-            const title = tr(row.page) + ", " + tr(row.section)
             const keywords = (row.widgetSpec?.keywords ?? []).concat(row.keywords ?? [])
-            return { row: row, title: title, text: [title, tr(row.label), row.note ? tr(row.note) : "", row.label, row.page ?? "", row.key ?? ""]
-                .concat(keywords, keywords.map(word => tr(word.charAt(0).toUpperCase() + word.slice(1))), (row.options ?? []).map(option => tr(option.label)))
-                .join(" ").toLowerCase() }
+            const options = (row.options ?? []).map(option => String(option.label ?? ""))
+            return { row: row, title: tr(row.page) + ", " + tr(row.section), find: Find.entry(row.label + " " + tr(row.label),
+                keywords.concat(keywords.map(word => tr(word.charAt(0).toUpperCase() + word.slice(1))), options, options.map(tr), row.key ?? "").join(" "),
+                [row.section, row.page, tr(row.section), tr(row.page)].join(" "), row.note ? row.note + " " + tr(row.note) : "") }
         })
+    }
+    // An option that waits for another is found all the same, with the key that meets what it waits for.
+    function standIn(row: var): var {
+        if (root.shown(row)) return row
+        const spec = row.widgetSpec
+        const need = row.module && root.read(row.module) === false ? { path: "nihil." + row.module, value: true }
+            : spec?.showIf && !spec.showIf() ? "" : Find.unmet(spec ? spec.visibleWhen : row.when, condition => root.holds(condition))
+        if (!need) return null
+        const first = root.everyRow.find(item => !item.row.module && (item.row.widgetSpec ? item.row.widgetSpec.path : item.row.base ? item.row.key : "nihil." + item.row.key) === need.path)?.row
+            ?? root.everyRow.find(item => !item.row.base && "nihil." + item.row.key === need.path)?.row
+        if (!first) return null
+        const pick = (first.options ?? []).find(option => String(option.value) === String(need.value))
+        const page = Options.pages.find(item => item.title === first.page)
+        return { type: "action", key: "", label: row.label, note: row.note ?? "", raw: true,
+            button: Translation.tr(first.label) + (need.value === undefined ? "" : ": " + (pick ? Translation.tr(pick.label) : need.value ? Translation.tr("On") : Translation.tr("Off"))),
+            run: () => { if (need.value !== undefined) Config.setNestedValue(need.path, pick ? pick.value : need.value); else if (page) root.goTo(page.id) } }
     }
     readonly property var widgetOptions: {
         const offered = DesktopWidgetRegistry.entriesFor(Plugins.active).map(entry => entry.key)
@@ -109,10 +129,13 @@ Item {
                 key: spec.path ?? "", options: spec.choices ?? [] }))
     }
     readonly property var found: {
-        const words = root.query.trim().toLowerCase().split(/\s+/).filter(word => word.length > 0)
-        if (words.length === 0)
-            return []
-        return root.everyRow.filter(entry => words.every(word => entry.text.includes(word)) && root.shown(entry.row))
+        Config.revision
+        const rows = []
+        for (const entry of Find.among(root.everyRow, root.query).slice(0, 90)) {
+            const row = root.standIn(entry.row)
+            if (row) rows.push({ title: entry.title, row: row })
+        }
+        return rows
     }
     // One letter finds hundreds: the first are drawn at once and the rest a few at a time, a screen ahead of the scroll.
     readonly property int foundStep: 8
@@ -179,7 +202,7 @@ Item {
 
     // A row shows only while its part (`module`) is on and each condition of its `when` holds, joined by " & ": a path
     // on ("path"), off ("!path"), at a value ("path=value") or away from one ("path!=value"), or more than one screen
-    // ("#screens").
+    // ("#screens") or Niri ("#niri").
     function shown(row: var): bool {
         if (row.widgetSpec) {
             const spec = row.widgetSpec
@@ -192,6 +215,7 @@ Item {
     function holds(when: string): bool {
         if (when.length === 0) return true
         if (when === "#screens") return Quickshell.screens.length > 1
+        if (when === "#niri") return CompositorService.isNiri
         const away = when.indexOf("!=")
         if (away > 0) return String(Config.getNestedValue(when.slice(0, away), "")) !== when.slice(away + 2)
         if (when.startsWith("!")) return Config.getNestedValue(when.slice(1), false) !== true
@@ -212,6 +236,7 @@ Item {
         else if (name === "nextWallpaper") Quickshell.execDetached([inir, "wallpaperSelector", "next"])
         else if (name === "editLogin") MaterialThemeLoader.editLogin()
         else if (name === "editWidgets") root.editWidgets()
+        else if (name.startsWith("page:")) root.goTo(name.slice(5))
         else if (name === "previewSoundPack") Audio.previewEvent("notification", Audio.soundPack)
     }
 

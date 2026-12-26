@@ -23,6 +23,7 @@ Item {
     readonly property var shown: ({
         media: Config.options?.nihil?.modules?.media ?? true,
         focus: Config.options?.nihil?.modules?.focus ?? true,
+        calculator: Config.options?.nihil?.modules?.calculator ?? true,
         clipboard: (Config.options?.enabledPanels ?? []).includes("nClipboard"),
         wallpapers: (Config.options?.enabledPanels ?? []).includes("nWallpapers"),
         weather: Weather.enabled,

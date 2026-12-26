@@ -17,14 +17,14 @@ Item {
     NihilVerbs {}
 
     /// NiHiL's surfaces: `overview`, `search`, the dashboard's pages (`apps`, `control`, `today`, `media`, `focus`,
-    /// `clipboard`, `wallpapers`), `dashboard` (the last page) and `power`.
+    /// `clipboard`, `wallpapers`, `calculator`), `dashboard` (the last page) and `power`.
     ///
     /// ```kdl
     /// Mod+A { spawn "inir" "nihil" "toggle" "apps"; }
     /// ```
     IpcHandler {
         target: "nihil"
-        /// Open or close one of NiHiL's surfaces by name (`overview`, `search`, `apps`, `control`, `today`, `media`, `focus`, `clipboard`, `wallpapers`, `dashboard`, `power`)
+        /// Open or close one of NiHiL's surfaces by name (`overview`, `search`, `apps`, `control`, `today`, `media`, `focus`, `clipboard`, `wallpapers`, `calculator`, `dashboard`, `power`)
         function toggle(panel: string): void { NihilState.toggle(panel) }
         /// Close every NiHiL surface
         function close(): void { NihilState.closeAll() }
