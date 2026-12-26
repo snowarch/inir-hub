@@ -5,7 +5,6 @@ import Quickshell.Io
 import qs.services
 import qs.modules.common.functions
 import qs.modules.ansi.style
-import "Options.js" as Options
 
 // What ANSi is, everything that differs from how it came, and the way back.
 FocusScope {
@@ -16,19 +15,7 @@ FocusScope {
     property bool armed: false
     readonly property var option: list.option
     readonly property string help: list.help
-    readonly property var changed: {
-        const seen = []
-        const groups = []
-        for (const row of Options.allRows()) {
-            if (!row.key || row.base || row.type === "screens" || seen.includes(row.key)) continue
-            seen.push(row.key)
-            if (JSON.stringify(root.host.read(row.key)) === JSON.stringify(root.host.factory(row.key))) continue
-            let group = groups.find(item => item.key === row.page)
-            if (!group) { group = { key: row.page, title: Translation.tr(row.page), raw: true, rows: [] }; groups.push(group) }
-            group.rows.push(row)
-        }
-        return groups
-    }
+    readonly property var changed: root.host.changed()
     FileView {
         id: manifest
         path: FileUtils.trimFileProtocol(Qt.resolvedUrl("../plugin.json").toString())

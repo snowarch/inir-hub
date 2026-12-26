@@ -315,5 +315,11 @@
   "Copy diagnostics": "نسخ التشخيص",
   "On top": "في الأعلى",
   "Space turns one on or off, Enter renames it, Delete removes it. A new one is its iCal link.": "المسافة تشغّله أو توقفه، وEnter يعيد تسميته، وDelete يزيله. التقويم الجديد هو رابط iCal الخاص به.",
-  "A nod to %1: %2 drew a whole desktop in characters first.": "تحية إلى %1: رسم %2 سطح مكتب كاملاً بالأحرف أولاً."
+  "A nod to %1: %2 drew a whole desktop in characters first.": "تحية إلى %1: رسم %2 سطح مكتب كاملاً بالأحرف أولاً.",
+  "It is %1. Nothing you set up now will look good tomorrow.": "الساعة %1. لا شيء تضبطه الآن سيبدو جميلاً غداً.",
+  "Days left this year: %1. Dotfiles finished: 0.": "الأيام المتبقية من السنة: %1. ملفات dotfiles المكتملة: 0.",
+  "Nobody reads this line. Thanks for being the exception.": "لا أحد يقرأ هذا السطر. شكراً لأنك الاستثناء.",
+  "Days without a restart: %1. The updates are waiting, and they keep count.": "أيام بلا إعادة تشغيل: %1. التحديثات تنتظر، وهي تعدّ.",
+  "You have not touched a single option. Perfect taste, or you have not looked yet.": "لم تلمس أي خيار. ذوق مثالي، أو أنك لم تنظر بعد.",
+  "Options you made yours: %1. We only hold the desktop up by now.": "خيارات جعلتها لك: %1. لم يعد لنا إلا أن نسند سطح المكتب."
 }

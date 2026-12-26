@@ -315,5 +315,11 @@
   "Copy diagnostics": "डायग्नोस्टिक कॉपी करें",
   "On top": "सबसे ऊपर",
   "Space turns one on or off, Enter renames it, Delete removes it. A new one is its iCal link.": "स्पेस चालू या बंद करता है, Enter नाम बदलता है, Delete हटाता है। नया कैलेंडर उसका iCal लिंक है।",
-  "A nod to %1: %2 drew a whole desktop in characters first.": "%1 को सलाम: पूरा डेस्कटॉप अक्षरों में सबसे पहले %2 ने बनाया।"
+  "A nod to %1: %2 drew a whole desktop in characters first.": "%1 को सलाम: पूरा डेस्कटॉप अक्षरों में सबसे पहले %2 ने बनाया।",
+  "It is %1. Nothing you set up now will look good tomorrow.": "अभी %1 बजे हैं। इस समय की गई कोई सेटिंग कल अच्छी नहीं लगेगी।",
+  "Days left this year: %1. Dotfiles finished: 0.": "इस साल बचे दिन: %1। पूरी हुई dotfiles: 0।",
+  "Nobody reads this line. Thanks for being the exception.": "यह पंक्ति कोई नहीं पढ़ता। अपवाद बनने के लिए धन्यवाद।",
+  "Days without a restart: %1. The updates are waiting, and they keep count.": "बिना रीस्टार्ट के दिन: %1। अपडेट इंतज़ार में हैं, और गिन रहे हैं।",
+  "You have not touched a single option. Perfect taste, or you have not looked yet.": "आपने एक भी विकल्प नहीं छुआ। या तो पसंद बेमिसाल है, या अभी देखा नहीं।",
+  "Options you made yours: %1. We only hold the desktop up by now.": "आपके बनाए विकल्प: %1। अब हम तो बस डेस्कटॉप थामे हुए हैं।"
 }

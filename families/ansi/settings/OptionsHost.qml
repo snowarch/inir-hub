@@ -42,6 +42,20 @@ FocusScope {
         for (const edge of ["top", "bottom"]) for (const key of ["enable", "start", "center", "end"]) updates["ansi.bar." + edge + "." + key] = root.factory("bar." + edge + "." + key)
         Config.setNestedValues(updates)
     }
+    // The rows that differ from how ANSi came, by page.
+    function changed(): var {
+        const seen = []
+        const groups = []
+        for (const row of Options.allRows()) {
+            if (!row.key || row.base || row.type === "screens" || seen.includes(row.key)) continue
+            seen.push(row.key)
+            if (JSON.stringify(root.read(row.key)) === JSON.stringify(root.factory(row.key))) continue
+            let group = groups.find(item => item.key === row.page)
+            if (!group) { group = { key: row.page, title: Translation.tr(row.page), raw: true, rows: [] }; groups.push(group) }
+            group.rows.push(row)
+        }
+        return groups
+    }
     // Every font whose letters are one width, as fontconfig knows them.
     property var fonts: []
     Process {

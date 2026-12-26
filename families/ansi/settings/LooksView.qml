@@ -22,7 +22,7 @@ FocusScope {
     property int at: Math.max(0, root.looks.findIndex(look => root.isWorn(look)))
     readonly property int columns: Math.max(1, Math.floor((Tui.cols(root.width) - 1) / 35))
     property string said: ""
-    readonly property string help: families.activeFocus ? families.help : root.said.length > 0 ? root.said : root.looks[root.at]?.note || (root.looks[root.at]?.own ? Translation.tr("Delete removes it") : "")
+    readonly property string help: root.said.length > 0 ? root.said : root.looks[root.at]?.note || (root.looks[root.at]?.own ? Translation.tr("Delete removes it") : "")
     property bool naming: false
 
     function isWorn(look: var): bool {
@@ -94,15 +94,9 @@ FocusScope {
             event.accepted = true
         }
     }
-    FamilyLine {
-        id: families
-        x: Tui.cw * 2
-        width: root.width - x
-    }
     Flow {
         id: deeds
         x: Tui.cw * 2
-        y: families.height + Tui.ch
         width: root.width - x
         visible: !root.naming
         spacing: Tui.cw

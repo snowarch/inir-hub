@@ -315,5 +315,11 @@
   "Copy diagnostics": "Diagnostik kopieruk",
   "On top": "Qulliulluni",
   "Space turns one on or off, Enter renames it, Delete removes it. A new one is its iCal link.": "Space-ip ikittarpaa qamittarlugulu, Enter-ip atsertarpaa, Delete-p piiartarpaa. Nutaaq tassaavoq iCal-ip linkia.",
-  "A nod to %1: %2 drew a whole desktop in characters first.": "%1 inuulluaqqullugu: %2 siulliulluni desktop tamaat naqinnernik titartarpaa."
+  "A nod to %1: %2 drew a whole desktop in characters first.": "%1 inuulluaqqullugu: %2 siulliulluni desktop tamaat naqinnernik titartarpaa.",
+  "It is %1. Nothing you set up now will look good tomorrow.": "Nal. %1. Maannakkut aaqqissuukkatit aqagu kusanarnavianngillat.",
+  "Days left this year: %1. Dotfiles finished: 0.": "Ukioq manna ullut sinneruttut: %1. Dotfiles naammassisat: 0.",
+  "Nobody reads this line. Thanks for being the exception.": "Titarneq una atuarneqanngilaq. Qujanaq ilaanerugavit.",
+  "Days without a restart: %1. The updates are waiting, and they keep count.": "Ullut aallarteqqinnagu: %1. Nutarterinerit utaqqipput, kisitsipputtaaq.",
+  "You have not touched a single option. Perfect taste, or you have not looked yet.": "Toqqagassaq ataaserluunniit allanngortinngilat. Kusanartuliorluarputit, imaluunniit suli isiginngilat.",
+  "Options you made yours: %1. We only hold the desktop up by now.": "Toqqagassat pigilikkatit: %1. Uagut desktop tigummiinnarparput."
 }

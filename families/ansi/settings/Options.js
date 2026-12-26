@@ -17,6 +17,7 @@ var system = Rows.system
 var hued = "ansi.look.palette!=amber & ansi.look.palette!=green & ansi.look.palette!=ice & ansi.look.palette!=night"
 
 var pages = [
+    { id: "home", title: "Home", summary: "", view: "home" },
     { id: "looks", title: "Looks", summary: "A whole look at once, yours included", view: "looks" },
     {
         id: "appearance", title: "Appearance", summary: "Colours, lines, letters and how things are drawn",

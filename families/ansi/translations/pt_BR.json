@@ -315,5 +315,11 @@
   "Copy diagnostics": "Copiar o diagnóstico",
   "On top": "No topo",
   "Space turns one on or off, Enter renames it, Delete removes it. A new one is its iCal link.": "Espaço liga ou desliga, Enter renomeia, Delete remove. Um novo é o seu link iCal.",
-  "A nod to %1: %2 drew a whole desktop in characters first.": "Um aceno a %1: %2 desenhou antes uma área de trabalho inteira em caracteres."
+  "A nod to %1: %2 drew a whole desktop in characters first.": "Um aceno a %1: %2 desenhou antes uma área de trabalho inteira em caracteres.",
+  "It is %1. Nothing you set up now will look good tomorrow.": "São %1. Nada do que você configurar agora vai ficar bom amanhã.",
+  "Days left this year: %1. Dotfiles finished: 0.": "Dias que restam no ano: %1. Dotfiles terminados: 0.",
+  "Nobody reads this line. Thanks for being the exception.": "Ninguém lê esta linha. Obrigado por ser a exceção.",
+  "Days without a restart: %1. The updates are waiting, and they keep count.": "Dias sem reiniciar: %1. As atualizações esperam, e estão contando.",
+  "You have not touched a single option. Perfect taste, or you have not looked yet.": "Você não mexeu em nenhuma opção. Gosto perfeito, ou ainda não olhou.",
+  "Options you made yours: %1. We only hold the desktop up by now.": "Opções que você fez suas: %1. A essa altura nós só seguramos a área de trabalho."
 }

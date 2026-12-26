@@ -315,5 +315,11 @@
   "Copy diagnostics": "Salin diagnostik",
   "On top": "Di atas",
   "Space turns one on or off, Enter renames it, Delete removes it. A new one is its iCal link.": "Spasi menyalakan atau mematikan, Enter mengganti nama, Delete menghapus. Yang baru berupa tautan iCal.",
-  "A nod to %1: %2 drew a whole desktop in characters first.": "Salam untuk %1: %2 lebih dulu menggambar seluruh desktop dengan karakter."
+  "A nod to %1: %2 drew a whole desktop in characters first.": "Salam untuk %1: %2 lebih dulu menggambar seluruh desktop dengan karakter.",
+  "It is %1. Nothing you set up now will look good tomorrow.": "Sekarang pukul %1. Apa pun yang kamu atur sekarang tidak akan bagus besok.",
+  "Days left this year: %1. Dotfiles finished: 0.": "Sisa hari tahun ini: %1. Dotfile yang selesai: 0.",
+  "Nobody reads this line. Thanks for being the exception.": "Tidak ada yang membaca baris ini. Terima kasih sudah jadi pengecualian.",
+  "Days without a restart: %1. The updates are waiting, and they keep count.": "Hari tanpa mulai ulang: %1. Pembaruan menunggu, dan mereka menghitung.",
+  "You have not touched a single option. Perfect taste, or you have not looked yet.": "Kamu belum menyentuh satu opsi pun. Selera sempurna, atau kamu belum melihat.",
+  "Options you made yours: %1. We only hold the desktop up by now.": "Opsi yang kamu jadikan milikmu: %1. Kini kami hanya menopang desktopnya."
 }

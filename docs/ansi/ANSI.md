@@ -1,7 +1,9 @@
 # ANSi
 
 ANSi draws the whole desktop the way a terminal does: every surface stands on one grid of characters, in the sixteen
-colours your terminal takes from the wallpaper. Everything here is set in **ANSi Settings**.
+colours your terminal takes from the wallpaper. Everything here is set in **ANSi Settings**, which opens on
+a Home of your own: your picture and your name in cells, the families with their turn on the switch shortcut, what your
+desktop is made of, each line a way to its page, your computer, and your year a day at a time.
 
 <!-- preview shot=ansi-looks -->
 

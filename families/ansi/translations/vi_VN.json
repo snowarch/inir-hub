@@ -315,5 +315,11 @@
   "Copy diagnostics": "Sao chép chẩn đoán",
   "On top": "Trên cùng",
   "Space turns one on or off, Enter renames it, Delete removes it. A new one is its iCal link.": "Phím cách bật hoặc tắt, Enter đổi tên, Delete xóa. Lịch mới là liên kết iCal của nó.",
-  "A nod to %1: %2 drew a whole desktop in characters first.": "Gửi lời chào tới %1: %2 đã vẽ cả màn hình bằng ký tự trước chúng tôi."
+  "A nod to %1: %2 drew a whole desktop in characters first.": "Gửi lời chào tới %1: %2 đã vẽ cả màn hình bằng ký tự trước chúng tôi.",
+  "It is %1. Nothing you set up now will look good tomorrow.": "Bây giờ là %1. Chẳng gì bạn chỉnh lúc này còn đẹp vào ngày mai.",
+  "Days left this year: %1. Dotfiles finished: 0.": "Số ngày còn lại của năm: %1. Dotfile đã xong: 0.",
+  "Nobody reads this line. Thanks for being the exception.": "Không ai đọc dòng này. Cảm ơn bạn đã là ngoại lệ.",
+  "Days without a restart: %1. The updates are waiting, and they keep count.": "Số ngày chưa khởi động lại: %1. Các bản cập nhật đang chờ, và đang đếm.",
+  "You have not touched a single option. Perfect taste, or you have not looked yet.": "Bạn chưa chạm vào tùy chọn nào. Gu hoàn hảo, hoặc bạn chưa xem.",
+  "Options you made yours: %1. We only hold the desktop up by now.": "Số tùy chọn bạn đã biến thành của mình: %1. Giờ chúng tôi chỉ giữ màn hình đứng vững."
 }

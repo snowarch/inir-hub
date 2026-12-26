@@ -28,6 +28,10 @@ Pane {
     readonly property color quiet: ColorUtils.mix(Tui.accent, Tui.bg, 0.32)
     title: String(root.year)
     status: Math.round(root.gone / root.days * 100) + "%"
+    readonly property string said: {
+        const agenda = Diary.on(root.cursor)
+        return Tui.say(Translation.locale.toString(root.cursor, "ddd d MMMM")) + "  " + root.dayOf(root.cursor) + "/" + root.days + (agenda.length > 0 ? "  " + agenda.map(item => item.title).join(", ") : "")
+    }
     hints: "←→↑↓ " + Translation.tr("Day") + "  n/p " + Translation.tr("Year") + "  t " + Translation.tr("Today")
     wants: 16
     function dayOf(day: date): int { return Math.round((Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) - Date.UTC(day.getFullYear(), 0, 1)) / 86400000) + 1 }
@@ -110,13 +114,11 @@ Pane {
     }
     // The day in hand, and what is on it.
     TText {
-        readonly property int number: root.dayOf(root.cursor)
-        readonly property var agenda: Diary.on(root.cursor)
         visible: root.rows * Tui.ch >= root.down * root.dayH + Tui.ch * 2
         y: root.down * root.dayH + Tui.ch
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
-        say: Tui.say(Translation.locale.toString(root.cursor, "ddd d MMMM")) + "  " + number + "/" + root.days + (agenda.length > 0 ? "  " + agenda.map(item => item.title).join(", ") : "")
+        say: root.said
         color: Tui.soft
     }
 }

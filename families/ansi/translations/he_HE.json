@@ -315,5 +315,11 @@
   "Copy diagnostics": "העתקת האבחון",
   "On top": "מעל הכול",
   "Space turns one on or off, Enter renames it, Delete removes it. A new one is its iCal link.": "רווח מפעיל או מכבה, Enter משנה שם, Delete מסיר. לוח חדש הוא קישור ה-iCal שלו.",
-  "A nod to %1: %2 drew a whole desktop in characters first.": "קריצה אל %1: שולחן עבודה שלם בתווים צויר קודם בידי %2."
+  "A nod to %1: %2 drew a whole desktop in characters first.": "קריצה אל %1: שולחן עבודה שלם בתווים צויר קודם בידי %2.",
+  "It is %1. Nothing you set up now will look good tomorrow.": "השעה %1. שום דבר שיוגדר עכשיו לא ייראה טוב מחר.",
+  "Days left this year: %1. Dotfiles finished: 0.": "ימים שנותרו השנה: %1. קובצי dotfiles גמורים: 0.",
+  "Nobody reads this line. Thanks for being the exception.": "אף אחד לא קורא את השורה הזאת. תודה על היוצא מן הכלל.",
+  "Days without a restart: %1. The updates are waiting, and they keep count.": "ימים בלי הפעלה מחדש: %1. העדכונים מחכים, וסופרים.",
+  "You have not touched a single option. Perfect taste, or you have not looked yet.": "אף אפשרות לא השתנתה. טעם מושלם, או שעוד לא הסתכלת.",
+  "Options you made yours: %1. We only hold the desktop up by now.": "אפשרויות שהפכו לשלך: %1. אנחנו כבר רק מחזיקים את שולחן העבודה."
 }
