@@ -48,7 +48,7 @@
   "tags": [
     "family"
   ],
-  "minInir": "3.3.1",
+  "minInir": "3.3.2",
   "provides": "modules/ansi",
   "requires": [
     "ii"
