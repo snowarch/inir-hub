@@ -260,6 +260,14 @@ ContentPage {
                 }
             }
 
+            SettingsSwitch {
+                setting: "powerProfiles.restoreOnStart"
+                buttonIcon: "speed"
+                text: Translation.tr("Keep the power profile after a restart")
+                checked: Config.options?.powerProfiles?.restoreOnStart ?? true
+                onCheckedChanged: Config.setNestedValue("powerProfiles.restoreOnStart", checked)
+            }
+
             StyledText {
                 visible: Battery.chargeLimitSupported
                 Layout.leftMargin: 16
@@ -678,6 +686,57 @@ ContentPage {
                     onEditingFinished: Config.setNestedValue("time.shortDateFormat", text)
                 }
             }
+
+            SettingsDivider {}
+
+            ContentSubsection {
+                title: Translation.tr("Focus timer")
+                ConfigSelectionArray {
+                    setting: "time.pomodoro.focus"
+                    currentValue: Config.options?.time?.pomodoro?.focus ?? 1500
+                    onSelected: newValue => Config.setNestedValue("time.pomodoro.focus", newValue)
+                    options: [
+                        { displayName: Translation.tr("%1 min").arg(15), value: 900 },
+                        { displayName: Translation.tr("%1 min").arg(20), value: 1200 },
+                        { displayName: Translation.tr("%1 min").arg(25), value: 1500 },
+                        { displayName: Translation.tr("%1 min").arg(30), value: 1800 },
+                        { displayName: Translation.tr("%1 min").arg(45), value: 2700 },
+                        { displayName: Translation.tr("%1 min").arg(50), value: 3000 },
+                        { displayName: Translation.tr("%1 min").arg(60), value: 3600 },
+                        { displayName: Translation.tr("%1 min").arg(90), value: 5400 }
+                    ]
+                }
+            }
+
+            ContentSubsection {
+                title: Translation.tr("Break")
+                ConfigSelectionArray {
+                    setting: "time.pomodoro.breakTime"
+                    currentValue: Config.options?.time?.pomodoro?.breakTime ?? 300
+                    onSelected: newValue => Config.setNestedValue("time.pomodoro.breakTime", newValue)
+                    options: [
+                        { displayName: Translation.tr("%1 min").arg(3), value: 180 },
+                        { displayName: Translation.tr("%1 min").arg(5), value: 300 },
+                        { displayName: Translation.tr("%1 min").arg(10), value: 600 },
+                        { displayName: Translation.tr("%1 min").arg(15), value: 900 }
+                    ]
+                }
+            }
+
+            ContentSubsection {
+                title: Translation.tr("Long break")
+                ConfigSelectionArray {
+                    setting: "time.pomodoro.longBreak"
+                    currentValue: Config.options?.time?.pomodoro?.longBreak ?? 900
+                    onSelected: newValue => Config.setNestedValue("time.pomodoro.longBreak", newValue)
+                    options: [
+                        { displayName: Translation.tr("%1 min").arg(10), value: 600 },
+                        { displayName: Translation.tr("%1 min").arg(15), value: 900 },
+                        { displayName: Translation.tr("%1 min").arg(20), value: 1200 },
+                        { displayName: Translation.tr("%1 min").arg(30), value: 1800 }
+                    ]
+                }
+            }
         }
     }
         }
@@ -779,6 +838,14 @@ ContentPage {
                 StyledToolTip {
                     text: Translation.tr("Show Num Lock in the bar or taskbar")
                 }
+            }
+
+            SettingsSwitch {
+                setting: "osk.pinnedOnStartup"
+                buttonIcon: "keyboard_keys"
+                text: Translation.tr("Keep the on-screen keyboard open")
+                checked: Config.options?.osk?.pinnedOnStartup ?? false
+                onCheckedChanged: Config.setNestedValue("osk.pinnedOnStartup", checked)
             }
         }
     }

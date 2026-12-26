@@ -694,6 +694,22 @@ ContentPage {
                     }
                 }
 
+                ContentSubsection {
+                    visible: Config.options?.screenTime?.enable ?? false
+                    title: Translation.tr("Keep screen time for")
+                    ConfigSelectionArray {
+                        setting: "screenTime.retentionDays"
+                        currentValue: Config.options?.screenTime?.retentionDays ?? 30
+                        onSelected: newValue => Config.setNestedValue("screenTime.retentionDays", newValue)
+                        options: [
+                            { displayName: Translation.tr("%1 days").arg(7), value: 7 },
+                            { displayName: Translation.tr("%1 days").arg(30), value: 30 },
+                            { displayName: Translation.tr("%1 days").arg(90), value: 90 },
+                            { displayName: Translation.tr("%1 days").arg(365), value: 365 }
+                        ]
+                    }
+                }
+
                 // Installed hub widgets with a face for this side (BottomWidgetGroup.hubTabs).
                 Repeater {
                     model: CustomWidgets.ready ? CustomWidgets.widgets.filter(widget => {

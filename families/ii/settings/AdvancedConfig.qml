@@ -436,6 +436,16 @@ ContentPage {
                         text: Translation.tr("Split visualizer into left/right channels")
                     }
                 }
+                SettingsSwitch {
+                    setting: "media.filterDuplicatePlayers"
+                    buttonIcon: "filter_none"
+                    text: Translation.tr("Hide repeated players")
+                    checked: Config.options?.media?.filterDuplicatePlayers ?? true
+                    onCheckedChanged: Config.setNestedValue("media.filterDuplicatePlayers", checked)
+                    StyledToolTip {
+                        text: Translation.tr("A browser and its extension announce the same song twice")
+                    }
+                }
                 ConfigSpinBox {
                     setting: "appearance.cava.waveOpacity"
                     icon: "opacity"

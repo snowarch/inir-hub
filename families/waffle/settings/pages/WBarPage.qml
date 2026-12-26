@@ -183,4 +183,76 @@ WSettingsPage {
             onValueChanged: Config.setNestedValue("updates.stronglyAdviseUpdateThreshold", value)
         }
     }
+
+    // What stands outside the taskbar too, whatever family is worn.
+    WSettingsCard {
+        title: Translation.tr("iNiR Shell Updates")
+        icon: "arrow-sync"
+
+        WSettingsSwitch {
+            label: Translation.tr("Watch for new iNiR versions")
+            icon: "arrow-sync"
+            checked: Config.options?.shellUpdates?.enabled ?? true
+            onToggled: checked => Config.setNestedValue("shellUpdates.enabled", checked)
+        }
+
+        WSettingsSpinBox {
+            visible: Config.options?.shellUpdates?.enabled ?? true
+            label: Translation.tr("Check every")
+            icon: "timer"
+            suffix: " min"
+            from: 60; to: 1440; stepSize: 60
+            value: Config.options?.shellUpdates?.checkIntervalMinutes ?? 360
+            onValueChanged: Config.setNestedValue("shellUpdates.checkIntervalMinutes", value)
+        }
+
+        WSettingsSwitch {
+            visible: Config.options?.shellUpdates?.enabled ?? true
+            label: Translation.tr("Update in a terminal")
+            icon: "terminal"
+            checked: Config.options?.shellUpdates?.openTerminalOnUpdate ?? true
+            onToggled: checked => Config.setNestedValue("shellUpdates.openTerminalOnUpdate", checked)
+        }
+
+        WSettingsSpinBox {
+            visible: Config.options?.shellUpdates?.enabled ?? true
+            label: Translation.tr("Say it again after")
+            icon: "alert-snooze"
+            suffix: " d"
+            specialValueText: Translation.tr("Only once")
+            from: 0; to: 30; stepSize: 1
+            value: Config.options?.shellUpdates?.remindDays ?? 3
+            onValueChanged: Config.setNestedValue("shellUpdates.remindDays", value)
+        }
+
+        WSettingsTextField {
+            label: Translation.tr("Update command")
+            icon: "terminal"
+            description: Translation.tr("What updates the packages, in your terminal")
+            placeholderText: "yay -Syu"
+            text: Config.options?.apps?.update ?? ""
+            onTextEdited: newText => Config.setNestedValue("apps.update", newText)
+        }
+    }
+
+    WSettingsCard {
+        title: Translation.tr("System readings")
+        icon: "pulse"
+
+        WSettingsSpinBox {
+            label: Translation.tr("Read every")
+            icon: "timer"
+            suffix: "ms"
+            from: 500; to: 10000; stepSize: 250
+            value: Config.options?.resources?.updateInterval ?? 3000
+            onValueChanged: Config.setNestedValue("resources.updateInterval", value)
+        }
+
+        WSettingsSwitch {
+            label: Translation.tr("Read the GPU")
+            icon: "pulse"
+            checked: Config.options?.resources?.monitorGpu ?? true
+            onToggled: checked => Config.setNestedValue("resources.monitorGpu", checked)
+        }
+    }
 }

@@ -128,6 +128,22 @@ WSettingsPage {
             onToggled: checked => Config.setNestedValue("bootGreeting.enable", checked)
         }
 
+        WSettingsSwitch {
+            visible: Config.options?.bootGreeting?.enable ?? true
+            label: Translation.tr("Date on the welcome screen")
+            icon: "schedule"
+            checked: Config.options?.bootGreeting?.showDate ?? true
+            onToggled: checked => Config.setNestedValue("bootGreeting.showDate", checked)
+        }
+
+        WSettingsSwitch {
+            visible: Config.options?.bootGreeting?.enable ?? true
+            label: Translation.tr("Weather on the welcome screen")
+            icon: "weather-sunny"
+            checked: Config.options?.bootGreeting?.showWeather ?? true
+            onToggled: checked => Config.setNestedValue("bootGreeting.showWeather", checked)
+        }
+
         WSettingsButton {
             label: Translation.tr("See the welcome screen")
             icon: "eye"

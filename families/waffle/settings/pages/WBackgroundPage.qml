@@ -1172,6 +1172,45 @@ WSettingsPage {
     }
 
     WSettingsCard {
+        title: Translation.tr("Shuffle")
+        icon: "image-copy"
+
+        WSettingsSwitch {
+            label: Translation.tr("Shuffle wallpapers")
+            icon: "arrow-sync"
+            checked: Config.options?.background?.autoWallpaper?.enable ?? false
+            onToggled: checked => Config.setNestedValue("background.autoWallpaper.enable", checked)
+        }
+
+        WSettingsSpinBox {
+            visible: Config.options?.background?.autoWallpaper?.enable ?? false
+            label: Translation.tr("Change every")
+            icon: "timer"
+            suffix: " min"
+            from: 1; to: 240; stepSize: 1
+            value: Config.options?.background?.autoWallpaper?.intervalMinutes ?? 30
+            onValueChanged: Config.setNestedValue("background.autoWallpaper.intervalMinutes", value)
+        }
+
+        WSettingsTextField {
+            visible: Config.options?.background?.autoWallpaper?.enable ?? false
+            label: Translation.tr("From the folder")
+            icon: "folder"
+            placeholderText: "~/Pictures/Wallpapers"
+            text: Config.options?.background?.autoWallpaper?.folder ?? ""
+            onTextEdited: newText => Config.setNestedValue("background.autoWallpaper.folder", newText)
+        }
+
+        WSettingsSwitch {
+            visible: Config.options?.background?.autoWallpaper?.enable ?? false
+            label: Translation.tr("Colours follow")
+            icon: "color"
+            checked: Config.options?.background?.autoWallpaper?.generateColors ?? true
+            onToggled: checked => Config.setNestedValue("background.autoWallpaper.generateColors", checked)
+        }
+    }
+
+    WSettingsCard {
         title: Translation.tr("Wallpaper transitions")
         icon: "arrow-sync"
 

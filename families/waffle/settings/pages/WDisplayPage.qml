@@ -163,6 +163,54 @@ WSettingsPage {
     }
 
     WSettingsCard {
+        title: Translation.tr("Night light")
+        icon: "weather-moon"
+
+        WSettingsSwitch {
+            label: Translation.tr("On a schedule")
+            icon: "weather-moon"
+            checked: Config.options?.light?.night?.automatic ?? false
+            onToggled: checked => Config.setNestedValue("light.night.automatic", checked)
+        }
+
+        WSettingsTextField {
+            visible: Config.options?.light?.night?.automatic ?? false
+            label: Translation.tr("From")
+            icon: "timer"
+            placeholderText: "19:00"
+            text: Config.options?.light?.night?.from ?? "19:00"
+            onEditingFinished: newText => { if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(newText.trim())) Config.setNestedValue("light.night.from", newText.trim().padStart(5, "0")) }
+        }
+
+        WSettingsTextField {
+            visible: Config.options?.light?.night?.automatic ?? false
+            label: Translation.tr("Until")
+            icon: "timer"
+            placeholderText: "06:30"
+            text: Config.options?.light?.night?.to ?? "06:30"
+            onEditingFinished: newText => { if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(newText.trim())) Config.setNestedValue("light.night.to", newText.trim().padStart(5, "0")) }
+        }
+
+        WSettingsSpinBox {
+            label: Translation.tr("Warmth")
+            icon: "weather-sunny"
+            description: Translation.tr("Lower is warmer")
+            suffix: "K"
+            from: 2500; to: 6500; stepSize: 100
+            value: Config.options?.light?.night?.colorTemperature ?? 6000
+            onValueChanged: Config.setNestedValue("light.night.colorTemperature", value)
+        }
+
+        WSettingsSwitch {
+            label: Translation.tr("Soften bright flashes")
+            icon: "flash-off"
+            description: Translation.tr("A white page opening in the dark comes in dimmed")
+            checked: Config.options?.light?.antiFlashbang?.enable ?? false
+            onToggled: checked => Config.setNestedValue("light.antiFlashbang.enable", checked)
+        }
+    }
+
+    WSettingsCard {
         title: Translation.tr("Colour")
         visible: CompositorSettingRows.of("Colour").length > 0
         Repeater {

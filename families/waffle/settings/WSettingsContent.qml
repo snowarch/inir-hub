@@ -394,7 +394,7 @@ Item {
             if (event.key === Qt.Key_Backspace) {
                 root.goBack()
                 event.accepted = true
-            } else if (event.text.length > 0 && event.text.trim().length > 0) {
+            } else if (event.text.trim().length > 0 && event.text.charCodeAt(0) > 32 && event.text.charCodeAt(0) !== 127) {
                 root.enterSearch(event.text)
                 event.accepted = true
             }

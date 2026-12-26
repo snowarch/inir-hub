@@ -412,6 +412,16 @@ ContentPage {
                 ConfigRow {
                     uniform: true
                     MaterialTextArea {
+                        setting: "search.prefix.app"
+                        Layout.fillWidth: true
+                        placeholderText: Translation.tr("Apps only")
+                        text: Config.options?.search?.prefix?.app ?? ">"
+                        wrapMode: TextEdit.Wrap
+                        onTextChanged: {
+                            Config.setNestedValue("search.prefix.app", text)
+                        }
+                    }
+                    MaterialTextArea {
                         setting: "search.prefix.action"
                         Layout.fillWidth: true
                         placeholderText: Translation.tr("Action")
@@ -613,6 +623,20 @@ ContentPage {
                 StyledToolTip {
                     text: Translation.tr("Run setup in your configured terminal so the full TUI output is visible. Off = silent background update with only the bar pill indicator.")
                 }
+            }
+
+            ConfigSpinBox {
+                setting: "shellUpdates.remindDays"
+                visible: Config.options?.shellUpdates?.enabled ?? true
+                icon: "snooze"
+                text: Translation.tr("Say it again after")
+                unit: "d"
+                specialValueText: Translation.tr("Only once")
+                value: Config.options?.shellUpdates?.remindDays ?? 3
+                from: 0
+                to: 30
+                stepSize: 1
+                onValueModified: Config.setNestedValue("shellUpdates.remindDays", value)
             }
 
             // Status card with visual states

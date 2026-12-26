@@ -50,6 +50,17 @@ WSettingsPage {
             onValueChanged: Config.setNestedValue("notifications.timeoutCritical", value)
         }
 
+        WSettingsSpinBox {
+            label: Translation.tr("Longest a banner stays")
+            icon: "timer"
+            description: Translation.tr("Even ones that ask to stay leave after this.")
+            suffix: "s"
+            specialValueText: Translation.tr("No limit")
+            from: 0; to: 120; stepSize: 5
+            value: Math.round((Config.options?.notifications?.maxPopupLifetime ?? 30000) / 1000)
+            onValueChanged: Config.setNestedValue("notifications.maxPopupLifetime", value * 1000)
+        }
+
         WSettingsSwitch {
             label: Translation.tr("Ignore app timeout")
             icon: "alert-off"

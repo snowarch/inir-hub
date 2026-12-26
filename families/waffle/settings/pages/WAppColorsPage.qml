@@ -286,6 +286,14 @@ WSettingsPage {
                 "appearance.cava.stereo", checked, true)
         }
 
+        WSettingsSwitch {
+            label: Translation.tr("Hide repeated players")
+            icon: "music-note-2"
+            description: Translation.tr("A browser and its extension announce the same song twice")
+            checked: Config.options?.media?.filterDuplicatePlayers ?? true
+            onToggled: checked => Config.setNestedValue("media.filterDuplicatePlayers", checked)
+        }
+
         WSettingsSpinBox {
             label: Translation.tr("Wave opacity")
             icon: "eye"

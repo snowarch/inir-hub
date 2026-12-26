@@ -633,6 +633,78 @@ ContentPage {
     }
 
     SettingsTaskLoader {
+        requested: root.activeSection === "tools"
+        sourceComponent: Component {
+    SettingsCardSection {
+        settingsTaskSection: "tools"
+        expanded: true
+        icon: "nightlight"
+        title: Translation.tr("Night light")
+
+        SettingsGroup {
+            SettingsSwitch {
+                setting: "light.night.automatic"
+                buttonIcon: "schedule"
+                text: Translation.tr("On a schedule")
+                checked: Config.options?.light?.night?.automatic ?? false
+                onCheckedChanged: Config.setNestedValue("light.night.automatic", checked)
+            }
+
+            ContentSubsection {
+                visible: Config.options?.light?.night?.automatic ?? false
+                title: Translation.tr("From")
+                MaterialTextField {
+                    setting: "light.night.from"
+                    Layout.fillWidth: true
+                    placeholderText: "19:00"
+                    text: Config.options?.light?.night?.from ?? "19:00"
+                    onEditingFinished: { if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(text.trim())) Config.setNestedValue("light.night.from", text.trim().padStart(5, "0")) }
+                }
+            }
+
+            ContentSubsection {
+                visible: Config.options?.light?.night?.automatic ?? false
+                title: Translation.tr("Until")
+                MaterialTextField {
+                    setting: "light.night.to"
+                    Layout.fillWidth: true
+                    placeholderText: "06:30"
+                    text: Config.options?.light?.night?.to ?? "06:30"
+                    onEditingFinished: { if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(text.trim())) Config.setNestedValue("light.night.to", text.trim().padStart(5, "0")) }
+                }
+            }
+
+            ConfigSpinBox {
+                setting: "light.night.colorTemperature"
+                icon: "thermostat"
+                text: Translation.tr("Warmth")
+                unit: "K"
+                value: Config.options?.light?.night?.colorTemperature ?? 6000
+                from: 2500
+                to: 6500
+                stepSize: 100
+                onValueModified: Config.setNestedValue("light.night.colorTemperature", value)
+                StyledToolTip {
+                    text: Translation.tr("Lower is warmer")
+                }
+            }
+
+            SettingsSwitch {
+                setting: "light.antiFlashbang.enable"
+                buttonIcon: "flash_off"
+                text: Translation.tr("Soften bright flashes")
+                checked: Config.options?.light?.antiFlashbang?.enable ?? false
+                onCheckedChanged: Config.setNestedValue("light.antiFlashbang.enable", checked)
+                StyledToolTip {
+                    text: Translation.tr("A white page opening in the dark comes in dimmed")
+                }
+            }
+        }
+    }
+        }
+    }
+
+    SettingsTaskLoader {
         requested: root.activeSection === "notifications" && root.isIiActive
         sourceComponent: Component {
     SettingsCardSection {
@@ -655,6 +727,47 @@ ContentPage {
                 }
                 StyledToolTip {
                     text: Translation.tr("Duration in milliseconds before a notification automatically closes")
+                }
+            }
+
+            ConfigSpinBox {
+                setting: "notifications.timeoutLow"
+                icon: "notifications_paused"
+                text: Translation.tr("Quiet banners stay")
+                unit: "ms"
+                value: Config.options?.notifications?.timeoutLow ?? 5000
+                from: 1000
+                to: 30000
+                stepSize: 500
+                onValueModified: Config.setNestedValue("notifications.timeoutLow", value)
+            }
+
+            ConfigSpinBox {
+                setting: "notifications.timeoutCritical"
+                icon: "priority_high"
+                text: Translation.tr("Urgent banners stay")
+                unit: "s"
+                specialValueText: Translation.tr("Until dismissed")
+                value: Math.round((Config.options?.notifications?.timeoutCritical ?? 0) / 1000)
+                from: 0
+                to: 60
+                stepSize: 5
+                onValueModified: Config.setNestedValue("notifications.timeoutCritical", value * 1000)
+            }
+
+            ConfigSpinBox {
+                setting: "notifications.maxPopupLifetime"
+                icon: "timer_off"
+                text: Translation.tr("Longest a banner stays")
+                unit: "s"
+                specialValueText: Translation.tr("No limit")
+                value: Math.round((Config.options?.notifications?.maxPopupLifetime ?? 30000) / 1000)
+                from: 0
+                to: 120
+                stepSize: 5
+                onValueModified: Config.setNestedValue("notifications.maxPopupLifetime", value * 1000)
+                StyledToolTip {
+                    text: Translation.tr("Even ones that ask to stay leave after this.")
                 }
             }
 

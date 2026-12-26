@@ -269,6 +269,13 @@ WSettingsPage {
         title: Translation.tr("Weather")
         icon: "weather-sunny"
         
+        WSettingsSwitch {
+            label: Translation.tr("Weather")
+            icon: "weather-sunny"
+            checked: Config.options?.weather?.enable ?? true
+            onToggled: checked => Config.setNestedValue("weather.enable", checked)
+        }
+
         WSettingsTextField {
             label: Translation.tr("City")
             icon: "globe-search"

@@ -1626,20 +1626,6 @@ Singleton {
             keywords: ["lock", "timeout", "idle", "auto", "security"]
         },
         {
-            pageIndex: 5, pageName: root.pages[5].name,
-            section: Translation.tr("Visual Effects"),
-            label: Translation.tr("Night light"),
-            description: Translation.tr("Blue light filter / color temperature"),
-            keywords: ["night", "light", "blue", "filter", "color", "temperature", "warm", "redshift"]
-        },
-        {
-            pageIndex: 5, pageName: root.pages[5].name,
-            section: Translation.tr("Visual Effects"),
-            label: Translation.tr("Night light schedule"),
-            description: Translation.tr("Automatic night light based on time"),
-            keywords: ["night", "light", "schedule", "auto", "time", "sunset", "sunrise"]
-        },
-        {
             pageIndex: 0, pageName: root.pages[0].name,
             section: Translation.tr("Game Mode"),
             label: Translation.tr("GameMode"),

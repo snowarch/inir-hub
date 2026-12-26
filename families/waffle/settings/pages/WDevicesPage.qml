@@ -35,4 +35,16 @@ WSettingsPage {
             description: modelData.line
         }
     }
+
+    WSettingsCard {
+        title: Translation.tr("On-screen keyboard")
+        icon: "keyboard"
+
+        WSettingsSwitch {
+            label: Translation.tr("Keep the on-screen keyboard open")
+            icon: "pin"
+            checked: Config.options?.osk?.pinnedOnStartup ?? false
+            onToggled: checked => Config.setNestedValue("osk.pinnedOnStartup", checked)
+        }
+    }
 }

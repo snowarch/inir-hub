@@ -213,6 +213,20 @@ WSettingsPage {
             checked: Config.options?.screenTime?.enable ?? false
             onToggled: checked => Config.setNestedValue("screenTime.enable", checked)
         }
+
+        WSettingsDropdown {
+            visible: Config.options?.screenTime?.enable ?? false
+            label: Translation.tr("Keep screen time for")
+            icon: "schedule"
+            currentValue: Config.options?.screenTime?.retentionDays ?? 30
+            options: [
+                { value: 7, displayName: Translation.tr("%1 days").arg(7) },
+                { value: 30, displayName: Translation.tr("%1 days").arg(30) },
+                { value: 90, displayName: Translation.tr("%1 days").arg(90) },
+                { value: 365, displayName: Translation.tr("%1 days").arg(365) }
+            ]
+            onSelected: newValue => Config.setNestedValue("screenTime.retentionDays", newValue)
+        }
     }
 
     WSettingsCard {

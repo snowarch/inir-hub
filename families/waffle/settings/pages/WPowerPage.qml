@@ -80,6 +80,43 @@ WSettingsPage {
                     Config.setNestedValue("battery.chargeLimit.threshold", value)
             }
         }
+
+        WSettingsDropdown {
+            label: Translation.tr("Charged notice")
+            icon: "battery-full"
+            currentValue: Config.options?.battery?.full ?? 101
+            options: [
+                { value: 101, displayName: Translation.tr("Never") },
+                { value: 80, displayName: "80%" },
+                { value: 90, displayName: "90%" },
+                { value: 100, displayName: Translation.tr("Full") }
+            ]
+            onSelected: newValue => Config.setNestedValue("battery.full", newValue)
+        }
+
+        WSettingsSwitch {
+            label: Translation.tr("Suspend when almost empty")
+            icon: "battery-0"
+            checked: Config.options?.battery?.automaticSuspend ?? false
+            onToggled: checked => Config.setNestedValue("battery.automaticSuspend", checked)
+        }
+
+        WSettingsSpinBox {
+            visible: Config.options?.battery?.automaticSuspend ?? false
+            label: Translation.tr("Suspend at")
+            icon: "battery-0"
+            suffix: "%"
+            from: 1; to: 10; stepSize: 1
+            value: Config.options?.battery?.suspend ?? 3
+            onValueChanged: Config.setNestedValue("battery.suspend", value)
+        }
+
+        WSettingsSwitch {
+            label: Translation.tr("Keep the power profile after a restart")
+            icon: "power"
+            checked: Config.options?.powerProfiles?.restoreOnStart ?? true
+            onToggled: checked => Config.setNestedValue("powerProfiles.restoreOnStart", checked)
+        }
     }
 
     WSettingsCard {

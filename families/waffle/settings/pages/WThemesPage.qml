@@ -190,4 +190,34 @@ WSettingsPage {
             }
         }
     }
+
+    WSettingsCard {
+        title: Translation.tr("Theme schedule")
+        icon: "schedule"
+
+        WSettingsSwitch {
+            label: Translation.tr("On a schedule")
+            icon: "dark-theme"
+            checked: Config.options?.appearance?.themeSchedule?.enabled ?? false
+            onToggled: checked => Config.setNestedValue("appearance.themeSchedule.enabled", checked)
+        }
+
+        WSettingsTextField {
+            visible: Config.options?.appearance?.themeSchedule?.enabled ?? false
+            label: Translation.tr("Day starts")
+            icon: "weather-sunny"
+            placeholderText: "06:00"
+            text: Config.options?.appearance?.themeSchedule?.dayStart ?? "06:00"
+            onEditingFinished: newText => { if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(newText.trim())) Config.setNestedValue("appearance.themeSchedule.dayStart", newText.trim().padStart(5, "0")) }
+        }
+
+        WSettingsTextField {
+            visible: Config.options?.appearance?.themeSchedule?.enabled ?? false
+            label: Translation.tr("Night starts")
+            icon: "weather-moon"
+            placeholderText: "18:00"
+            text: Config.options?.appearance?.themeSchedule?.nightStart ?? "18:00"
+            onEditingFinished: newText => { if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(newText.trim())) Config.setNestedValue("appearance.themeSchedule.nightStart", newText.trim().padStart(5, "0")) }
+        }
+    }
 }

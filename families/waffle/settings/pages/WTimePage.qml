@@ -29,6 +29,18 @@ WSettingsPage {
             onToggled: checked => Config.setNestedValue("time.secondPrecision", checked)
         }
 
+        WSettingsDropdown {
+            label: Translation.tr("Clock format")
+            icon: "schedule"
+            currentValue: Config.options?.time?.format ?? "hh:mm"
+            options: [
+                { value: "hh:mm", displayName: Translation.tr("24-hour") },
+                { value: "h:mm ap", displayName: Translation.tr("12-hour") },
+                { value: "h:mm AP", displayName: Translation.tr("12-hour AM/PM") }
+            ]
+            onSelected: newValue => Config.setNestedValue("time.format", newValue)
+        }
+
         WSettingsTextField {
             label: Translation.tr("Long date format")
             icon: "schedule"
@@ -59,6 +71,54 @@ WSettingsPage {
                 }))
             ]
             onSelected: newValue => Config.setNestedValue("language.ui", newValue)
+        }
+    }
+
+    WSettingsCard {
+        title: Translation.tr("Focus timer")
+        icon: "timer"
+
+        WSettingsDropdown {
+            label: Translation.tr("Focus")
+            icon: "timer"
+            currentValue: Config.options?.time?.pomodoro?.focus ?? 1500
+            options: [
+                { value: 900, displayName: Translation.tr("%1 min").arg(15) },
+                { value: 1200, displayName: Translation.tr("%1 min").arg(20) },
+                { value: 1500, displayName: Translation.tr("%1 min").arg(25) },
+                { value: 1800, displayName: Translation.tr("%1 min").arg(30) },
+                { value: 2700, displayName: Translation.tr("%1 min").arg(45) },
+                { value: 3000, displayName: Translation.tr("%1 min").arg(50) },
+                { value: 3600, displayName: Translation.tr("%1 min").arg(60) },
+                { value: 5400, displayName: Translation.tr("%1 min").arg(90) }
+            ]
+            onSelected: newValue => Config.setNestedValue("time.pomodoro.focus", newValue)
+        }
+
+        WSettingsDropdown {
+            label: Translation.tr("Break")
+            icon: "drink-coffee"
+            currentValue: Config.options?.time?.pomodoro?.breakTime ?? 300
+            options: [
+                { value: 180, displayName: Translation.tr("%1 min").arg(3) },
+                { value: 300, displayName: Translation.tr("%1 min").arg(5) },
+                { value: 600, displayName: Translation.tr("%1 min").arg(10) },
+                { value: 900, displayName: Translation.tr("%1 min").arg(15) }
+            ]
+            onSelected: newValue => Config.setNestedValue("time.pomodoro.breakTime", newValue)
+        }
+
+        WSettingsDropdown {
+            label: Translation.tr("Long break")
+            icon: "drink-coffee"
+            currentValue: Config.options?.time?.pomodoro?.longBreak ?? 900
+            options: [
+                { value: 600, displayName: Translation.tr("%1 min").arg(10) },
+                { value: 900, displayName: Translation.tr("%1 min").arg(15) },
+                { value: 1200, displayName: Translation.tr("%1 min").arg(20) },
+                { value: 1800, displayName: Translation.tr("%1 min").arg(30) }
+            ]
+            onSelected: newValue => Config.setNestedValue("time.pomodoro.longBreak", newValue)
         }
     }
 
