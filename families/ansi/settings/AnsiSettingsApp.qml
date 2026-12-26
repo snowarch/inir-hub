@@ -29,13 +29,15 @@ Window {
         windowed: true
         onCloseRequested: root.close()
         onOverlayRequested: index => {
+            view.remember()
             Quickshell.execDetached([Quickshell.shellPath("scripts/inir"), "ipc", "settings", "openOverlayAt", String(index)])
             Qt.quit()
         }
         // The page a link named, else where it was left.
         Component.onCompleted: {
             const start = Quickshell.env("QS_SETTINGS_PAGE") ?? ""
-            start.length > 0 ? view.goTo(start) : view.recall()
+            view.recall()
+            if (start.length > 0) view.goTo(start)
         }
     }
 }

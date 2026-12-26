@@ -64,10 +64,23 @@ TList {
     }
     // What the list is about: another page or another search starts from its first row.
     property string topic: ""
-    onTopicChanged: { later.begin = true; later.restart() }
+    onTopicChanged: { if (root.begun.length > 0) root.kept = null; later.begin = true; later.restart() }
     onEntriesChanged: later.restart()
     // Once the rows are in; it goes with the page, where a delayed call outlived it.
-    Timer { id: later; property bool begin: false; interval: 0; onTriggered: { if (later.begin || root.untouched()) root.start(); else root.settle(); later.begin = false } }
+    Timer { id: later; property bool begin: false; interval: 0; onTriggered: { if (!root.land()) { if (later.begin || root.untouched()) root.start(); else root.settle() } later.begin = false } }
+    // Where it was left: the row in hand and the one at the top. Rows that are read late are waited for a moment.
+    property var kept: null
+    function place(): var { return { row: root.entries[root.currentIndex]?.uid ?? "", top: root.entries[Math.max(0, root.indexAt(Tui.cw, root.contentY + 1))]?.uid ?? "" } }
+    function resume(at: var): void { root.kept = at; later.restart() }
+    function land(): bool {
+        const row = root.kept ? root.entries.findIndex(entry => entry.uid === root.kept.row) : -1
+        if (row < 0) return false
+        root.currentIndex = row
+        root.positionViewAtIndex(Math.max(0, root.entries.findIndex(entry => entry.uid === root.kept.top)), ListView.Beginning)
+        root.positionViewAtIndex(row, ListView.Contain)
+        return true
+    }
+    Timer { running: root.kept !== null; interval: 1200; onTriggered: root.kept = null }
     // A row that left takes the cursor to the nearest one.
     function settle(): void {
         if (root.entries.length === 0 || !root.passes(root.currentIndex)) return

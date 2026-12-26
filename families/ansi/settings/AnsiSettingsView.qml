@@ -98,6 +98,7 @@ FocusScope {
         const next = !isNaN(number) ? root.pages[number] : root.pages.find(item => item.id === String(page))
         if (!next) return
         search.clear()
+        if (root.searching || next.id !== root.pageId) root.leftAt = null
         root.query = ""
         if (next.id === root.pageId) return
         if (root.landed) root.trail = root.trail.slice(-20).concat([root.pageId])
@@ -125,13 +126,17 @@ FocusScope {
     function takeBody(): void { body.forceActiveFocus() }
     // Something found among the commands goes on to be given its keys.
     function bind(action: string, does: string): void { root.goTo("shortcuts"); root.takeBody(); Qt.callLater(() => body.item?.begin?.(action, does)) }
-    // Where Settings was left: opened again within five minutes it comes back to that page.
+    // Where Settings was left: it comes back to that page or search, and to the row that was in hand.
+    property var leftAt: null
     FileView { id: memory; path: Directories.stateUserPath + "/ansi-settings.json"; blockLoading: true; blockWrites: true; printErrors: false }
-    function remember(): void { memory.setText(JSON.stringify({ page: root.pageId, at: Date.now() })) }
+    function remember(): void { memory.setText(JSON.stringify({ page: root.pageId, asked: root.query, at: body.item?.place?.() ?? null })) }
     function recall(): void {
         try {
             const kept = JSON.parse(memory.text())
-            if (Date.now() - Number(kept.at ?? 0) < 5 * 60 * 1000) root.goTo(String(kept.page))
+            root.goTo(String(kept.page))
+            search.text = String(kept.asked ?? "")
+            root.query = search.text
+            root.leftAt = kept.at ?? null
         } catch (error) {}
     }
 
@@ -303,7 +308,11 @@ FocusScope {
                 focus: true
                 active: root.landed
                 sourceComponent: root.searching ? foundPage : ({ home: home, looks: looks, about: about, widgets: widgets, hub: hub, shortcuts: shortcuts, commands: commands })[root.page.view] ?? options
-                onLoaded: if (body.activeFocus) body.item.forceActiveFocus()
+                onLoaded: {
+                    if (body.activeFocus) body.item.forceActiveFocus()
+                    if (root.leftAt) body.item.resume?.(root.leftAt)
+                    root.leftAt = null
+                }
             }
             TText {
                 anchors.centerIn: parent

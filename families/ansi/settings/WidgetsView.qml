@@ -32,6 +32,13 @@ FocusScope {
         ] }
     ].concat(["Arranging", "Power saving"].map(group => ({ title: group, set: true, rows: root.host.widgetRows.filter(row => !row.widgetSpec.widget && row.section === group && row.type !== "action" && root.host.shown(row)) })))
 
+    function place(): var { return { widget: root.key, at: root.inside ? page.place() : null } }
+    function resume(kept: var): void {
+        const at = root.widgets.findIndex(widget => widget.key === kept.widget)
+        if (at < 0) return
+        list.currentIndex = at
+        if (kept.at) { root.enter(); page.resume(kept.at) }
+    }
     function enter(): void { root.inside = true; page.forceActiveFocus() }
     function back(): bool {
         if (!root.inside) return false
