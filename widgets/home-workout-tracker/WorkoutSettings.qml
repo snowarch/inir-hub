@@ -341,7 +341,7 @@ ColumnLayout {
             radius:form.c.px(8); color:ColorUtils.applyAlpha(form.c.ink,0.06)
             RowLayout {
                 anchors.fill:parent; anchors.margins:form.c.px(6)
-                Label { Layout.fillWidth:true; text:form.manageSelected?.name??(form.manageSelected?form.c.name(form.manageSelected.id):""); textFormat:Text.PlainText; font.weight:Font.DemiBold }
+                Label { Layout.fillWidth:true; text:form.manageSelected?form.c.name(form.manageSelected.id):""; textFormat:Text.PlainText; font.weight:Font.DemiBold }
                 Label { text:form.manageSelected?form.c.countFor(form.manageSelected.id)+" "+form.c.tr(form.c.countFor(form.manageSelected.id)===1?"set":"sets"):""; color:form.c.muted; font.pixelSize:form.c.px(10) }
             }
         }
