@@ -42,13 +42,17 @@ FocusScope {
     implicitHeight: (Math.min(root.maxRows, root.rows.length) + 2) * Tui.ch
 
     function take(entry: var): void {
-        if (!entry || entry.line || entry.enabled === false) return
+        if (!root.able(entry)) return
         if (entry.back) { root.trail = root.trail.slice(0, -1); list.currentIndex = 0; return }
         if (entry.sub || entry.handle) { root.trail = root.trail.concat([entry]); list.currentIndex = 1; return }
         root.finished()
         if (entry.run) entry.run()
     }
-    function reset(): void { root.trail = []; list.currentIndex = Math.max(0, root.rows.findIndex(row => !row.line)) }
+    function able(row: var): bool { return Boolean(row) && !row.line && row.enabled !== false }
+    function start(): void { list.currentIndex = Math.max(0, root.rows.findIndex(row => root.able(row))) }
+    function reset(): void { root.trail = []; root.start() }
+    // An app's rows come after its frame, and can change under the cursor.
+    onRowsChanged: if (!root.able(root.rows[list.currentIndex])) root.start()
     focus: true
     Keys.onPressed: event => {
         if (event.key === Qt.Key_Escape) { if (root.here) root.take({ back: true }); else root.finished(); event.accepted = true; return }
@@ -69,7 +73,7 @@ FocusScope {
             id: list
             anchors.fill: parent
             wraps: true
-            passes: index => root.rows[index]?.line === true || root.rows[index]?.enabled === false
+            passes: index => !root.able(root.rows[index])
             total: root.rows.length
             onUsed: index => root.take(root.rows[index])
             delegate: Item {

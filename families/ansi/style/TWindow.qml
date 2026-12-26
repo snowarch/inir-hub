@@ -16,7 +16,6 @@ PanelWindow {
     property bool keys: true
     property real veil: 0
     property bool shown: root.open
-    property bool passes: false     // presses outside go to the desktop
     property list<Region> blurs
     default property alias content: room.data
     readonly property alias room: room

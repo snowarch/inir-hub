@@ -71,6 +71,6 @@ Scope {
             })
         }
         while (rows.length > 0 && rows[rows.length - 1].line) rows.pop()
-        return rows
+        return rows.length > 0 ? rows : [{ text: Translation.tr("Nothing here yet"), enabled: false }]
     }
 }

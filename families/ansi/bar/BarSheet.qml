@@ -1,5 +1,6 @@
 import QtQuick
 import qs.modules.ansi.style
+import qs.modules.ansi.state
 
 // A status line with its ground, as its style draws it: on its edge, or on the desktop while that is arranged.
 Item {
@@ -32,11 +33,11 @@ Item {
         y: root.edge === "top" ? AnsiBars.margin : 0
         height: AnsiBars.thickness
     }
-    // A press at the very edge of the screen reaches the part it is level with.
+    // A press at the very edge of the screen reaches the part it is level with; on none, it closes what is open.
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-        onClicked: mouse => line.partAt(mouse.x - line.x)?.used(mouse.button)
+        onClicked: mouse => { const part = line.partAt(mouse.x - line.x); part ? part.used(mouse.button) : AnsiState.close() }
         onWheel: wheel => { const part = line.partAt(wheel.x - line.x); if (part && wheel.angleDelta.y !== 0) part.turned(wheel.angleDelta.y > 0 ? 1 : -1) }
     }
     // An editor's message: for a moment the line tells what just moved, and nothing else.

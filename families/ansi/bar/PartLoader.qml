@@ -22,6 +22,7 @@ Loader {
     property string edge: "top"
     property int level: 0
     property int room: 0
+    property int up: 0              // what the line has over its letters
     readonly property var bar: Config.options?.ansi?.bar
     readonly property var spec: ModuleList.part(root.modelData)
     readonly property bool wanted: root.item?.wanted ?? false
@@ -52,6 +53,17 @@ Loader {
         // A part with an answer of its own replaces this one: a second `onUsed` would run beside it, and close what it opens.
         property var press: button => root.open(root.spec?.opens ?? "")
         onUsed: button => press(button)
+    }
+    // Things to press side by side in one part. Each is as tall as the line, up to the screen's edge.
+    component Pieces: Row { y: -root.up }
+    component Piece: MouseArea {
+        id: piece
+        default property alias face: face.data
+        height: AnsiBars.space
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        Accessible.role: Accessible.Button
+        Item { id: face; y: root.up; width: piece.width; height: Tui.ch }
     }
     // Reads the machine while it is on the line.
     component Meter: Part {
@@ -99,20 +111,16 @@ Loader {
             const next = spaces.shown[Math.max(0, Math.min(spaces.shown.length - 1, at - by))]
             if (next && !next.is_active) NiriService.switchToWorkspaceById(next.id)
         }
-        Row {
+        Pieces {
             Repeater {
                 model: spaces.shown
-                MouseArea {
+                Piece {
                     id: space
                     required property var modelData
                     readonly property bool here: modelData.is_active
                     width: (spaces.kind === "dots" ? (space.here ? 4 : 2) : spaces.wordOf(modelData).length + 2) * Tui.cw
-                    height: Tui.ch
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     onClicked: mouse => mouse.button === Qt.RightButton || space.here ? root.open("workspaces") : NiriService.switchToWorkspaceById(modelData.id)
-                    Accessible.role: Accessible.Button
                     Accessible.name: Translation.tr("Workspace %1").arg(spaces.wordOf(modelData))
                     Rectangle { anchors.fill: parent; visible: spaces.kind !== "dots"; color: space.here ? Tui.accent : space.containsMouse ? Tui.hover : "transparent" }
                     Rectangle {
@@ -137,22 +145,18 @@ Loader {
         least: 10
         most: 200
         own: tabs.words.reduce((sum, word) => sum + word.length + 2, 0)
-        Row {
+        Pieces {
             clip: true
             width: tabs.width
             Repeater {
                 model: tabs.shown
-                MouseArea {
+                Piece {
                     id: win
                     required property var modelData
                     required property int index
                     width: ((tabs.words[win.index] ?? "").length + 2) * Tui.cw
-                    height: Tui.ch
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
                     acceptedButtons: Qt.LeftButton | Qt.MiddleButton
                     onClicked: mouse => mouse.button === Qt.MiddleButton ? NiriService.closeWindow(modelData.id) : MinimizedWindows.reach(modelData.id)
-                    Accessible.role: Accessible.Button
                     Accessible.name: String(modelData.title ?? "")
                     Rectangle { anchors.fill: parent; color: win.modelData.is_focused ? Tui.cursorRow : win.containsMouse ? Tui.hover : "transparent" }
                     TText { x: Tui.cw; elide: Text.ElideNone; say: tabs.words[win.index] ?? ""; color: win.modelData.is_focused ? Tui.accent : Tui.soft; font.bold: win.modelData.is_focused }
@@ -320,26 +324,26 @@ Loader {
         own: icons.items.length * 3 - 1
         acceptedButtons: Qt.NoButton
         cursorShape: Qt.ArrowCursor
-        Row {
-            spacing: Tui.cw
+        // No gap between two icons: half the cell that parts them is each one's.
+        Pieces {
+            x: -Tui.cw / 2
             Repeater {
                 model: icons.items
-                MouseArea {
+                Piece {
                     id: icon
                     required property var modelData
-                    width: Tui.cw * 2
-                    height: Tui.ch
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
+                    width: Tui.cw * 3
                     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                     onClicked: mouse => {
-                        if (mouse.button === Qt.LeftButton && !modelData.onlyMenu) TrayService.smartActivate(modelData)
-                        else if (mouse.button === Qt.MiddleButton) modelData.secondaryActivate()
-                        else if (modelData.hasMenu) root.menu(modelData, icon.mapToItem(null, icon.width / 2, 0).x)
+                        AnsiState.close()
+                        const menu = modelData.hasMenu && (mouse.button === Qt.RightButton || mouse.button === Qt.LeftButton && modelData.onlyMenu)
+                        if (menu) root.menu(modelData, icon.mapToItem(null, icon.width / 2, 0).x)
+                        else if (mouse.button !== Qt.LeftButton) modelData.secondaryActivate()
+                        else if (!TrayService.smartToggle(modelData)) modelData.activate()
                     }
-                    Accessible.role: Accessible.Button
+                    onWheel: wheel => modelData.scroll(wheel.angleDelta.y || wheel.angleDelta.x, wheel.angleDelta.y === 0)
                     Accessible.name: TrayService.getTooltipForItem(modelData)
-                    Image { anchors.centerIn: parent; width: Math.min(parent.height, Tui.cw * 2); height: width; sourceSize: Qt.size(width * 2, height * 2); source: TrayService.getSafeIcon(icon.modelData); opacity: icon.containsMouse ? 1 : 0.85 }
+                    Image { anchors.centerIn: parent; width: Math.min(Tui.ch, Tui.cw * 2); height: width; sourceSize: Qt.size(width * 2, height * 2); source: TrayService.getSafeIcon(icon.modelData); opacity: icon.containsMouse ? 1 : 0.85 }
                 }
             }
         }

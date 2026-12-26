@@ -38,6 +38,9 @@ Scope {
             blurs: root.held === "board" ? boardRegions : root.held === "gallery" ? gallery.item?.blurs ?? [] : root.held === "launcher" ? (launcher.item?.blurs ? [launcher.item.region] : []) : root.held === "leader" ? (leader.item?.blurs ? [leader.item.region] : []) : pane.item?.blurs ? [pane.item.region] : []
             readonly property var boardRegions: board.item ? board.item.reveals.filter(item => item.blurs).map(item => item.region) : []
             onDismissed: AnsiState.close()
+            // Beside the line, the line stays in reach: one press goes from a pane to another.
+            mask: root.held === "pane" ? offLines : null
+            Region { id: offLines; y: window.roomTop; width: window.width; height: window.roomHeight }
 
             readonly property int roomTop: AnsiBars.room("top", window.output)
             readonly property int roomBottom: AnsiBars.room("bottom", window.output)

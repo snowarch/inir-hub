@@ -129,6 +129,7 @@ Item {
                     output: root.output
                     screen: root.screen
                     edge: root.edge
+                    up: root.y
                     level: root.level
                     room: zone.share
                     onMenu: (item, at) => root.menu(item, at)
