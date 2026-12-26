@@ -1,7 +1,10 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.36.42",
+    "version": "2.36.43",
     "changes": {
+    "2.36.43": [
+      "Settings opens with every family, drawn: press one to wear it, press its number to change its turn on the switch shortcut"
+    ],
     "2.36.42": [
       "The power menu is one sheet with every name in sight, Hibernate included",
       "Colour changes keep text and controls sharp and usable",
@@ -121,7 +124,7 @@
         "yande.re",
         "youtube.com"
     ],
-    "minInir": "3.2.1",
+    "minInir": "3.3.0",
     "provides": "modules/ii",
     "preview": "preview.webp"
 }
