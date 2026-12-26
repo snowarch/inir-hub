@@ -1,0 +1,51 @@
+{
+  "name": "Home workout tracker",
+  "icon": "fitness_center",
+  "version": "1.0.0",
+  "author": "R4E08",
+  "description": "Log daily home exercise, manage your own catalogue and explore private history.",
+  "category": "today",
+  "main": "HomeWorkout.qml",
+  "defaultConfig": {
+    "placementStrategy": "free",
+    "widgetScale": 100,
+    "widgetOpacity": 100,
+    "colorMode": "auto",
+    "dim": 0,
+    "x": 80,
+    "y": 240,
+    "showBackground": true,
+    "backgroundOpacity": 0.18,
+    "borderWidth": 1,
+    "borderOpacity": 0.16,
+    "cornerRadius": -1,
+    "useBlur": false,
+    "selectedExercise": "pushups",
+    "paletteStyle": "theme"
+  },
+  "configKeys": {
+    "paletteStyle": {
+      "type": "string",
+      "label": "Accent palette",
+      "default": "theme",
+      "options": [
+        {
+          "label": "Follow iNiR theme",
+          "value": "theme"
+        },
+        {
+          "label": "Vivid exercise colors",
+          "value": "vivid"
+        }
+      ]
+    }
+  },
+  "resizableAxes": {
+    "uniform": "widgetScale"
+  },
+  "defaultSize": {
+    "width": 350,
+    "height": 339
+  },
+  "keyboardFocus": true
+}
