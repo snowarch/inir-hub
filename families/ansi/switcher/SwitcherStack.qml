@@ -11,7 +11,7 @@ Item {
     property bool open: false
     readonly property int count: root.host.windows.length
     readonly property int behind: Math.min(7, root.count - 1)
-    readonly property int cols: Math.max(24, Math.min(96, Tui.cols(root.width * 0.86) - root.behind * 3))
+    readonly property int cols: Math.max(24, Math.min(Math.round(96 * root.host.size), Tui.cols(root.width * 0.86) - root.behind * 3))
     readonly property int rows: Math.max(7, Math.min(Tui.rows(root.height * 0.86) - root.behind, Math.round(root.cols * Tui.cw * 0.6 / Tui.ch) + 2))
     readonly property var regions: Array.from({ length: cards.count }, (_, i) => cards.itemAt(i)).filter(item => item?.blurs).map(item => item.region)
     readonly property int fromX: Tui.snapW((root.width - (root.cols + root.behind * 3) * Tui.cw) / 2)
@@ -48,7 +48,7 @@ Item {
                 Loader {
                     anchors.fill: parent
                     active: card.depth <= 1 || item !== null && card.depth < 7
-                    sourceComponent: WindowPicture { win: card.modelData; chosen: card.depth === 0 }
+                    sourceComponent: WindowPicture { win: card.modelData; plain: root.host.plain; chosen: card.depth === 0 }
                 }
             }
             THand {

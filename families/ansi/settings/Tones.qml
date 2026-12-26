@@ -142,7 +142,6 @@ Column {
             from: 0
             to: figure.most
             stepSize: 1
-            wheelEnabled: false
             value: Math.round(figure.of * figure.most)
             name: figure.word
             fillColor: root.shown

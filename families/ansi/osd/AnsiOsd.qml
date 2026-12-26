@@ -79,7 +79,7 @@ Scope {
             anchors { top: root.position === "top"; bottom: root.position === "bottom" || root.position === "line" }
             readonly property string output: window.screen?.name ?? ""
             margins { top: AnsiBars.kept("top", window.output) + Tui.ch; bottom: AnsiBars.foot(window.output) }
-            implicitWidth: Tui.cw * 44
+            implicitWidth: Tui.cw * Math.round(Tui.clamp(Number(Config.options?.ansi?.osd?.width ?? 44), 24, 90))
             implicitHeight: Tui.ch * 3
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "quickshell:ansi-osd"

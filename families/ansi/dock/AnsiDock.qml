@@ -43,7 +43,7 @@ Scope {
             // Beside it, the name of the app under the pointer.
             readonly property int air: root.options?.names ?? true ? (dock.upright ? Tui.cw * 32 : Tui.ch + Tui.cw * 2) : 0
             readonly property bool blocked: GlobalStates.widgetEditMode || GameMode.hasFullscreenOnOutput(dock.output) || shelf.empty
-            readonly property bool wanted: !dock.blocked && (root.visibility === "always" || pointer.hovered || menu.output === dock.output && menu.open
+            readonly property bool wanted: !dock.blocked && (root.visibility === "always" || pointer.hovered || menu.output === dock.output && menu.open || peek.output === dock.output && peek.open
                 || root.visibility === "desktop" && CompositorService.workspaceEmptyOnOutput(dock.output))
             property bool here: false
             onWantedChanged: { if (dock.wanted) { leave.stop(); dock.here = true } else if (dock.blocked) dock.here = false; else leave.restart() }
@@ -60,6 +60,10 @@ Scope {
             WlrLayershell.layer: WlrLayer.Top
             mask: Region { item: dock.blocked ? null : dock.here ? zone : rim }
             BackgroundEffect.blurRegion: CompositorService.blurRegions && Tui.nativeBlur && reveal.blurs && shelf.ground !== "none" ? reveal.region : null
+
+            // The app under the pointer shows its windows.
+            readonly property var hinted: dock.here && !menu.open && shelf.carried.length === 0 ? shelf.pointedApp : null
+            onHintedChanged: dock.hinted ? peek.point(dock.hinted, (dock.upright ? AnsiBars.kept("top", dock.output) + reveal.y : reveal.x) + shelf.pointedAt, dock.screen, dock.space, dock.edge) : peek.leave()
 
             // Where it rests, so what is arranged on the desktop keeps clear of it.
             readonly property var body: dock.blocked && !GlobalStates.widgetEditMode || shelf.empty ? [] : [{ id: "dock", name: Translation.tr("Dock"),
@@ -111,14 +115,14 @@ Scope {
                         anchors.fill: parent
                         edge: dock.edge
                         room: (dock.upright ? dock.height : dock.screen.width) - Tui.cw * 2
-                        onMenuAsked: (app, at) => menu.show(app, (dock.upright ? AnsiBars.kept("top", dock.output) + reveal.y : reveal.x) + at, dock.screen, dock.space, dock.edge)
+                        onMenuAsked: (app, at) => { peek.shut(); menu.show(app, (dock.upright ? AnsiBars.kept("top", dock.output) + reveal.y : reveal.x) + at, dock.screen, dock.space, dock.edge) }
                         onLauncherAsked: AnsiState.fromBar("launcher", dock.output, -1, "bottom")
                     }
                 }
                 TBox {
                     id: tag
                     readonly property real middle: (dock.upright ? reveal.y : reveal.x) + shelf.pointedAt
-                    visible: dock.here && dock.air > 0 && shelf.look !== "names" && shelf.pointed.length > 0 && shelf.carried.length === 0 && !menu.open
+                    visible: dock.here && dock.air > 0 && shelf.look !== "names" && shelf.pointed.length > 0 && shelf.carried.length === 0 && !menu.open && !peek.open
                     tight: true
                     width: Math.min(28, said.say.length + 3) * Tui.cw
                     height: Tui.ch + Tui.cw
@@ -129,6 +133,8 @@ Scope {
             }
         }
     }
+
+    DockWindows { id: peek }
 
     // An app's own menu: its windows, a new one, and its place on the dock; beside the apps, the dock's own.
     Scope {

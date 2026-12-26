@@ -24,11 +24,13 @@ function dress(part, title, keywords) {
     var rows = [choice("dress." + part + ".frame", "Frame", frames), tone("dress." + part + ".line", "Line")].concat(titled ? [tone("dress." + part + ".title", "Title")] : [],
         tone("dress." + part + ".accent", "In use"), tone("dress." + part + ".ground", "Ground"))
     if (part !== "widgets") rows.push(Object.assign(level("dress." + part + ".opacity", "Solid", 0, 1, 0.05, "percent", "Never thinner than the words need over your wallpaper"), { fit: -1, fitLabel: "Like the rest" }))
-    var said = { frame: ["border"], line: ["border", "color"], title: ["color"], accent: ["color", "selected", "focus"], ground: ["background", "color"], opacity: ["transparency", "background"] }
+    var said = { frame: ["border", "outline"], line: ["border", "outline", "color"], title: ["color"], accent: ["color", "selected", "focus"], ground: ["background", "color"], opacity: ["transparency", "background"] }
     rows.forEach(function (row) { row.keywords = said[row.key.split(".")[2]].concat(keywords || []) })
     return { title: title, rows: rows }
 }
-function toDress(section) { return Object.assign(action("dress:" + section, "Frame and colours of its own", "", "Open it"), { keywords: ["color", "border", "background"] }) }
+// More words people call a row by.
+function called(row, words) { row.keywords = (row.keywords || []).concat(words); return row }
+function toDress(section) { return called(action("dress:" + section, "Frame and colours of its own", "", "Open it"), ["color", "border", "outline", "background"]) }
 
 var pages = [
     { id: "home", title: "Home", summary: "", view: "home", sections: [
@@ -66,13 +68,19 @@ var pages = [
                 action("resetTones", "The palette as it came", "", "Bring back")
             ] },
             { title: "Colour by element", rows: [
-                tone("look.tones.line", "Lines"), tone("look.tones.title", "Titles"), tone("look.tones.quiet", "Quiet words"),
+                tone("look.tones.title", "Titles"), tone("look.tones.quiet", "Quiet words"),
                 tone("look.tones.figures", "Big figures"), tone("look.tones.gauge", "Gauges"), tone("look.tones.graph", "Graphs"), tone("look.tones.row", "Selected row"),
                 toggle("look.heat", "Levels warm up", "They turn yellow and red as they rise"),
                 when(tone("look.tones.calm", "Low"), "ansi.look.heat"), when(tone("look.tones.warm", "Medium"), "ansi.look.heat"), when(tone("look.tones.hot", "High"), "ansi.look.heat")
             ] },
-            { title: "Lines", rows: [
-                drawn("frame", choice("look.frame", "Frame", [["round", "Round"], ["light", "Thin"], ["heavy", "Heavy"], ["double", "Double"], ["dashed", "Dashed"], ["ascii", "ASCII"], ["block", "Block"], ["none", "None"]])),
+            { title: "Outlines", rows: [
+                called(tone("look.tones.line", "Line"), ["border", "outline", "frame"]),
+                called(tone("look.tones.focus", "Line in use"), ["border", "outline", "frame", "focus", "selected"]),
+                called(Object.assign(level("look.stroke", "Thickness", 1, 5, 1, "px"), { fit: 0, fitLabel: "With the letters" }), ["border", "outline", "width"]),
+                called(action("dress:", "Each surface with its own", "", "Open it"), ["border", "outline", "frame", "color"]),
+                drawn("frame", choice("look.frame", "Frame", [["round", "Round"], ["light", "Thin"], ["heavy", "Heavy"], ["double", "Double"], ["dashed", "Dashed"], ["ascii", "ASCII"], ["block", "Block"], ["none", "None"]]))
+            ] },
+            { title: "Titles", rows: [
                 drawn("title", choice("look.title", "Title", [["line", "In the line"], ["tab", "Tab"], ["bracket", "Brackets"], ["inverse", "Reverse"], ["plain", "Plain"]])),
                 choice("look.titleAlign", "Titles sit", [["left", "Left"], ["center", "Centre"], ["right", "Right"]]),
                 Object.assign(choice("look.letterCase", "Letters", [["lower", "lower case"], ["upper", "UPPER CASE"], ["asis", "As Written"]], "What the shell says itself; your own words are never touched"), { raw: true }),
@@ -127,6 +135,7 @@ var pages = [
                 choice("bar.visibility", "Shown", [["always", "Always"], ["desktop", "On an empty workspace"], ["hover", "At the pointer"]]),
                 choice("bar.names", "Names", [["word", "In words"], ["none", "Hidden"]]),
                 toggle("bar.gauges", "Gauges"),
+                when(level("bar.gaugeWidth", "Gauge length", 3, 16, 1, "cells"), "ansi.bar.gauges"),
                 level("bar.padding", "Air above and below", 0, 16, 1, "px"),
                 when(level("bar.margin", "Space from the edge", 0, 40, 1, "px"), "ansi.bar.style!=strip"),
                 text("bar.mark", "Board key says", "iNiR"),
@@ -136,8 +145,19 @@ var pages = [
                 drawn("workspaces", choice("bar.workspaceStyle", "Workspaces", [["numbers", "Numbers"], ["names", "Names"], ["dots", "Dots"]])),
                 toggle("bar.date", "Date beside the clock"),
                 level("bar.titleLength", "Longest window title", 10, 120, 2, "cells"),
-                level("bar.trayMax", "Tray icons", 1, 16, 1),
                 screens("bar.screenList", "Screens", "With none marked it shows on all of them")
+            ] },
+            { title: "Tray", rows: [
+                level("bar.traySize", "Icon size", 0.6, 2, 0.05, "times", "Against a letter, up to the height of the line"),
+                choice("bar.trayLook", "Their colours", [["own", "Their own"], ["ink", "One ink"]]),
+                level("bar.trayMax", "Shown at once", 1, 16, 1)
+            ] },
+            { title: "Player", rows: [
+                called(choice("bar.media.wheel", "The wheel over it changes", [["songs", "The song"], ["players", "The player"], ["volume", "Volume"]]), ["media", "music", "scroll"]),
+                called(toggle("bar.media.keys", "Previous and next beside it"), ["media", "music", "buttons"]),
+                called(toggle("bar.media.progress", "How far it is, under the words"), ["media", "music", "progress"]),
+                called(toggle("bar.media.artist", "Artist"), ["media", "music"]),
+                called(level("bar.media.length", "Longest song title", 8, 100, 2, "cells"), ["media", "music", "width"])
             ] }
         ]
     },
@@ -164,6 +184,9 @@ var pages = [
             ] },
             { title: "Apps", rows: [
                 when(choice("dock.show", "Which apps", [["all", "Kept and open"], ["kept", "Only kept"], ["open", "Only open"]], "Drag a kept app to move it"), "ansi.dock.enable"),
+                when(called(choice("dock.previews", "Windows of the app under the pointer", [["open", "Any that is open"], ["several", "With several"], ["none", "None"]]), ["preview", "thumbnail"]), "ansi.dock.enable"),
+                when(called(level("dock.previewWidth", "Their width", 16, 60, 2, "cells"), ["preview"]), "ansi.dock.enable & ansi.dock.previews!=none"),
+                when(called(choice("dock.previewPictures", "Drawn", [["cells", "In cells"], ["picture", "As it is"]]), ["preview"]), "ansi.dock.enable & ansi.dock.previews!=none"),
                 when(toggle("dock.names", "Name under the pointer"), "ansi.dock.enable & ansi.dock.style!=names"),
                 when(toggle("dock.launcher", "Launcher"), "ansi.dock.enable"),
                 when(toggle("dock.clickMinimizes", "A click on the app in front minimizes it"), "ansi.dock.enable")
@@ -192,7 +215,7 @@ var pages = [
         ]
     },
     {
-        id: "surfaces", title: "Launcher and alerts", summary: "The command line, what arrives and what just changed",
+        id: "launcher", title: "Launcher", summary: "The command line",
         sections: [
             { title: "Launcher", rows: [
                 choice("launcher.place", "Place", [["center", "Centre"], ["top", "Top"], ["bottom", "Bottom"]]),
@@ -213,26 +236,48 @@ var pages = [
                 system("search.prefix.math", "Calculator", "text", "=", { short: true, placeholder: "=" }),
                 system("search.prefix.shellCommand", "Command", "text", "$", { short: true, placeholder: "$" }),
                 system("search.prefix.webSearch", "Web", "text", "?", { short: true, placeholder: "?" })
+            ] }
+        ]
+    },
+    {
+        id: "switcher", title: "Window switcher", summary: "Alt+Tab: how it looks and what it goes through",
+        sections: [
+            { title: "Look", rows: [
+                Object.assign(drawn("switcher", choice("switcher.look", "Alt+Tab", [["panes", "Panes"], ["reel", "Reel"], ["stack", "Stack"], ["icons", "Icons"], ["list", "List"], ["tree", "Tree"], ["line", "Status line"], ["none", "Nothing drawn"]], "While it is open, S goes to the next one")), { source: "switcher", keywords: ["alt tab", "style"] }),
+                when(called(level("switcher.size", "Size", 0.5, 1.4, 0.05, "percent"), ["alt tab"]), "#switcher & ansi.switcher.look!=none & ansi.switcher.look!=line"),
+                when(called(choice("switcher.pictures", "Windows drawn", [["cells", "In cells"], ["picture", "As it is"]]), ["alt tab", "preview"]), "#switcher & ansi.switcher.look!=none & ansi.switcher.look!=line & ansi.switcher.look!=tree"),
+                when(called(Object.assign(level("switcher.veil", "Dim the desktop behind", 0, 0.9, 0.05, "percent"), { fit: -1, fitLabel: "Like the board" }), ["alt tab"]), "#switcher & ansi.switcher.look!=none & ansi.switcher.look!=line"),
+                when(toDress("Window switcher"), "#switcher")
             ] },
-            { title: "Window switcher", rows: [
-                Object.assign(drawn("switcher", choice("switcher.look", "Alt+Tab", [["panes", "Panes"], ["list", "List"], ["stack", "Stack"], ["line", "Status line"], ["none", "Nothing drawn"]])), { source: "switcher" }),
-                when(choice("switcher.scope", "Windows of", [["all", "Every workspace"], ["workspace", "This workspace"]]), "ansi.switcher.look!=none"),
+            { title: "Windows", rows: [
+                when(called(choice("switcher.scope", "Windows of", [["all", "Every workspace"], ["workspace", "This workspace"]]), ["alt tab"]), "#switcher & ansi.switcher.look!=none"),
                 system("altSwitcher.useMostRecentFirst", "Last used first", "switch", true)
-            ] },
-            { title: "Wallpaper picker", rows: [
-                drawn("gallery", choice("wallpapers.look", "Style", [["slats", "Slats"], ["map", "Map"], ["tuner", "Tuner"], ["list", "List"]])),
-                when(choice("wallpapers.order", "Pictures in order of", [["colour", "Color"], ["folder", "Folder"]]), "ansi.wallpapers.look=map")
-            ] },
+            ] }
+        ]
+    },
+    {
+        id: "alerts", title: "Alerts and power", summary: "What arrives, what just changed and the way out",
+        sections: [
             { title: "Notifications", rows: [
                 choice("notifications.position", "Position", [["topRight", "Top right"], ["top", "Top"], ["topLeft", "Top left"], ["bottomRight", "Bottom right"], ["bottom", "Bottom"], ["bottomLeft", "Bottom left"], ["off", "Off"]]),
                 when(level("notifications.maxVisible", "Shown at once", 1, 8, 1), "ansi.notifications.position!=off"),
                 when(level("notifications.width", "Width", 28, 80, 2, "cells"), "ansi.notifications.position!=off"),
+                when(level("notifications.lines", "Rows of text", 0, 10, 1, "", "The rest of it shows under the pointer"), "ansi.notifications.position!=off"),
+                when(toggle("notifications.pictures", "Pictures"), "ansi.notifications.position!=off"),
+                when(toggle("notifications.time", "Time"), "ansi.notifications.position!=off"),
                 toDress("Notifications")
             ] },
             { title: "Volume and brightness", rows: [
                 choice("osd.position", "Position", [["bottom", "Bottom"], ["center", "Centre"], ["top", "Top"], ["line", "On the status line"], ["off", "Off"]]),
                 when(level("osd.holdMs", "Stays for", 400, 5000, 100, "ms"), "ansi.osd.position!=off"),
+                when(level("osd.width", "Width", 24, 90, 2, "cells"), "ansi.osd.position!=off & ansi.osd.position!=line"),
                 toDress("Volume and brightness")
+            ] },
+            { title: "Power menu", rows: [
+                choice("power.look", "Style", [["list", "List"], ["row", "Drawings in a row"]]),
+                when(toggle("power.drawing", "Drawing beside it"), "ansi.power.look=list"),
+                level("power.veil", "Dim the desktop behind", 0, 0.9, 0.05, "percent"),
+                toDress("Power menu")
             ] }
         ]
     },

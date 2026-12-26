@@ -12,7 +12,7 @@ Item {
     readonly property bool strip: AnsiBars.style === "strip"
     // The part with a ground, for the compositor's blur; none when each part stands alone.
     readonly property Item ground: root.strip ? root : AnsiBars.style === "float" ? box : null
-    signal menu(var item, real at)
+    signal menu(var item, real at, var icons)
 
     readonly property var wear: Tui.dress("bar")
     height: AnsiBars.space
@@ -74,7 +74,7 @@ Item {
         output: root.output
         screen: root.screen
         edge: root.edge
-        onMenu: (item, at) => root.menu(item, at)
+        onMenu: (item, at, icons) => root.menu(item, at, icons)
     }
     TScan { anchors.fill: parent; visible: root.strip && strength > 0 }
 }

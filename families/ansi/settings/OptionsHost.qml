@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.services
+import qs.services.deferred
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.shared.background.widgets
@@ -73,6 +74,7 @@ FocusScope {
         if (when.length === 0) return true
         if (when === "#screens") return Quickshell.screens.length > 1
         if (when === "#niri") return CompositorService.isNiri
+        if (when === "#switcher") return !CompositorService.niriNative || NiriKeybinds.altTabSource !== "niri"
         const away = when.indexOf("!=")
         if (away > 0) return String(Config.getNestedValue(when.slice(0, away), "")) !== when.slice(away + 2)
         if (when.startsWith("!")) return Config.getNestedValue(when.slice(1), false) !== true

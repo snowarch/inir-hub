@@ -18,12 +18,14 @@ Item {
     readonly property bool shown: root.open || root.value > 0
     readonly property bool still: root.value === 1
     signal gone()
+    // Never while it is being closed, also with nothing to draw: what was pressed in it still has to do its work.
+    function leave(): void { if (!root.open) root.gone() }
 
     function go(): void {
         run.stop()
         late.stop()
         const to = root.open ? 1 : 0
-        if (Tui.motion <= 0) { root.value = to; if (!root.open) root.gone(); return }
+        if (Tui.motion <= 0) { root.value = to; if (!root.open) Qt.callLater(root.leave); return }
         run.to = to
         run.duration = Math.max(1, Tui.ms((root.open ? 210 : 130) * Math.abs(to - root.value)))
         root.delay > 0 && root.open ? late.restart() : run.start()
@@ -71,7 +73,7 @@ Item {
         visible: root.draws && root.value > 0
         x: Math.floor(Tui.cw / 2)
         width: root.width - Tui.cw
-        height: Math.max(1, Math.round(Tui.fontSize / 13))
+        height: Tui.stroke
         y: root.upward ? cut.y + Math.floor(Tui.ch / 2) : cut.height - Math.floor(Tui.ch / 2)
         color: Tui.accent
     }

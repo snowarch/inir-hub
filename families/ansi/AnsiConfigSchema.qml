@@ -30,6 +30,7 @@ JsonObject {
             property string magenta: ""
             property string cyan: ""
             property string line: ""
+            property string focus: ""
             property string title: ""
             property string quiet: ""
             property string figures: ""
@@ -48,6 +49,8 @@ JsonObject {
         property string letterCase: "lower"
         // "round", "light", "heavy", "double", "dashed", "ascii", "block" or "none".
         property string frame: "round"
+        // Pixels across a line, 0 for what goes with the letters.
+        property int stroke: 0
         // How a title sits in the line: "line", "tab", "bracket", "inverse" or "plain".
         property string title: "line"
         property string titleAlign: "left"
@@ -138,7 +141,20 @@ JsonObject {
         // "names", "numbers" or "dots".
         property string workspaceStyle: "numbers"
         property int titleLength: 48
+        // Tray icons: how many, how tall against a letter, and in their "own" colours or the "ink".
         property int trayMax: 8
+        property real traySize: 1.15
+        property string trayLook: "own"
+        // Cells of a gauge.
+        property int gaugeWidth: 5
+        // What plays: the cells its words may take, what the wheel over it changes ("songs", "players" or "volume").
+        property JsonObject media: JsonObject {
+            property bool artist: true
+            property int length: 40
+            property string wheel: "songs"
+            property bool keys: false
+            property bool progress: true
+        }
         property bool date: true
         // The colour of a part, by its name: { clock: "yellow", cpu: "#88c0d0" }.
         property var tones: ({})
@@ -197,8 +213,13 @@ JsonObject {
     }
     // Alt+Tab, when the shell and not the compositor answers it.
     property JsonObject switcher: JsonObject {
-        // "panes", "list", "stack", "line" (the status line turns into them) or "none" (nothing drawn).
+        // "panes", "reel", "stack", "icons", "list", "tree", "line" (the status line turns into them) or "none" (nothing drawn).
         property string look: "panes"
+        property real size: 1
+        // The windows in "cells" or as the "picture" they are.
+        property string pictures: "cells"
+        // How much it dims behind, -1 for what the board does.
+        property real veil: -1
         // "all" the windows, or the ones of this "workspace".
         property string scope: "all"
     }
@@ -207,6 +228,10 @@ JsonObject {
         property string position: "topRight"
         property int maxVisible: 4
         property int width: 48
+        // Rows of what it says, its picture and its time.
+        property int lines: 3
+        property bool pictures: true
+        property bool time: true
     }
     property JsonObject dock: JsonObject {
         property bool enable: true
@@ -235,12 +260,24 @@ JsonObject {
         property bool launcher: false
         // A click on the app in front puts its window away.
         property bool clickMinimizes: true
+        // The windows of the app under the pointer: of any "open" one, of one with "several", or "none"; how many cells
+        // across, in "cells" or as the "picture" they are.
+        property string previews: "open"
+        property int previewWidth: 30
+        property string previewPictures: "cells"
         property list<string> screenList: []
     }
     property JsonObject osd: JsonObject {
         // "off", "top", "center", "bottom" or "line" (the status line tells it).
         property string position: "bottom"
         property int holdMs: 1300
+        property int width: 44
+    }
+    property JsonObject power: JsonObject {
+        // "list" or "row" (the drawings side by side).
+        property string look: "list"
+        property bool drawing: true
+        property real veil: 0.55
     }
     property JsonObject lock: JsonObject {
         // What the wallpaper is written in behind it: as `look.pictures`, or "look" to follow it.

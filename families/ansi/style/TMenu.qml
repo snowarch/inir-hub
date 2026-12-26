@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 // A list of things to do in a frame, as deep as its entries go. An entry: { text, raw, run, on, image, enabled, danger,
-// sub: [entries] }, or { line: true }.
+// radio, sub: [entries] }, or { line: true }.
 FocusScope {
     id: root
 
@@ -60,7 +60,10 @@ FocusScope {
     function point(at: int): void { if (at >= 0 && at < root.rows.length) { list.currentIndex = at; list.positionViewAtIndex(at, ListView.Center) } }
 
     readonly property int cols: Math.max(14, Math.min(46, root.rows.reduce((most, row) => Math.max(most, String(row.text ?? "").length + (row.sub || row.handle ? 3 : 0)), root.title.length) + (root.marks ? 4 : 0) + (root.images ? 3 : 0) + 3))
-    implicitWidth: (root.cols + 2) * Tui.cw
+    // It never gets narrower while it is open: a menu that says the time, or a deeper one, would move under the pointer.
+    property int widest: 0
+    onColsChanged: root.widest = Math.max(root.widest, root.cols)
+    implicitWidth: (Math.max(root.widest, root.cols) + 2) * Tui.cw
     implicitHeight: (Math.min(root.maxRows, root.rows.length) + 2) * Tui.ch
 
     function take(entry: var): void {
@@ -72,7 +75,7 @@ FocusScope {
     }
     function able(row: var): bool { return Boolean(row) && !row.line && row.enabled !== false }
     function start(): void { list.currentIndex = Math.max(0, root.rows.findIndex(row => root.able(row))) }
-    function reset(): void { root.trail = []; root.start() }
+    function reset(): void { root.trail = []; root.widest = root.cols; root.start() }
     // An app's rows come after its frame, and can change under the cursor.
     onRowsChanged: if (!root.able(root.rows[list.currentIndex])) root.start()
     focus: true
@@ -83,7 +86,7 @@ FocusScope {
         if ((event.key === Qt.Key_Right || event.key === Qt.Key_L) && (root.rows[list.currentIndex]?.sub || root.rows[list.currentIndex]?.handle)) { root.take(root.rows[list.currentIndex]); event.accepted = true; return }
         event.accepted = list.key(event)
     }
-    MouseArea { anchors.fill: parent }
+    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
     TFrame {
         anchors.fill: parent
         ground: true
@@ -114,7 +117,7 @@ FocusScope {
                     label: cell.entry.raw !== true
                     words: String(cell.entry.text ?? "")
                     hot: root.hots[cell.index] ?? -1
-                    lead: root.marks && cell.entry.on !== undefined ? (cell.entry.on ? "[x]" : "[ ]") : root.marks ? "   " : ""
+                    lead: root.marks && cell.entry.on !== undefined ? (cell.entry.radio ? (cell.entry.on ? "(*)" : "( )") : cell.entry.on ? "[x]" : "[ ]") : root.marks ? "   " : ""
                     leadTone: cell.entry.on ? Tui.accent : Tui.dim
                     tone: cell.entry.enabled === false ? Tui.dim : cell.entry.danger ? Tui.red : Tui.fg
                     indent: root.images ? 3 : 0

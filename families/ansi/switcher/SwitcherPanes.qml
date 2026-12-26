@@ -13,14 +13,14 @@ Item {
     readonly property var regions: Array.from({ length: panes.count }, (_, i) => panes.itemAt(i)).filter(item => item?.blurs).map(item => item.region)
     readonly property var plan: {
         const count = Math.max(1, root.host.windows.length)
-        const wide = Tui.cols(root.width * 0.92), high = Tui.rows(root.height * 0.88)
+        const wide = Tui.cols(root.width * Math.min(0.96, 0.92 * root.host.size)), high = Tui.rows(root.height * Math.min(0.94, 0.88 * root.host.size)), widest = Math.round(62 * root.host.size)
         const shape = Tui.cw / Tui.ch * 0.62
         let best = { across: Math.max(1, Math.floor(wide / 17)), cols: 16, rows: 6 }
         let most = 0
         for (let across = 1; across <= count; across++) {
             const down = Math.ceil(count / across)
-            const rows = Math.min(Math.floor((high - down + 1) / down), Math.round(Math.min(62, Math.floor((wide - across + 1) / across)) * shape) + 2)
-            const cols = Math.min(62, Math.floor((wide - across + 1) / across), Math.round((rows - 2) / shape) + 2)
+            const rows = Math.min(Math.floor((high - down + 1) / down), Math.round(Math.min(widest, Math.floor((wide - across + 1) / across)) * shape) + 2)
+            const cols = Math.min(widest, Math.floor((wide - across + 1) / across), Math.round((rows - 2) / shape) + 2)
             if (rows < 5 || cols < 16 || rows * cols <= most) continue
             most = rows * cols
             best = { across: across, cols: cols, rows: rows }
@@ -56,7 +56,7 @@ Item {
                 title: AppSearch.appName(pane.modelData.appId)
                 status: pane.modelData.workspaceIndex > 0 ? String(pane.modelData.workspaceIndex) : ""
                 footer: pane.modelData.title
-                WindowPicture { anchors.fill: parent; win: pane.modelData; chosen: pane.on }
+                WindowPicture { anchors.fill: parent; win: pane.modelData; plain: root.host.plain; chosen: pane.on }
             }
             THand {
                 anchors.fill: parent

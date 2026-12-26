@@ -55,7 +55,7 @@ Scope {
                     edge: window.edge
                     output: window.screen?.name ?? ""
                     screen: window.screen
-                    onMenu: (item, at) => menu.show(item, at, window.screen, window.edge)
+                    onMenu: (item, at, icons) => menu.show(item, at, icons, window.screen, window.edge)
                 }
             }
         }

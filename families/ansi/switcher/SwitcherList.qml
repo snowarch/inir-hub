@@ -10,7 +10,7 @@ Item {
     required property var host
     property bool open: false
     readonly property var regions: reveal.blurs ? [reveal.region] : []
-    readonly property int cols: Math.min(108, Tui.cols(root.width) - 6)
+    readonly property int cols: Math.min(Math.round(108 * root.host.size), Tui.cols(root.width) - 6)
     readonly property bool wide: root.cols >= 76
     readonly property int listCols: root.wide ? Math.floor(root.cols * 0.5) : root.cols - 2
     readonly property int rows: Math.min(Math.max(root.wide ? 13 : 3, root.host.windows.length), Math.min(24, Tui.rows(root.height) - 6))
@@ -29,9 +29,9 @@ Item {
             padX: 0
             title: Translation.tr("Windows")
             status: (root.host.at + 1) + "/" + root.host.windows.length
-            footerRight: "x " + Tui.say(Translation.tr("Close")) + "  esc " + Tui.say(Translation.tr("Cancel"))
+            footerRight: root.host.signs
             pressable: true
-            onHinted: (words, sign) => sign === "x" ? root.host.shut(root.host.at) : root.host.finish()
+            onHinted: (words, sign) => root.host.pressed(sign)
             TList {
                 id: list
                 width: root.listCols * Tui.cw
@@ -68,6 +68,7 @@ Item {
                 width: Tui.snapW(parent.width - x - Tui.cw)
                 height: Math.min(root.rows - 2, Math.round(width * 0.6 / Tui.ch)) * Tui.ch
                 win: root.host.here
+                plain: root.host.plain
                 chosen: true
             }
             Column {

@@ -13,6 +13,9 @@ import qs.modules.ansi.style
 Scope {
     id: root
     readonly property bool open: GlobalStates.sessionOpen
+    readonly property var options: Config.options?.ansi?.power
+    readonly property bool wide: root.options?.look === "row"
+    readonly property bool pictured: root.wide || (root.options?.drawing ?? true)
     property bool held: false
     onOpenChanged: if (root.open) root.held = true
     Component.onCompleted: root.held = root.open
@@ -24,7 +27,7 @@ Scope {
             screen: GlobalStates.focusedScreen ?? Quickshell.screens[0]
             namespace: "ansi-power"
             shown: reveal.shown
-            veil: 0.55
+            veil: Tui.clamp(Number(root.options?.veil ?? 0.55), 0, 0.9)
             blurs: reveal.blurs ? [reveal.region] : []
             onDismissed: GlobalStates.sessionOpen = false
             readonly property var ways: [
@@ -43,8 +46,9 @@ Scope {
                 open: root.open
                 // The words, and beside them what the one in hand looks like.
                 readonly property int wordCols: Math.max(12, Math.min(26, window.ways.reduce((most, way) => Math.max(most, way.word.length), 0))) + 8
-                width: Tui.cw * Math.max(reveal.wordCols + 26, frame.title.length + frame.status.length + 11)
-                height: Tui.ch * (window.ways.length * 2 + (window.warning.length > 0 ? 6 : 4))
+                readonly property int tile: Math.max(20, reveal.wordCols - 4)
+                width: root.wide ? Tui.cw * (Math.min(window.ways.length, Math.floor((Tui.cols(window.width) - 4) / reveal.tile)) * reveal.tile + 2) : Tui.cw * Math.max(reveal.wordCols + (root.pictured ? 26 : 8), frame.title.length + frame.status.length + 11)
+                height: root.wide ? Tui.ch * (grid.lines * 10 + (window.warning.length > 0 ? 5 : 3)) : Tui.ch * (window.ways.length * 2 + (window.warning.length > 0 ? 6 : 4))
                 x: Math.round((window.width - width) / 2)
                 y: Math.round((window.height - height) / 2)
                 onGone: root.held = false
@@ -59,6 +63,9 @@ Scope {
                         if (event.key === Qt.Key_Backtab) { list.step(-1); return }
                         const at = window.ways.findIndex(way => way.key === event.text.toLowerCase())
                         if (at >= 0) { window.go(at); return }
+                        // Side by side the arrows go by the row.
+                        if (root.wide && [Qt.Key_Left, Qt.Key_H].includes(event.key)) { list.step(-1); return }
+                        if (root.wide && [Qt.Key_Right, Qt.Key_L].includes(event.key)) { list.step(1); return }
                         list.key(event)
                     }
                     MouseArea { anchors.fill: parent }
@@ -74,8 +81,43 @@ Scope {
                         footerRight: Tui.say("esc " + Translation.tr("Stay"))
                         pressable: true
                         onHinted: GlobalStates.sessionOpen = false
+                        Flow {
+                            id: grid
+                            readonly property int across: Math.max(1, Math.floor((Tui.cols(reveal.width) - 2) / reveal.tile))
+                            readonly property int lines: Math.ceil(window.ways.length / grid.across)
+                            visible: root.wide
+                            width: parent.width
+                            Repeater {
+                                model: root.wide ? window.ways : []
+                                THand {
+                                    id: tile
+                                    required property var modelData
+                                    required property int index
+                                    readonly property bool here: list.currentIndex === tile.index
+                                    readonly property color tone: tile.modelData.danger ? Tui.red : Tui.accent
+                                    width: reveal.tile * Tui.cw
+                                    height: Tui.ch * 10
+                                    onMoved: list.currentIndex = tile.index
+                                    onClicked: window.go(tile.index)
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: tile.modelData.word
+                                    TSprite { x: Tui.snapW((parent.width - width) / 2); y: Tui.ch; name: tile.modelData.drawing; tone: tile.here ? tile.tone : Tui.dim }
+                                    Rectangle { x: Tui.cw; y: Tui.ch * 8; width: parent.width - Tui.cw * 2; height: Tui.ch; color: tile.here ? tile.tone : "transparent" }
+                                    TText {
+                                        x: Tui.cw
+                                        y: Tui.ch * 8
+                                        width: parent.width - Tui.cw * 2
+                                        horizontalAlignment: Text.AlignHCenter
+                                        say: tile.modelData.key + "  " + Tui.say(tile.modelData.word)
+                                        font.bold: tile.here
+                                        color: tile.here ? Tui.inkOn(tile.tone) : Tui.fg
+                                    }
+                                }
+                            }
+                        }
                         TList {
                             id: list
+                            visible: !root.wide
                             wraps: true
                             width: parent.width
                             height: window.ways.length * 2 * Tui.ch
@@ -107,6 +149,7 @@ Scope {
                             }
                         }
                         TSprite {
+                            visible: root.pictured && !root.wide
                             x: (reveal.wordCols + 5) * Tui.cw
                             y: Tui.snapH((list.height - height) / 2) + Math.round(Tui.ch / 2)
                             name: window.ways[list.currentIndex]?.drawing ?? ""

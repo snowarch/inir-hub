@@ -90,7 +90,7 @@ Singleton {
     }
 
     // ── Alt+Tab ─────────────────────────────────────────────────────────
-    readonly property var switchers: ["panes", "list", "stack", "line", "none"]
+    readonly property var switchers: ["panes", "reel", "stack", "icons", "list", "tree", "line", "none"]
     readonly property string switcher: root.switchers.includes(root.ansi?.switcher?.look) ? root.ansi.switcher.look : "panes"
     signal switcherAsked(string name, var list)
     // One row said on screen where the levels are: what an order did, what was copied.

@@ -139,6 +139,27 @@ Flow {
             model: tab.value === "stack" ? 3 : 0
             Leaf { required property int index; on: index === 2; x: Tui.cw * (5.5 - index * 1.75); y: tab.u * (1 + index * 1.25); width: Tui.cw * 8.5; height: tab.u * 5.5 }
         }
+        Repeater {
+            model: tab.value === "reel" ? 3 : 0
+            Leaf { required property int index; on: index === 1; x: Tui.cw * [0.25, 4.5, 12.25][index]; y: tab.u * (index === 1 ? 1.75 : 3); width: Tui.cw * (index === 1 ? 7 : 3.5); height: tab.u * (index === 1 ? 6.5 : 4) }
+        }
+        Leaf { visible: tab.value === "icons"; x: Tui.cw; y: tab.u * 2.5; width: parent.width - Tui.cw * 2; height: tab.u * 5 }
+        Repeater {
+            model: tab.value === "icons" ? 4 : 0
+            Rectangle { required property int index; x: Tui.cw * (2 + index * 3.1); y: tab.u * 3.75; width: Tui.cw * 2.4; height: tab.u * 2.4; color: index === 1 ? Tui.accent : Tui.dim }
+        }
+        Leaf { visible: tab.value === "tree"; x: Tui.cw * 2; y: tab.u; width: parent.width - Tui.cw * 4; height: tab.u * 8 }
+        Repeater {
+            model: tab.value === "tree" ? [[0, 2], [1, 7], [1, 5], [0, 2], [1, 6]] : []
+            Item {
+                required property var modelData
+                required property int index
+                x: Tui.cw * 3
+                y: tab.u * (1.75 + index * 1.35)
+                Rectangle { x: modelData[0] * Tui.cw * 1.5; width: Tui.cw * modelData[1]; height: tab.u; color: index === 1 ? Tui.accent : modelData[0] ? Tui.dim : Tui.soft }
+                Rectangle { visible: modelData[0] === 1; x: Tui.cw * 0.5; y: tab.u * 0.5; width: Tui.cw * 0.7; height: 1; color: Tui.soft }
+            }
+        }
         Rectangle { visible: tab.value === "line"; width: parent.width; height: Tui.ch; color: Tui.bg }
         Repeater {
             model: tab.value === "line" ? 3 : 0

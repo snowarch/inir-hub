@@ -34,8 +34,10 @@ MouseArea {
     property bool names: true
     property bool gauges: true
     property bool open: false
-    // A part that draws itself says its width in cells.
+    // A part that draws itself says its width in cells, and whether it can do with `least` of them.
     property int own: -1
+    property bool shrinks: false
+    readonly property int gaugeCols: Math.round(Tui.clamp(Number(Config.options?.ansi?.bar?.gaugeWidth ?? 5), 3, 16))
     default property alias content: inside.data
     signal used(int button)
     signal turned(int by)
@@ -44,10 +46,10 @@ MouseArea {
     readonly property bool showsGauge: root.gauges && root.gauge >= 0 && root.level < 1
     function colsAt(level: int): int {
         if (!root.wanted) return 0
-        if (root.own >= 0) return root.own
+        if (root.own >= 0) return root.shrinks ? Math.min(root.least, root.own) : root.own
         const text = root.elastic ? root.least : root.value.length
         return text + (root.names && root.name.length > 0 && level < 2 ? root.name.length + (text > 0 || root.gauge >= 0 ? 1 : 0) : 0)
-            + (root.gauges && root.gauge >= 0 && level < 1 ? 6 : 0) + (root.filled ? 2 : 0)
+            + (root.gauges && root.gauge >= 0 && level < 1 ? root.gaugeCols + 1 : 0) + (root.filled ? 2 : 0)
     }
     readonly property int cols: root.elastic && root.wanted ? Math.max(Math.min(root.least, root.wish), Math.min(root.wish, root.room)) : root.colsAt(root.level)
     readonly property int wish: Math.min(root.most, root.own >= 0 ? root.own : root.value.length + (root.showsName ? root.name.length + 1 : 0))
@@ -81,7 +83,7 @@ MouseArea {
         visible: root.own < 0
         x: root.filled ? Tui.cw : 0
         TText { id: word; visible: root.showsName; width: implicitWidth + Tui.cw; elide: Text.ElideNone; label: true; say: root.name; color: root.open ? root.accent : Tui.dim }
-        TGauge { visible: root.showsGauge; width: Tui.cw * 5; value: Math.max(0, root.gauge); tone: Tui.tint(root.given, root.gaugeTone); end: tone }
+        TGauge { visible: root.showsGauge; width: Tui.cw * root.gaugeCols; value: Math.max(0, root.gauge); tone: Tui.tint(root.given, root.gaugeTone); end: tone }
         Item { visible: root.showsGauge; width: Tui.cw; height: 1 }
         TText {
             width: root.elastic ? Math.max(0, root.width - (word.visible ? word.width : 0)) : implicitWidth

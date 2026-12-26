@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import qs
@@ -29,7 +30,7 @@ Loader {
     readonly property bool elastic: root.item?.elastic ?? false
     readonly property int cols: root.item?.cols ?? 0
     function colsAt(level: int): int { return root.item ? root.item.colsAt(level) : 0 }
-    signal menu(var item, real at)
+    signal menu(var item, real at, var icons)
 
     function open(name: string): void {
         if (name.length === 0) return
@@ -54,17 +55,9 @@ Loader {
         property var press: button => root.open(root.spec?.opens ?? "")
         onUsed: button => press(button)
     }
-    // Things to press side by side in one part. Each is as tall as the line, up to the screen's edge.
+    // Things to press side by side in one part.
     component Pieces: Row { y: -root.up }
-    component Piece: MouseArea {
-        id: piece
-        default property alias face: face.data
-        height: AnsiBars.space
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        Accessible.role: Accessible.Button
-        Item { id: face; y: root.up; width: piece.width; height: Tui.ch }
-    }
+    component Piece: BarPiece { up: root.up }
     // Reads the machine while it is on the line.
     component Meter: Part {
         id: meter
@@ -164,17 +157,14 @@ Loader {
             }
         }
     } }
-    Component { id: media; Part {
-        readonly property var player: MprisController.activePlayer
-        wanted: player !== null && value.length > 0
-        elastic: true
-        least: 12
-        most: 40
-        name: MprisController.isPlaying ? "|>" : "||"
-        value: [MprisController.titleOf(player), MprisController.artistOf(player)].filter(s => s).join(" - ")
-        tone: MprisController.isPlaying ? Tui.fg : Tui.dim
-        press: button => button === Qt.LeftButton ? root.open("media") : MprisController.togglePlaying()
-        onTurned: by => by > 0 ? MprisController.previous() : MprisController.next()
+    Component { id: media; MediaPart {
+        partId: root.modelData
+        label: ModuleList.partLabel(root.modelData)
+        level: root.level
+        room: root.room
+        up: root.up
+        open: AnsiState.isOpen("media") && AnsiState.output === root.output
+        onOpened: root.open("media")
     } }
     Component { id: spectrum; Part {
         wanted: sound.audioSignalActive
@@ -321,29 +311,45 @@ Loader {
         id: icons
         readonly property var items: Array.from(TrayService.pinnedItems ?? []).concat(Array.from(TrayService.unpinnedItems ?? [])).slice(0, Math.max(1, Number(root.bar?.trayMax ?? 8)))
         wanted: icons.items.length > 0
-        own: icons.items.length * 3 - 1
+        // As tall as was asked for, never past the line.
+        readonly property int size: Math.round(Math.min(AnsiBars.thickness - 2, Tui.ch * Tui.clamp(Number(root.bar?.traySize ?? 1.15), 0.6, 2)))
+        readonly property int step: icons.size + Tui.cw
+        own: Math.ceil((icons.items.length * icons.step - Tui.cw) / Tui.cw)
         acceptedButtons: Qt.NoButton
         cursorShape: Qt.ArrowCursor
         // No gap between two icons: half the cell that parts them is each one's.
         Pieces {
-            x: -Tui.cw / 2
+            id: row
+            x: -Math.round(Tui.cw / 2)
             Repeater {
                 model: icons.items
                 Piece {
                     id: icon
                     required property var modelData
-                    width: Tui.cw * 3
+                    readonly property bool asking: AnsiBars.asking === icon.modelData
+                    width: icons.step
                     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                     onClicked: mouse => {
                         AnsiState.close()
                         const menu = modelData.hasMenu && (mouse.button === Qt.RightButton || mouse.button === Qt.LeftButton && modelData.onlyMenu)
-                        if (menu) root.menu(modelData, icon.mapToItem(null, icon.width / 2, 0).x)
+                        if (menu) root.menu(modelData, icon.mapToItem(null, icon.width / 2, 0).x, { x: row.mapToItem(null, 0, 0).x, width: row.width })
                         else if (mouse.button !== Qt.LeftButton) modelData.secondaryActivate()
                         else if (!TrayService.smartToggle(modelData)) modelData.activate()
                     }
                     onWheel: wheel => modelData.scroll(wheel.angleDelta.y || wheel.angleDelta.x, wheel.angleDelta.y === 0)
                     Accessible.name: TrayService.getTooltipForItem(modelData)
-                    Image { anchors.centerIn: parent; width: Math.min(Tui.ch, Tui.cw * 2); height: width; sourceSize: Qt.size(width * 2, height * 2); source: TrayService.getSafeIcon(icon.modelData); opacity: icon.containsMouse ? 1 : 0.85 }
+                    Rectangle { anchors.fill: parent; visible: icon.asking || icon.containsMouse; color: icon.asking ? Tui.accent : Tui.cursorRow; parent: icon; z: -1 }
+                    Image {
+                        id: mark
+                        anchors.centerIn: parent
+                        width: icons.size
+                        height: width
+                        sourceSize: Qt.size(width * 2, height * 2)
+                        source: TrayService.getSafeIcon(icon.modelData)
+                        mipmap: true
+                        layer.enabled: root.bar?.trayLook === "ink"
+                        layer.effect: MultiEffect { saturation: -1; brightness: 0.35; colorization: 1; colorizationColor: icon.asking ? Tui.inkOnAccent : Tui.fg }
+                    }
                 }
             }
         }

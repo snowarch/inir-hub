@@ -18,7 +18,7 @@ ShaderEffect {
     property vector4d openBottom: Qt.vector4d(-1, -1, -1, -1)
     property bool uprights: false
     readonly property real dpr: root.Screen.devicePixelRatio > 0 ? root.Screen.devicePixelRatio : 1
-    readonly property int stroke: Math.max(1, Math.round(Tui.fontSize / 13))
+    readonly property int stroke: Tui.stroke
 
     blending: true
     readonly property real kind: Tui.frameIndex(root.frame)

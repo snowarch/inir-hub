@@ -134,7 +134,7 @@ QtObject {
         if (at[0] === "dress") { const wear = Tui.dress(at[1]); return at[2] === "ground" ? wear.solid : wear[at[2]] ?? Tui.fg }
         const hue = Tui.hueNames.indexOf(at[2])
         if (hue >= 0) return Tui.hues[hue]
-        return ({ ground: Tui.bg, ink: Tui.fg, line: Tui.line, title: Tui.titleTone, quiet: Tui.soft, figures: Tui.figureTone, gauge: Tui.gaugeTone, graph: Tui.graphTone,
+        return ({ ground: Tui.bg, ink: Tui.fg, line: Tui.line, focus: Tui.focusLine, title: Tui.titleTone, quiet: Tui.soft, figures: Tui.figureTone, gauge: Tui.gaugeTone, graph: Tui.graphTone,
             row: Tui.role("row", Tui.accent), calm: Tui.calm, warm: Tui.warm, hot: Tui.hot })[at[2]] ?? (at[2] === undefined ? Tui.tint(root.value, root.row.key === "look.ground" ? Tui.bg : root.row.key === "look.ink" ? Tui.fg : Tui.accent) : Tui.fg)
     }
     // One step of the arrows: the next choice, a little more, on or off.

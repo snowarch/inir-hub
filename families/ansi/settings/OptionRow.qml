@@ -139,6 +139,7 @@ FocusScope {
     Component { id: picked; Item {
         implicitHeight: Tui.ch
         Row {
+            id: way
             TButton { plain: true; focusable: false; enabled: option.at > 0; label: "<"; name: Translation.tr("Previous"); onClicked: { root.pointed(); option.nudge(-1) } }
             TButton {
                 focusable: false
@@ -151,6 +152,7 @@ FocusScope {
             }
             TButton { plain: true; focusable: false; enabled: option.at < option.choices.length - 1; label: ">"; name: Translation.tr("Next"); onClicked: { root.pointed(); option.nudge(1) } }
         }
+        TWheel { anchors.fill: way; onTurned: by => { root.pointed(); option.nudge(-by) } }
     } }
     Component { id: level; Item {
         implicitHeight: Tui.ch
@@ -163,14 +165,13 @@ FocusScope {
             from: option.from
             to: option.to
             stepSize: option.step
-            wheelEnabled: false
             value: option.fits ? option.from : Number(option.value)
             name: option.label
             // The compositor rewrites its file on each change: it takes the value where the drag ends.
             onMoved: value => { root.pointed(); if (!option.spec && !option.widgetSpec) option.write(option.snapped(value)) }
-            onSeekRequested: value => { if (option.spec || option.widgetSpec) option.write(option.snapped(value)) }
+            onSeekRequested: value => { if (option.spec || option.widgetSpec) { root.pointed(); option.write(option.snapped(value)) } }
         }
-        TText { x: slide.width + Tui.cw; width: root.controlW - x; label: !/\d/.test(say); say: option.figure(Number(option.value)); color: root.lit ? Tui.accent : Tui.fg; font.bold: root.lit }
+        TText { x: slide.width + Tui.cw; width: root.controlW - x; label: !/\d/.test(say); say: slide.shown !== slide.value ? option.figure(option.snapped(slide.shown)) : option.figure(Number(option.value)); color: root.lit ? Tui.accent : Tui.fg; font.bold: root.lit }
     } }
     Component { id: text; Item {
         id: line

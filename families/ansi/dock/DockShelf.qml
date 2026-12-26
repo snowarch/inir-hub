@@ -55,6 +55,7 @@ Item {
     // The app under the pointer, and where its middle is.
     property string pointed: ""
     property real pointedAt: 0
+    property var pointedApp: null
     signal menuAsked(var app, real at)
     signal launcherAsked()
 
@@ -144,7 +145,7 @@ Item {
                             app: slot.modelData
                             shelf: root.traits
                             readonly property real middle: root.ends + (root.upright ? slot.y + app.height / 2 - flick.contentY : slot.x + app.width / 2 - flick.contentX)
-                            onOverChanged: { if (app.over) { root.pointedAt = app.middle; root.pointed = app.title } else if (root.pointed === app.title) root.pointed = "" }
+                            onOverChanged: { if (app.over) { root.pointedAt = app.middle; root.pointed = app.title; root.pointedApp = slot.modelData } else if (root.pointed === app.title) { root.pointed = ""; root.pointedApp = null } }
                             onMenuAsked: root.menuAsked(slot.modelData, app.middle)
                             onCarriedTo: at => root.carry(slot.modelData.appId, at + (root.upright ? slot.y : slot.x))
                             onDropped: root.drop()

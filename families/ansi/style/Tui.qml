@@ -161,7 +161,10 @@ Singleton {
     }
     function role(name: string, otherwise: color): color { return root.tint(root.tones?.[name], otherwise) }
     // What a surface wears: the look, with whatever it was given of its own (`dress`). Words keep reading on its ground.
-    readonly property var plain: ({ frame: root.frame, line: root.line, title: root.titleTone, accent: root.accent, ground: root.ground, solid: root.bg, own: false })
+    readonly property var plain: ({ frame: root.frame, line: root.line, title: root.titleTone, accent: root.focusLine, ground: root.ground, solid: root.bg, own: false })
+    // The line of what is in use, and how thick a line is drawn: as the letters are, or so many pixels.
+    readonly property color focusLine: String(root.tones?.focus ?? "").length > 0 ? root.role("focus", root.accent) : root.accent
+    readonly property int stroke: root.clamp(Math.round(Number(root.opt("stroke", 0))) || Math.max(1, Math.round(root.fontSize / 13)), 1, 6)
     readonly property var surfaces: ({ "ansi-bar": "bar", "ansi-dock": "dock", "ansi-menu": "menus", "ansi-stage": "panes", "ansi-switcher": "switcher", "ansi-notices": "notices",
         "ansi-osd": "osd", "ansi-power": "power" })
     function dress(part: string): var {
@@ -171,7 +174,7 @@ Singleton {
         for (let i = 0; i < 12 && (ColorUtils.contrastRatio(root.fg, solid) < 7 || ColorUtils.contrastRatio(root.dim, solid) < 4.5) && !Qt.colorEqual(solid, root.bg); i++) solid = ColorUtils.mix(solid, root.bg, 0.8)
         const thin = Number(own.opacity ?? -1)
         return { own: true, frame: root.frames.includes(String(own.frame)) ? String(own.frame) : root.frame, line: root.tint(own.line, root.line),
-            title: own.title ? root.readable(root.tint(own.title, root.titleTone), solid, root.fg) : root.titleTone, accent: own.accent ? root.readable(root.tint(own.accent, root.accent), solid, root.fg) : root.accent,
+            title: own.title ? root.readable(root.tint(own.title, root.titleTone), solid, root.fg) : root.titleTone, accent: own.accent ? root.readable(root.tint(own.accent, root.accent), solid, root.fg) : root.focusLine,
             solid: solid, ground: Qt.alpha(solid, thin >= 0 ? root.clamp(thin, root.floor, 1) : root.opacity) }
     }
     // The colour, moved towards the ink until it reads 4.5:1 on the ground.

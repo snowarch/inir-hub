@@ -8,12 +8,13 @@ Item {
     id: root
     property var win: null
     property bool chosen: false
+    property bool plain: false      // as it is, instead of written in cells
     TPicture {
         id: shot
         anchors.fill: parent
         source: root.win ? WindowPreviewService.getPreviewUrl(root.win.id) : ""
         visible: shot.ready
-        kind: "halves"
+        kind: root.plain ? "picture" : "halves"
         pixel: Math.max(3, Math.round(root.width / 150))
         clear: root.chosen
         answers: false

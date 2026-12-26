@@ -11,6 +11,7 @@ Singleton {
     id: root
     // What just moved, told on the line itself: { output, title, words, level, muted }.
     property var said: null
+    property var asking: null       // the tray app whose menu is open
     readonly property var bar: Config.options?.ansi?.bar
     readonly property string style: Tui.oneOf(root.bar?.style ?? "strip", ["strip", "float", "blocks"])
     readonly property int padding: Math.round(Tui.clamp(Number(root.bar?.padding ?? 4), 0, 16))

@@ -31,4 +31,5 @@ TSwitch 1.0 TSwitch.qml
 TText 1.0 TText.qml
 singleton Tui 1.0 Tui.qml
 TuiShared 1.0 TuiShared.qml
+TWheel 1.0 TWheel.qml
 TWindow 1.0 TWindow.qml

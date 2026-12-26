@@ -17,6 +17,7 @@ Scope {
     readonly property var opts: Config.options?.ansi?.notifications
     readonly property string position: Tui.oneOf(root.opts?.position ?? "topRight", ["topRight", "top", "topLeft", "bottomRight", "bottom", "bottomLeft", "off"])
     readonly property int most: Math.max(1, Math.min(8, Number(root.opts?.maxVisible ?? 4)))
+    readonly property int lines: Math.max(0, Math.min(10, Number(root.opts?.lines ?? 3)))
     readonly property bool quiet: GlobalStates.screenLocked || (GameMode.active && GameMode.suppressNotifications)
     readonly property var arrived: root.quiet || root.position === "off" ? [] : Array.from(Notifications.popupList ?? []).slice(0, root.most)
     readonly property bool low: root.position.startsWith("bottom")
@@ -61,7 +62,7 @@ Scope {
                         height: pane.height
                         readonly property bool critical: card.modelData.urgency === NotificationUrgency.Critical
                         readonly property string body: StringUtils.stripHtmlTags(card.modelData.body ?? "").trim()
-                        readonly property string art: String(card.modelData.image ?? "").startsWith("image://icon/") ? "" : String(card.modelData.image ?? "")
+                        readonly property string art: !(root.opts?.pictures ?? true) || String(card.modelData.image ?? "").startsWith("image://icon/") ? "" : String(card.modelData.image ?? "")
                         readonly property var deeds: Array.from(card.modelData.actions ?? []).filter(action => action.identifier !== "default").slice(0, 3)
                         readonly property int span: Math.max(1000, card.modelData.timer?.interval ?? 7000)
                         property real remaining: 1
@@ -83,7 +84,7 @@ Scope {
                             tone: card.critical ? Tui.red : pane.focused ? pane.wear.accent : pane.wear.line
                             titleTone: card.critical ? Tui.red : pane.wear.own ? pane.wear.title : Tui.accent
                             title: card.modelData.appName ?? ""
-                            status: Qt.locale().toString(new Date(card.modelData.time), "HH:mm")
+                            status: root.opts?.time ?? true ? Qt.locale().toString(new Date(card.modelData.time), "HH:mm") : ""
                             level: card.critical || Tui.motion <= 0 || hand.hovered ? -1 : card.remaining
                             levelTone: Tui.accent
                             TPicture { id: art; visible: card.art.length > 0; source: card.art; height: Tui.ch * 4; width: Math.round(height / Tui.cw) * Tui.cw; grain: 0.5 }
@@ -93,7 +94,7 @@ Scope {
                                 x: card.art.length > 0 ? art.width + Tui.cw : 0
                                 width: pane.body.width - x
                                 TText { width: parent.width; say: card.modelData.summary ?? ""; font.bold: true; wrapMode: Text.Wrap; maximumLineCount: 2 }
-                                TText { width: parent.width; visible: card.body.length > 0; say: card.body; color: Tui.soft; wrapMode: Text.Wrap; maximumLineCount: hand.hovered ? 6 : 3 }
+                                TText { width: parent.width; visible: card.body.length > 0 && (root.lines > 0 || hand.hovered); say: card.body; color: Tui.soft; wrapMode: Text.Wrap; maximumLineCount: Math.max(root.lines, hand.hovered ? 6 : 0) }
                                 Row {
                                     visible: card.deeds.length > 0
                                     Repeater {

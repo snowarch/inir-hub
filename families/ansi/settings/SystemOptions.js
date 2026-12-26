@@ -184,6 +184,10 @@ var pages = [
                 system("background.parallax.enable", "Parallax", "switch", false, { when: "background.fillMode=fill", note: "It drifts a little as you change workspace" }),
                 system("background.multiMonitor.enable", "A wallpaper per screen", "switch", false, { when: "#screens" })
             ] },
+            { title: "Wallpaper picker", rows: [
+                drawn("gallery", choice("wallpapers.look", "Style", [["slats", "Slats"], ["map", "Map"], ["tuner", "Tuner"], ["list", "List"]])),
+                when(choice("wallpapers.order", "Pictures in order of", [["colour", "Color"], ["folder", "Folder"]]), "ansi.wallpapers.look=map")
+            ] },
             { title: "From the web", rows: [
                 system("wallhaven.enable", "Wallpapers from the web", "switch", true, { keywords: ["online", "download", "live", "wallhaven"] }),
                 system("wallhaven.sources", "Sources", "pieces", ["wallhaven", "live"], { when: "wallhaven.enable",

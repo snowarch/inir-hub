@@ -24,7 +24,7 @@ Item {
     // Cells between two parts.
     readonly property int between: root.separator === "block" ? 4 : root.separator === "space" ? 3 : root.separator === "bracket" ? 5 : 3
     readonly property int cols: Tui.cols(root.width)
-    signal menu(var item, real at)
+    signal menu(var item, real at, var icons)
 
     // The three groups, for the compositor's blur when each part stands alone.
     readonly property var groups: [start, center, end]
@@ -133,7 +133,7 @@ Item {
                     up: root.y
                     level: root.level
                     room: zone.share
-                    onMenu: (item, at) => root.menu(item, at)
+                    onMenu: (item, at, icons) => root.menu(item, at, icons)
                 }
             }
         }

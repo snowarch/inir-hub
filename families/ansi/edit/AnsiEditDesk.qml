@@ -308,7 +308,7 @@ Scope {
                             host: host
                             topic: desk.page
                             sections: desk.page === "style" ? Options.find("appearance").sections
-                                : Options.find("bar").sections.concat(Options.find("surfaces").sections.slice(1), Options.find("dress").sections)
+                                : ["bar", "dock", "switcher", "alerts", "dress"].reduce((all, id) => all.concat(Options.find(id).sections), [])
                         } }
                         WidgetSheet { id: sheet; anchors.fill: parent; output: desk.output; host: host }
                     }

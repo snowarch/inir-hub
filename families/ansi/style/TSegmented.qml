@@ -24,6 +24,7 @@ Item {
         const next = root.options[Math.max(0, Math.min(root.options.length - 1, root.at + by))]
         if (next && next.value !== root.current) root.picked(next.value)
     }
+    TWheel { anchors.fill: words; onTurned: by => root.step(-by) }
     Keys.onLeftPressed: root.step(-1)
     Keys.onRightPressed: root.step(1)
     Flow {

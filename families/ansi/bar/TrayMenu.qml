@@ -14,15 +14,26 @@ Scope {
     property string edge: "top"
     property bool open: false
     property bool held: false
-    function show(item: var, at: real, screen: var, edge: string): void {
+    Binding { target: AnsiBars; property: "asking"; value: root.open ? root.item : null }
+    // Where the icons are: they answer while a menu is open, so a press on another one goes to its menu.
+    property var icons: null
+    property bool waited: false
+    signal renewed()
+    function show(item: var, at: real, icons: var, screen: var, edge: string): void {
         if (root.open && root.item === item) { root.open = false; return }
+        root.icons = icons
+        root.waited = false
+        patience.restart()
         root.item = item
         root.at = at
         root.screen = screen
         root.edge = edge
         root.held = true
         root.open = true
+        root.renewed()
     }
+    // An app that takes its time to say what it has.
+    Timer { id: patience; interval: 500; onTriggered: root.waited = true }
     LazyLoader {
         active: root.held
         component: TWindow {
@@ -33,12 +44,19 @@ Scope {
             shown: reveal.shown
             blurs: reveal.blurs ? [reveal.region] : []
             onDismissed: root.open = false
+            mask: root.icons ? around : null
+            Region {
+                id: around
+                width: window.width
+                height: window.height
+                Region { intersection: Intersection.Subtract; x: root.icons?.x ?? 0; y: root.edge === "bottom" ? window.height - AnsiBars.space : 0; width: root.icons?.width ?? 0; height: AnsiBars.space }
+            }
             // The first one holds the whole menu while a submenu shows.
             QsMenuOpener { id: opener; menu: root.item?.menu ?? null }
             QsMenuOpener { id: deeper; menu: menu.here?.handle ?? null }
             TReveal {
                 id: reveal
-                open: root.open && opener.children !== null
+                open: root.open && (root.waited || (opener.children?.values?.length ?? 0) > 0)
                 upward: root.edge === "bottom"
                 x: Math.round(Math.max(Tui.cw, Math.min(window.width - width - Tui.cw, root.at - width / 2)))
                 y: root.edge === "bottom" ? window.height - AnsiBars.space - height : AnsiBars.space
@@ -54,6 +72,7 @@ Scope {
                     handleRows: root.rowsOf(deeper)
                     onFinished: root.open = false
                     Component.onCompleted: { forceActiveFocus(); reset() }
+                    Connections { target: root; function onRenewed(): void { menu.reset() } }
                 }
             }
         }
@@ -65,8 +84,8 @@ Scope {
             if (!entry) continue
             if (entry.isSeparator) { if (rows.length > 0 && !rows[rows.length - 1].line) rows.push({ line: true }); continue }
             rows.push({
-                text: String(entry.text ?? "").replace(/_(.)/g, "$1"), raw: true, image: String(entry.icon ?? ""), enabled: entry.enabled,
-                on: entry.buttonType === QsMenuButtonType.None ? undefined : entry.checkState === Qt.Checked,
+                text: String(entry.text ?? ""), raw: true, image: String(entry.icon ?? ""), enabled: entry.enabled,
+                on: entry.buttonType === QsMenuButtonType.None ? undefined : entry.checkState === Qt.Checked, radio: entry.buttonType === QsMenuButtonType.RadioButton,
                 handle: entry.hasChildren ? entry : null, run: () => entry.triggered()
             })
         }
