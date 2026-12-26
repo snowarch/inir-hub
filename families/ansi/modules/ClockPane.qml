@@ -90,7 +90,7 @@ Pane {
                                 Rectangle {
                                     required property int modelData
                                     width: bits.side
-                                    height: Math.min(bits.side, Math.floor((root.height - root.below * Tui.ch) / 4) - parent.spacing)
+                                    height: Math.min(bits.side, Math.floor((root.height - root.below * Tui.ch) / 4) - figure.spacing)
                                     color: (figure.modelData & modelData) ? Tui.accent : Tui.track
                                 }
                             }

@@ -110,7 +110,7 @@ THand {
             // Half blocks in every look: an icon this small needs whole cells to be told apart.
             kind: root.shelf.look === "clear" ? "picture" : "halves"
             pixel: root.shelf.pixel
-            colours: root.shelf.colours === "look" ? (Tui.phosphor || Tui.palette === "mono" ? "ink" : Tui.pictureColours) : root.shelf.colours
+            colours: Tui.iconColours(root.shelf.colours)
             see: true
             answers: false
             clear: root.over

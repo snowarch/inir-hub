@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import qs
@@ -314,6 +313,12 @@ Loader {
         // As tall as was asked for, never past the line.
         readonly property int size: Math.round(Math.min(AnsiBars.thickness - 2, Tui.ch * Tui.clamp(Number(root.bar?.traySize ?? 1.15), 0.6, 2)))
         readonly property int step: icons.size + Tui.cw
+        // Drawn as the dock draws its apps, unless they were asked for as they come or in one ink.
+        readonly property var dock: Config.options?.ansi?.dock
+        readonly property string look: Tui.oneOf(root.bar?.trayLook ?? "own", ["own", "clear", "ink"])
+        readonly property bool cells: icons.look !== "clear" && (icons.look === "ink" || icons.dock?.style !== "clear")
+        readonly property string colours: icons.look === "own" ? Tui.iconColours(icons.dock?.colours ?? "look") : icons.look === "ink" ? "ink" : "own"
+        readonly property int pixel: Tui.iconPixel(icons.dock?.grain ?? "fine")
         own: Math.ceil((icons.items.length * icons.step - Tui.cw) / Tui.cw)
         acceptedButtons: Qt.NoButton
         cursorShape: Qt.ArrowCursor
@@ -339,16 +344,18 @@ Loader {
                     onWheel: wheel => modelData.scroll(wheel.angleDelta.y || wheel.angleDelta.x, wheel.angleDelta.y === 0)
                     Accessible.name: TrayService.getTooltipForItem(modelData)
                     Rectangle { anchors.fill: parent; visible: icon.asking || icon.containsMouse; color: icon.asking ? Tui.accent : Tui.cursorRow; parent: icon; z: -1 }
-                    Image {
-                        id: mark
+                    TPicture {
                         anchors.centerIn: parent
-                        width: icons.size
+                        // Whole cells, or the last of them would be cut.
+                        width: icons.cells ? Math.floor(icons.size / icons.pixel) * icons.pixel : icons.size
                         height: width
-                        sourceSize: Qt.size(width * 2, height * 2)
                         source: TrayService.getSafeIcon(icon.modelData)
-                        mipmap: true
-                        layer.enabled: root.bar?.trayLook === "ink"
-                        layer.effect: MultiEffect { saturation: -1; brightness: 0.35; colorization: 1; colorizationColor: icon.asking ? Tui.inkOnAccent : Tui.fg }
+                        kind: icons.cells ? "halves" : "picture"
+                        pixel: icons.pixel
+                        colours: icons.colours
+                        see: true
+                        answers: false
+                        clear: icon.containsMouse || icon.asking
                     }
                 }
             }

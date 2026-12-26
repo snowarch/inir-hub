@@ -174,7 +174,7 @@ var pages = [
             ] },
             { title: "Tray", rows: [
                 level("bar.traySize", "Icon size", 0.6, 2, 0.05, "times", "Against a letter, up to the height of the line"),
-                choice("bar.trayLook", "Their colours", [["own", "Their own"], ["ink", "One ink"]]),
+                choice("bar.trayLook", "Look", [["own", "As in the dock"], ["clear", "As they come"], ["ink", "One ink"]]),
                 level("bar.trayMax", "Shown at once", 1, 16, 1)
             ] },
             { title: "Player", rows: [

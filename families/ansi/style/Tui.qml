@@ -285,6 +285,9 @@ Singleton {
     readonly property var titles: ["line", "tab", "bracket", "inverse", "plain"]
     readonly property string title: root.oneOf(root.opt("title", "line"), root.titles)
     readonly property string titleAlign: root.oneOf(root.opt("titleAlign", "left"), ["left", "center", "right"])
+    // How the dock draws an app's icon, and the tray after it: a cell in pixels, and the colours of one.
+    function iconPixel(grain: string): int { return ({ fine: 2, medium: 3, coarse: 4 })[grain] ?? 2 }
+    function iconColours(name: string): string { return name !== "look" ? name : root.phosphor || root.palette === "mono" ? "ink" : root.pictureColours }
     readonly property int gap: Math.round(root.clamp(Number(root.opt("gap", 0)), 0, 3))
     readonly property var gauges: ["blocks", "line", "dots", "bricks", "shades", "ascii"]
     readonly property string gauge: root.oneOf(root.opt("gauge", "blocks"), root.gauges)

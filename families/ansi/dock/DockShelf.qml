@@ -23,7 +23,7 @@ Item {
     property int most: 0            // how many apps, 0 for all
     property bool sample: false     // draws the first two as open
     property bool prompt: root.options?.launcher ?? false
-    readonly property int pixel: ({ fine: 2, medium: 3, coarse: 4 })[root.options?.grain ?? "fine"] ?? 2
+    readonly property int pixel: Tui.iconPixel(root.options?.grain ?? "fine")
     readonly property int gap: Math.round(Tui.clamp(Number(root.options?.gap ?? 1), 0, 4) * Tui.cw)
 
     readonly property bool upright: root.edge !== "bottom"
