@@ -111,10 +111,8 @@ Start follow-up work from the current upstream revision using the `hub-item` ski
    inir hub submit widgets/my-clock
    ```
 
-   For a new executable item or an update expanding declared permissions, hosts, dependencies or a web app's
-   address, start from the current prerelease branch and submit with `--base origin/prerelease` (or the corresponding
-   upstream remote). The development CLI checks and targets the same branch. Older CLIs: check against prerelease
-   explicitly, then open the PR against prerelease yourself. Do not point a fork's unrelated development branch at main.
+   Every item goes to `main`, new ones too. The one exception is an item that needs an iNiR not released yet: start it
+   from `prerelease` and submit with `--base origin/prerelease`.
 
    Without `gh`: commit your item's folder on a branch, push it and open the pull request yourself.
 
@@ -332,7 +330,9 @@ Quickshell reads those instead of scanning your plugin at every start, and trust
 - 1280×800 (16:10), the size of every card in the Hub and on inir.space; `inir hub validate` holds it and `inir hub
   preview` makes exactly that. WebP (or PNG or JPEG), under 700 KB.
 - The item large enough to read when the card is small. Crop around it.
-- A wallpaper that leaves it readable, and nothing private: no messages, notifications, names, places or file paths.
+- A wallpaper of its own: not the one iNiR starts with, nor one a neighbouring card wears. The
+  [pack](https://snowarch.github.io/iNiR-Walls/) has plenty.
+- One that leaves it readable, and nothing private: no messages, notifications, names, places or file paths.
 
 ## Permissions
 
@@ -359,9 +359,9 @@ Never accepted, whatever it declares:
 
 ## Review
 
-One Check verifies the item and compiles its changed QML. Merge verifies ownership independently and uses GitHub's existing branch protection. Data-only themes and established-author updates without new permissions, hosts, dependencies or web app addresses can merge automatically. A passing Check is reusable when only an unrelated, independent item changed on the destination branch. New executable items and expanded reach go to prerelease for advisory review and explicit maintainer acceptance. Ownership changes and platform changes remain maintainer decisions.
+One Check verifies the item and compiles its changed QML. Merge verifies ownership independently and uses GitHub's existing branch protection. Data-only themes and established-author updates without new permissions, hosts, dependencies or web app addresses can merge automatically. A passing Check is reusable when only an unrelated, independent item changed on the destination branch. New executable items and expanded reach get an advisory review, then a maintainer tries them and merges them into main. Ownership changes and platform changes remain maintainer decisions.
 
-The reviewer reads regular files from the submitted Git revision as data and lists findings it could prove against those files, these rules, iNiR's own modules and Qt's documentation. Fix them on the same branch, or answer there if one is wrong. Recheck if the item, a dependency or the shared contract changes; unrelated independent items do not invalidate the result. For new or expanded executable items, test the affected lifecycle in an isolated profile before stable promotion. No mandatory test matrix or separate approval for every routine fix: exercise the changed behavior and reuse valid evidence. Stable publication automatically verifies the exact already-served prerelease package and declared reach. Authors handle functional reports and follow-up fixes; Hub maintainers handle the registry, platform, compatibility and moderation. Unmaintained items do not have their users' settings silently removed.
+The reviewer reads regular files from the submitted Git revision as data and lists findings it could prove against those files, these rules, iNiR's own modules and Qt's documentation. Fix them on the same branch, or answer there if one is wrong. Recheck if the item, a dependency or the shared contract changes; unrelated independent items do not invalidate the result. No mandatory test matrix or separate approval for every routine fix: exercise the changed behavior and reuse valid evidence. Authors handle functional reports and follow-up fixes; Hub maintainers handle the registry, platform, compatibility and moderation. Unmaintained items do not have their users' settings silently removed.
 
 ## Translations
 

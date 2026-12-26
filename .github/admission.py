@@ -10,8 +10,6 @@ from pathlib import Path
 
 SHA = re.compile(r"[0-9a-f]{40}")
 ITEM = re.compile(r"(components|widgets|designs|themes|iris-themes|webapps)/([a-z0-9-]{3,48})")
-EXECUTABLE = {"component", "widget", "design", "webapp"}
-REACH = ("permissions", "hosts", "requires")
 
 
 def values(item, key):
@@ -21,57 +19,6 @@ def values(item, key):
     if not isinstance(result, list) or any(not isinstance(value, str) for value in result):
         raise ValueError(f"invalid {key} declaration")
     return set(result)
-
-
-def stage_reason(previous, candidate):
-    if candidate.get("versionEpoch", 0) != (previous or {}).get("versionEpoch", 0):
-        if candidate["id"] != "nihil" or candidate["kind"] != "family" or candidate.get("versionEpoch") != 1:
-            raise ValueError("unsupported version epoch transition")
-        return "NiHiL version reset"
-    if candidate["kind"] not in EXECUTABLE:
-        return ""
-    if previous is None:
-        return "new executable item"
-    if previous["kind"] != candidate["kind"]:
-        raise ValueError("item changed kind")
-    grown = [key for key in REACH if values(candidate, key) - values(previous, key)]
-    if candidate.get("url", "") != previous.get("url", ""):
-        grown.append("address")
-    return "expanded reach: " + ", ".join(grown) if grown else ""
-
-
-def index(document):
-    if document.get("schema") != 1 or not isinstance(document.get("items"), list):
-        raise ValueError("invalid catalogue")
-    result = {}
-    for item in document["items"]:
-        key = item["id"]
-        valid_id = key == "ii" and item["kind"] == "family" or re.fullmatch(r"[a-z0-9-]{3,48}", key)
-        if (key in result or not valid_id or not re.fullmatch(r"\d+\.\d+\.\d+", item["version"])
-                or not re.fullmatch(r"[0-9a-f]{64}", item["sha256"])):
-            raise ValueError(f"invalid catalogue identity: {key}")
-        result[key] = item
-    return result
-
-
-def staged_identity(item):
-    return (
-        item["id"], item["kind"], item["version"], item["sha256"], item.get("versionEpoch", 0),
-        item.get("provides", ""), item.get("url", ""), item.get("minInir", ""),
-        *(frozenset(values(item, key)) for key in REACH),
-        frozenset(values(item, "authors")),
-    )
-
-
-def check_staging(old_main, old_pre, candidate):
-    stable, prerelease, proposed = map(index, (old_main, old_pre, candidate))
-    for key, item in proposed.items():
-        reason = stage_reason(stable.get(key), item)
-        if not reason:
-            continue
-        staged = prerelease.get(key)
-        if staged is None or staged_identity(staged) != staged_identity(item):
-            raise ValueError(f"{key} {item['version']}: {reason}; publish and test this exact prerelease package before stable")
 
 
 def review_files(repo, sha, item, destination, api):
@@ -218,9 +165,6 @@ if __name__ == "__main__":
                                compare=lambda a, b: gh_api(f"repos/{repo}/compare/{a}...{b}"))
             if not verified(read(args[0]), read(args[1])["jobs"], read(args[2]), args[3], **options):
                 raise ValueError("Check did not verify this exact PR and base")
-        elif mode == "staging" and len(args) == 3:
-            check_staging(*(read(path) for path in args))
-            print("Hub staging: new and expanded executable packages match the previously served prerelease")
         elif mode == "independent" and len(args) == 5:
             repo, checked, current, item, requires = args
             if not SHA.fullmatch(checked) or not SHA.fullmatch(current) or not ITEM.fullmatch(item):
