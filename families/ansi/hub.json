@@ -26,5 +26,12 @@
     "process",
     "network",
     "files"
+  ],
+  "hosts": [
+    "bing.com",
+    "brave.com",
+    "duckduckgo.com",
+    "google.com",
+    "startpage.com"
   ]
 }

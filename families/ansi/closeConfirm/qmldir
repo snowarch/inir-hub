@@ -1,0 +1,2 @@
+module qs.modules.ansi.closeConfirm
+AnsiCloseConfirm 1.0 AnsiCloseConfirm.qml
