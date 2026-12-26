@@ -17,6 +17,13 @@ QtObject {
             clipboardToggle: () => { GlobalStates.clipboardOpen = !GlobalStates.clipboardOpen },
             actionOpen: () => AnsiState.open("launcher")
         },
+        altSwitcher: {
+            open: list => AnsiState.askSwitcher("open", list),
+            close: list => AnsiState.askSwitcher("close", list),
+            toggle: list => AnsiState.askSwitcher("toggle", list),
+            next: list => AnsiState.askSwitcher("next", list),
+            previous: list => AnsiState.askSwitcher("previous", list)
+        },
         taskview: {
             toggle: () => NiriService.toggleOverview(),
             open: () => { if (!NiriService.inOverview) NiriService.toggleOverview() },

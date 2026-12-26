@@ -22,6 +22,7 @@
     "control.glyph": "style/TGlyph.qml",
     "control.scrubber": "style/TSlider.qml",
     "control.segmented": "style/TSegmented.qml",
+    "control.pieces": "style/TPieces.qml",
     "lockSurface": "lock/AnsiLockSurface.qml",
     "desktopMenu": "background/AnsiDesktopMenu.qml",
     "closeConfirm": "closeConfirm/AnsiCloseConfirm.qml",
@@ -61,7 +62,20 @@
     "widgetFace.worldClock": "widgets/AnsiWorldClockFace.qml"
   },
   "configKey": "ansi",
+  "loginScreen": {
+    "look": "ansi",
+    "reads": [
+      "ansi.look.font",
+      "ansi.look.frame",
+      "ansi.look.digits",
+      "ansi.look.letterCase"
+    ]
+  },
   "settings": {
+    "loginLook": {
+      "key": "ansi.look",
+      "fallback": {}
+    },
     "settingsOverlay": {
       "key": "ansi.settings.overlay",
       "fallback": true

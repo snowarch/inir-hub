@@ -1,0 +1,7 @@
+module qs.modules.ansi.switcher
+AnsiSwitcher 1.0 AnsiSwitcher.qml
+SwitcherLine 1.0 SwitcherLine.qml
+SwitcherList 1.0 SwitcherList.qml
+SwitcherPanes 1.0 SwitcherPanes.qml
+SwitcherStack 1.0 SwitcherStack.qml
+WindowPicture 1.0 WindowPicture.qml
