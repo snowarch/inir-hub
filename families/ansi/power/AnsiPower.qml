@@ -80,7 +80,8 @@ Scope {
                             delegate: Item {
                                 id: way
                                 required property int index
-                                readonly property var spec: window.ways[way.index]
+                                // The list lets a row go a moment after the ways do: hibernation is known late.
+                                readonly property var spec: window.ways[way.index] ?? window.ways[0]
                                 readonly property bool here: list.currentIndex === way.index
                                 width: list.width
                                 height: Tui.ch * 2

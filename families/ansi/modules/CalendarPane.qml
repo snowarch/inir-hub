@@ -16,13 +16,14 @@ Pane {
     readonly property int lead: (new Date(root.year, root.month, 1).getDay() - root.firstDay + 7) % 7
     readonly property var agenda: Diary.on(root.cursor)
     // Short and wide, the day's events stand beside the month instead of under it.
-    readonly property bool beside: root.cols >= 38 && root.rows < 9
-    readonly property int cell: root.beside ? 3 : Math.max(3, Math.min(6, Math.floor((root.cols + 1) / 7)))
+    readonly property bool wide: root.cols >= 38 && root.rows < 9
+    readonly property int cell: root.wide ? 3 : Math.max(3, Math.min(6, Math.floor((root.cols + 1) / 7)))
     readonly property int weeks: Math.ceil((root.lead + new Date(root.year, root.month + 1, 0).getDate()) / 7) > 5 ? 6 : 5
-    wants: root.weeks + 2 + Math.max(1, Math.min(8, root.agenda.length))
+    // Beside the month while they fit there, under it when they are more.
+    wants: root.cols >= 38 && root.agenda.length < 8 ? Math.max(root.weeks, root.agenda.length) + 1 : root.weeks + 2 + Math.max(1, Math.min(8, root.agenda.length))
     // With room to spare the weeks stand a row apart.
-    readonly property int air: !root.beside && root.cell > 4 && root.rows >= root.weeks * 2 + 5 ? 1 : 0
-    readonly property int listRows: root.beside ? root.rows : root.rows - root.weeks * (1 + root.air) - 2
+    readonly property int air: !root.wide && root.cell > 4 && root.rows >= root.weeks * 2 + 5 ? 1 : 0
+    readonly property int listRows: root.wide ? root.rows : root.rows - root.weeks * (1 + root.air) - 2
     hints: "←→↑↓ " + Translation.tr("Day") + "  n/p " + Translation.tr("Month") + "  t " + Translation.tr("Today")
     title: Translation.locale.toString(root.cursor, "MMMM yyyy")
 
@@ -50,7 +51,7 @@ Pane {
         id: month
         // The first column carries one empty cell it can do without.
         readonly property int spare: root.cell * 7 > root.cols ? Tui.cw : 0
-        x: root.beside ? 0 : Math.round((root.width - width - month.spare) / 2)
+        x: root.wide ? 0 : Math.round((root.width - width - month.spare) / 2)
         width: root.cell * 7 * Tui.cw
         Row {
             Repeater {
@@ -103,12 +104,12 @@ Pane {
         }
     }
     Column {
-        x: root.beside ? month.width + Tui.cw * 3 : 0
-        y: root.beside ? 0 : month.height + Tui.ch
+        x: root.wide ? month.width + Tui.cw * 3 : 0
+        y: root.wide ? 0 : month.height + Tui.ch
         width: root.width - x
         visible: root.listRows >= 1
         TText {
-            visible: root.beside
+            visible: root.wide
             width: parent.width
             label: true
             say: Translation.locale.toString(root.cursor, "dddd d")
@@ -116,15 +117,15 @@ Pane {
             font.bold: true
         }
         Repeater {
-            model: root.agenda.slice(0, Math.max(0, root.listRows - (root.beside ? 1 : 0)))
+            model: root.agenda.slice(0, Math.max(0, root.listRows - (root.wide ? 1 : 0)))
             Row {
                 id: event
                 required property var modelData
                 spacing: Tui.cw
-                TText { say: event.modelData.allDay ? "--:--" : Qt.locale().toString(event.modelData.at, "HH:mm"); color: root.beside ? Tui.dim : Tui.accent }
+                TText { say: event.modelData.allDay ? "--:--" : Qt.locale().toString(event.modelData.at, "HH:mm"); color: root.wide ? Tui.dim : Tui.accent }
                 TText { width: event.parent.width - Tui.cw * 6; say: event.modelData.title }
             }
         }
-        TText { visible: root.agenda.length === 0; width: parent.width; horizontalAlignment: root.beside ? Text.AlignLeft : Text.AlignHCenter; label: true; say: Translation.tr("Nothing on this day"); color: Tui.dim }
+        TText { visible: root.agenda.length === 0; width: parent.width; horizontalAlignment: root.wide ? Text.AlignLeft : Text.AlignHCenter; label: true; say: Translation.tr("Nothing on this day"); color: Tui.dim; wrapMode: Text.WordWrap }
     }
 }

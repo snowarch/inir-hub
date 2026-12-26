@@ -20,12 +20,18 @@ Scope {
     readonly property string align: Tui.oneOf(root.options?.align ?? "center", ["center", "start", "end"])
     readonly property var outputs: Array.from(root.options?.screenList ?? [])
 
-    Component.onCompleted: CompositorService.acquireSortingConsumer(root)
+    // Layers keep the order they came in: after a status line comes back to the foot, a new dock stands on it.
+    readonly property string footed: Quickshell.screens.filter(screen => AnsiBars.on("bottom", screen.name)).map(screen => screen.name).join()
+    property var under: null
+    onFootedChanged: settle.restart()
+    Timer { id: settle; interval: 120; onTriggered: root.under = root.footed.split(",") }
+
+    Component.onCompleted: { CompositorService.acquireSortingConsumer(root); root.under = root.footed.split(",") }
     Component.onDestruction: CompositorService.releaseSortingConsumer(root)
 
     Variants {
         // A dock that changes edge is another window: a live one is never anchored again.
-        model: Quickshell.screens.filter(screen => root.outputs.length === 0 || root.outputs.includes(screen.name)).map(screen => ({ screen: screen, edge: root.edge }))
+        model: root.under === null ? [] : Quickshell.screens.filter(screen => root.outputs.length === 0 || root.outputs.includes(screen.name)).map(screen => ({ screen: screen, edge: root.edge, foot: root.under.includes(screen.name) }))
         PanelWindow {
             id: dock
             required property var modelData

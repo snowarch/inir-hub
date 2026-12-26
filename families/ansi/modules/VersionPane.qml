@@ -21,7 +21,8 @@ Pane {
     status: root.waits ? "↑ " + Math.max(1, ShellUpdates.commitsBehind) : ""
     hints: (root.can ? "u " + Translation.tr("Update Now") + "  d " + Translation.tr("Dismiss") + "  " : "") + "c " + Translation.tr("Check for updates")
 
-    wants: Math.min(26, root.over + (note.visible ? 3 : 0) + root.lines.length + 2)
+    // The figure comes and goes with the rows there are, so what it takes does not count here.
+    wants: Math.max(9, Math.min(26, 7 + (note.visible ? 3 : 0) + root.lines.length))
 
     // What the incoming log says is read when somebody looks, not before.
     readonly property bool unread: root.live && root.waits && ShellUpdates.commitLog.length === 0
