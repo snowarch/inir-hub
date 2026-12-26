@@ -20,7 +20,7 @@ FocusScope {
     readonly property var blurs: (head.blurs ? [head.region] : []).concat(Array.from(way.item?.blurs ?? []))
     // Words worth a key each; what does not fit is left out whole.
     readonly property string hints: Tui.say(["⏎ " + Translation.tr("Wear"), "^s " + Translation.tr("Style"), "^f " + (Wallpapers.isFavorite(shelf.here) ? "-" : "+") + "♥", "^r " + Translation.tr("Random"),
-        "^w " + Translation.tr("Web"), "^d " + Translation.tr("Dark or light")].join("  "))
+        AnsiState.webOffered ? "^w " + Translation.tr("Web") : "", "^d " + Translation.tr("Dark or light")].filter(hint => hint.length > 0).join("  "))
     // A folder under the keys, by its place among the words of the line.
     property int door: -1
     readonly property var doors: [{ up: true, label: "../" }].concat(Wallpapers.favorites.length > 0 ? [{ hearts: true, label: "♥" }] : [])
@@ -65,6 +65,16 @@ FocusScope {
     }
 
     Keys.onPressed: event => event.accepted = root.key(event)
+    function take(): void {
+        const asked = AnsiState.asked
+        if (!asked) return
+        AnsiState.asked = null
+        shelf.hearts = asked.source === "favorites"
+        find.text = asked.words
+        shelf.words = asked.words
+    }
+    Connections { target: AnsiState; function onAskedChanged(): void { Qt.callLater(root.take) } }
+    Component.onCompleted: root.take()
 
     Shelf { id: shelf; open: root.open; output: AnsiState.output; onWorn: stays => { if (!stays) root.finished() } }
 

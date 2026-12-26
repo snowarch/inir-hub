@@ -67,11 +67,27 @@ Singleton {
     readonly property var galleryNames: ({ list: Translation.tr("List"), slats: Translation.tr("Slats"), map: Translation.tr("Map"), tuner: Translation.tr("Tuner") })
     readonly property string gallery: root.galleries.includes(root.ansi?.wallpapers?.look) ? root.ansi.wallpapers.look : "slats"
     property bool online: false     // the list opens on the catalogs of the web
+    readonly property bool webOffered: Config.options?.wallhaven?.enable ?? true
+    property var asked: null        // what a picker opens with, when something asked for it: { source, words }
     function wearGallery(name: string): void {
         Config.setNestedValue("ansi.wallpapers.look", name)
         if (root.isOpen("wallpapers")) root.show(name === "list" ? "pane" : "gallery", "wallpapers", root.output, -1, root.edge)
     }
-    function browseWeb(): void { root.online = true; root.show("pane", "wallpapers", root.output, -1, root.edge) }
+    function browseWeb(): void { if (root.webOffered) { root.online = true; root.show("pane", "wallpapers", root.output, -1, root.edge) } }
+    // `inir wallpaperSelector browse`: the library, what has a heart or a catalog, with a search or a folder.
+    function takeAsked(): void {
+        const wanted = GlobalStates.wallpaperSelectorSource
+        if (wanted.length === 0) return
+        const words = GlobalStates.wallpaperSelectorQuery
+        GlobalStates.wallpaperSelectorSource = ""
+        GlobalStates.wallpaperSelectorQuery = ""
+        const source = wanted === "live" ? "motionbgs" : wanted
+        const folder = source === "library" && /^[~\/]/.test(words)
+        if (folder) Wallpapers.setDirectory(words.replace(/^~/, Directories.homePath))
+        root.asked = { source, words: folder ? "" : words }
+        if (Wallhaven.wallpaperProviderIds.includes(source)) root.browseWeb()
+        else { root.online = false; root.open("wallpapers") }
+    }
 
     // ── Alt+Tab ─────────────────────────────────────────────────────────
     readonly property var switchers: ["panes", "list", "stack", "line", "none"]
@@ -111,6 +127,7 @@ Singleton {
         target: GlobalStates
         enabled: root.worn
         function onClipboardOpenChanged(): void { root.follow(GlobalStates.clipboardOpen, "clipboard") }
+        function onWallpaperSelectorSourceChanged(): void { root.takeAsked() }
         function onWallpaperSelectorOpenChanged(): void { root.follow(GlobalStates.wallpaperSelectorOpen, "wallpapers") }
         function onWallpaperLauncherOpenChanged(): void { if (GlobalStates.wallpaperLauncherOpen) { GlobalStates.wallpaperLauncherOpen = false; root.open("wallpapers") } }
         function onCoverflowSelectorOpenChanged(): void { if (GlobalStates.coverflowSelectorOpen) { GlobalStates.coverflowSelectorOpen = false; root.open("wallpapers") } }

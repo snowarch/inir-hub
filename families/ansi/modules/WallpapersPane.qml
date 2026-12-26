@@ -12,11 +12,14 @@ Pane {
     id: root
     readonly property string words: find.text.trim().toLowerCase()
     readonly property string folder: String(Wallpapers.effectiveDirectory ?? "").replace(/\/+$/, "")
+    property bool hearts: false     // the ones kept with a heart, instead of the folder
+    readonly property var favorites: Wallpapers.favorites.map(entry => String(entry.path ?? "")).filter(path => path.length > 0)
     readonly property var lines: [{ up: true }]
-        .concat((Wallpapers.folders ?? []).filter(path => root.fits(path)).map(path => ({ folder: true, path })))
-        .concat((Wallpapers.wallpapers ?? []).filter(path => root.fits(path)).map(path => ({ path })))
+        .concat(root.hearts || root.favorites.length === 0 ? [] : [{ hearts: true }])
+        .concat(root.hearts ? [] : (Wallpapers.folders ?? []).filter(path => root.fits(path)).map(path => ({ folder: true, path })))
+        .concat((root.hearts ? root.favorites : Wallpapers.wallpapers ?? []).filter(path => root.fits(path)).map(path => ({ path })))
     readonly property var here: root.lines[list.currentIndex] ?? null
-    readonly property string picture: root.here && !root.here.folder && !root.here.up ? root.here.path : ""
+    readonly property string picture: root.here && !root.here.folder && root.here.path ? root.here.path : ""
     property string shown: Wallpapers.effectiveWallpaperPath
     readonly property int listCols: Math.max(24, Math.min(38, Math.floor(root.cols * 0.32)))
     // The catalogs of the web instead of the folder.
@@ -24,15 +27,16 @@ Pane {
     Component.onDestruction: AnsiState.online = false
     onOnlineChanged: if (!root.online) Qt.callLater(() => find.input.forceActiveFocus())
     title: ""
-    status: root.online ? Wallhaven.providerName(web.item?.provider ?? "wallhaven") : root.nameOf(root.folder)
+    status: root.online ? Wallhaven.providerName(web.item?.provider ?? "wallhaven") : root.hearts ? Tui.say(Translation.tr("Favorites")) : root.nameOf(root.folder)
     rawStatus: true
-    hints: "⏎ " + Translation.tr("Wear") + "  ^w " + (root.online ? Translation.tr("Folder") + "  ^←→ " + Translation.tr("Source") : Translation.tr("Web") + "  ^r " + Translation.tr("Random")) + "  ^s " + Translation.tr("Style") + "  ^d " + Translation.tr("Dark or light")
+    hints: "⏎ " + Translation.tr("Wear") + "  ^w " + (root.online ? Translation.tr("Folder") + "  ^←→ " + Translation.tr("Source") : Translation.tr("Web") + "  ^f " + (Wallpapers.isFavorite(root.picture) ? "-" : "+") + "♥  ^r " + Translation.tr("Random")) + "  ^s " + Translation.tr("Style") + "  ^d " + Translation.tr("Dark or light")
 
     function nameOf(path: string): string { return String(path).split("/").pop() }
     function fits(path: string): bool { return root.words.length === 0 || root.nameOf(path).toLowerCase().includes(root.words) }
     function use(line: var): void {
         if (!line) return
-        if (line.up) { find.clear(); Wallpapers.navigateUp() }
+        if (line.up) { find.clear(); if (root.hearts) root.hearts = false; else Wallpapers.navigateUp() }
+        else if (line.hearts) { find.clear(); root.hearts = true; list.currentIndex = 0 }
         else if (line.folder) { find.clear(); Wallpapers.setDirectory(line.path) }
         else Wallpapers.select(line.path)
     }
@@ -48,14 +52,24 @@ Pane {
         const at = root.lines.findIndex(line => line.path === Wallpapers.effectiveWallpaperPath)
         if (at > 0) { root._aimed = true; list.currentIndex = at }
     }
-    Component.onCompleted: { root.online = AnsiState.online; Wallpapers.load(); Wallpapers.generateThumbnail("large"); root.aim() }
+    function take(): void {
+        const asked = AnsiState.asked
+        root.online = AnsiState.online
+        if (!asked || root.online) return
+        AnsiState.asked = null
+        root.hearts = asked.source === "favorites"
+        find.text = asked.words
+    }
+    Connections { target: AnsiState; enabled: AnsiState.isOpen("wallpapers"); function onAskedChanged(): void { Qt.callLater(root.take) } }
+    Component.onCompleted: { root.take(); Wallpapers.load(); Wallpapers.generateThumbnail("large"); root.aim() }
     onActiveChanged: if (root.active) find.input.forceActiveFocus()
     function key(event: var): bool {
         root._aimed = true
-        if (event.modifiers & Qt.ControlModifier && event.key === Qt.Key_W) { root.online = !root.online; return true }
+        if (event.modifiers & Qt.ControlModifier && event.key === Qt.Key_W) { root.online = !root.online && AnsiState.webOffered; return true }
         if (event.modifiers & Qt.ControlModifier && event.key === Qt.Key_S) { AnsiState.wearGallery(AnsiState.galleries[1]); return true }
         if (root.online) return event.key === Qt.Key_D && event.modifiers & Qt.ControlModifier ? (MaterialThemeLoader.setDarkMode(!Appearance.m3colors.darkmode), true) : web.item?.key(event) ?? false
         if (event.modifiers & Qt.ControlModifier) {
+            if (event.key === Qt.Key_F) { if (root.picture.length > 0) Wallpapers.toggleFavorite({ key: root.picture, path: root.picture, title: root.nameOf(root.picture), video: Wallpapers.isVideoFile(root.picture) }); return true }
             if (event.key === Qt.Key_R) { Wallpapers.randomFromCurrentFolder(); return true }
             if (event.key === Qt.Key_D) { MaterialThemeLoader.setDarkMode(!Appearance.m3colors.darkmode); return true }
             return false
@@ -100,8 +114,8 @@ Pane {
             delegate: TRow {
                 readonly property var line: root.lines[index] ?? ({})
                 readonly property bool worn: line.path !== undefined && line.path === Wallpapers.effectiveWallpaperPath
-                words: line.up ? "../" : root.nameOf(line.path ?? "") + (line.folder ? "/" : "")
-                tone: worn ? Tui.accent : line.folder || line.up ? Tui.blue : Tui.fg
+                words: line.up ? "../" : line.hearts ? "♥/" : root.nameOf(line.path ?? "") + (line.folder ? "/" : "")
+                tone: worn ? Tui.accent : line.folder || line.up || line.hearts ? Tui.blue : Tui.fg
                 strong: worn || (line.folder ?? false)
                 end: worn ? "*" : ""
                 endTone: Tui.accent

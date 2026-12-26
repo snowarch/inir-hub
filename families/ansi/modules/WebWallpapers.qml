@@ -65,8 +65,19 @@ FocusScope {
         }
         return false
     }
+    // A catalog asked for by its name, with its words.
+    function take(): bool {
+        const asked = AnsiState.asked
+        if (!asked || !Wallhaven.wallpaperProviderIds.includes(asked.source)) return false
+        AnsiState.asked = null
+        find.text = asked.words
+        if (root.provider === asked.source) root.search(1, true)
+        else root.provider = asked.source
+        return true
+    }
+    Connections { target: AnsiState; function onAskedChanged(): void { Qt.callLater(root.take) } }
     onProviderChanged: root.search(1, true)
-    Component.onCompleted: { root.search(1, true); find.input.forceActiveFocus() }
+    Component.onCompleted: { if (!root.take()) root.search(1, true); find.input.forceActiveFocus() }
     Component.onDestruction: Wallhaven.clearResponses()
     Timer { id: delay; interval: 450; onTriggered: root.search(1, true) }
     Connections {
