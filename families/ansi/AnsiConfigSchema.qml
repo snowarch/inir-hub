@@ -12,8 +12,9 @@ JsonObject {
         property string scheme: "auto"
         // "terminal" (the sixteen colours of the terminals), "mono" (one ink and the accent), "amber", "green" or "ice".
         property string palette: "terminal"
-        // "wallpaper", "red", "green", "yellow", "blue", "magenta", "cyan" or "ink".
+        // "wallpaper", "red", "green", "yellow", "blue", "magenta", "cyan", "ink" or "own" (`accentOwn`, "#rrggbb").
         property string accent: "wallpaper"
+        property string accentOwn: ""
         property string font: "JetBrains Mono"
         property int fontSize: 13
         // How tall a row is, in lines of the font.
@@ -46,6 +47,11 @@ JsonObject {
         property string wallpaper: "look"
         // Its cells, against the grid's own.
         property real wallpaperGrain: 0.75
+        // What moves in its cells: "none", "rain", "swell", "stars" or "sound", from faint to 1.
+        property string motion: "none"
+        property real motionStrength: 0.8
+        // The real picture shows under the pointer on the desktop.
+        property bool lens: true
         // The apps and the terminals wear the palette, the ground and the accent too.
         property bool forApps: true
         // "icon" or "letters".
@@ -65,7 +71,9 @@ JsonObject {
     property JsonObject bar: JsonObject {
         // "strip" runs the whole side, "float" stands clear of it in a frame, "blocks" gives each part its own.
         property string style: "strip"
-        // Between parts: "space", "pipe", "slash", "dot" or "bracket".
+        // "always" keeps its room, "desktop" is there on an empty workspace, "hover" while the pointer is at the edge.
+        property string visibility: "always"
+        // Between parts: "space", "pipe", "slash", "dot", "bracket" or "arrow" (segments that point at each other).
         property string separator: "pipe"
         // How a part says what it is: "word" or "none".
         property string names: "word"
@@ -164,6 +172,16 @@ JsonObject {
         property string picture: "letters"
         property real dim: 0.45
         property bool facts: true
+        // What moves behind it: "none" (the wallpaper) or a scene (Tui.scenes). The rest screen has its own.
+        property string scene: "none"
+        property string rest: "none"
+    }
+    property JsonObject scene: JsonObject {
+        // The one the Scene pane shows.
+        property string name: "globe"
+    }
+    property JsonObject snake: JsonObject {
+        property int best: 0
     }
     property JsonObject processes: JsonObject {
         // "cpu" or "memory".

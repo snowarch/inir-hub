@@ -27,6 +27,7 @@
     "closeConfirm": "closeConfirm/AnsiCloseConfirm.qml",
     "regionToolbar": "regionSelector/AnsiRegionToolbar.qml",
     "wallpaper.cells": "background/AnsiWallpaper.qml",
+    "wallpaper.backdrop": "background/AnsiBackdrop.qml",
     "settingsApp": "settings/AnsiSettingsApp.qml",
     "settingsHost": "settings/AnsiSettingsHost.qml",
     "widgetLook": "widgets/AnsiWidgetLook.qml",

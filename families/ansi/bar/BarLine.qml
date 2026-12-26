@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.modules.common
+import qs.modules.common.functions
 import qs.modules.ansi.style
 import qs.modules.ansi.modules
 
@@ -16,7 +17,10 @@ Item {
     readonly property var bar: Config.options?.ansi?.bar
     readonly property var side: root.edge === "bottom" ? root.bar?.bottom : root.bar?.top
     readonly property bool blocks: (root.bar?.style ?? "strip") === "blocks"
-    readonly property string separator: root.blocks ? "block" : Tui.oneOf(root.bar?.separator ?? "pipe", ["space", "pipe", "slash", "dot", "bracket"])
+    readonly property string separator: root.blocks ? "block" : Tui.oneOf(root.bar?.separator ?? "pipe", ["space", "pipe", "slash", "dot", "bracket", "arrow"])
+    readonly property bool arrows: root.separator === "arrow"
+    // A segment fills the line it stands on, not only its row of letters.
+    readonly property int swell: AnsiBars.style === "strip" ? AnsiBars.padding : Math.min(AnsiBars.padding, Math.round(Tui.cw / 2))
     // Cells between two parts.
     readonly property int between: root.separator === "block" ? 4 : root.separator === "space" ? 3 : root.separator === "bracket" ? 5 : 3
     readonly property int cols: Tui.cols(root.width)
@@ -49,18 +53,21 @@ Item {
         property var parts: []
         property int room: 0
         spacing: 0
+        property bool back: false       // its segments point to the start
+        property bool both: false       // the first one points there too
+        readonly property int extra: root.blocks || root.separator === "bracket" ? 2 : root.arrows ? (zone.both ? 4 : 3) : 0
         readonly property var items: {
             const list = []
             for (let i = 0; i < rep.count; i++) { const item = rep.itemAt(i); if (item) list.push(item) }
             return list
         }
         readonly property var on: zone.items.filter(item => item.wanted)
-        function need(level: int): int { return zone.on.reduce((sum, item) => sum + item.part.colsAt(level), 0) + Math.max(0, zone.on.length - 1) * root.between + (root.blocks ? 2 : root.separator === "bracket" ? 2 : 0) }
+        function need(level: int): int { return zone.on.reduce((sum, item) => sum + item.part.colsAt(level), 0) + Math.max(0, zone.on.length - 1) * root.between + (zone.on.length > 0 ? zone.extra : 0) }
         readonly property int loose: zone.on.filter(item => item.part.elastic).length
         // What every part that can grow may take.
         readonly property int share: {
             if (zone.loose === 0) return 0
-            const fixed = zone.on.filter(item => !item.part.elastic).reduce((sum, item) => sum + item.part.colsAt(root.level), 0) + Math.max(0, zone.on.length - 1) * root.between + 2
+            const fixed = zone.on.filter(item => !item.part.elastic).reduce((sum, item) => sum + item.part.colsAt(root.level), 0) + Math.max(0, zone.on.length - 1) * root.between + Math.max(2, zone.extra)
             return Math.max(0, Math.floor((zone.room - fixed) / zone.loose))
         }
         Repeater {
@@ -73,8 +80,25 @@ Item {
                 readonly property alias part: part
                 readonly property bool wanted: part.wanted
                 readonly property bool first: zone.on.length > 0 && zone.on[0] === slot
-                readonly property int before: !slot.wanted ? 0 : slot.first ? (root.blocks || root.separator === "bracket" ? 1 : 0) : root.between
-                readonly property int after: slot.wanted && zone.on.length > 0 && zone.on[zone.on.length - 1] === slot && (root.blocks || root.separator === "bracket") ? 1 : 0
+                readonly property int before: !slot.wanted ? 0 : root.arrows ? (zone.back || zone.both && slot.first ? 2 : 1) : slot.first ? (root.blocks || root.separator === "bracket" ? 1 : 0) : root.between
+                readonly property int after: !slot.wanted ? 0 : root.arrows ? (zone.back ? 1 : 2) : zone.on.length > 0 && zone.on[zone.on.length - 1] === slot && (root.blocks || root.separator === "bracket") ? 1 : 0
+                // Segments go by turns between two grounds; one written in reverse is all of its colour.
+                readonly property int nth: zone.on.indexOf(slot)
+                readonly property color paint: part.item?.filled ? part.item.tone : ColorUtils.mix(Tui.fg, Tui.bg, (zone.back ? zone.on.length - slot.nth : slot.nth) % 2 ? 0.1 : 0.2)
+                Item {
+                    id: segment
+                    readonly property Item next: zone.on[slot.nth + (zone.back ? -1 : 1)] ?? null
+                    visible: root.arrows
+                    y: -root.swell
+                    width: slot.width
+                    height: Tui.ch + root.swell * 2
+                    Rectangle { x: segment.lead * Tui.cw; width: (slot.part.cols + 2) * Tui.cw; height: parent.height; color: slot.paint }
+                    readonly property int lead: slot.before - 1
+                    // Under the point, the ground of the segment it goes into.
+                    Rectangle { visible: segment.next !== null; x: zone.back ? 0 : slot.width - Tui.cw; width: Tui.cw; height: parent.height; color: segment.next?.paint ?? "transparent" }
+                    TArrow { x: zone.back ? 0 : slot.width - Tui.cw; width: Tui.cw; height: parent.height; back: zone.back; tone: slot.paint }
+                    TArrow { visible: zone.both && slot.first; width: Tui.cw; height: parent.height; back: true; tone: slot.paint }
+                }
                 visible: slot.wanted
                 width: slot.wanted ? part.width + (slot.before + slot.after) * Tui.cw : 0
                 height: Tui.ch
@@ -113,6 +137,6 @@ Item {
         }
     }
     Zone { id: start; parts: Array.from(root.side?.start ?? []); room: root.middle > 0 ? root.sideRoom : root.cols - end.need(root.level) - 2 }
-    Zone { id: center; parts: Array.from(root.side?.center ?? []); room: root.cols - 4; x: Math.round((root.cols - center.width / Tui.cw) / 2) * Tui.cw }
-    Zone { id: end; parts: Array.from(root.side?.end ?? []); room: root.middle > 0 ? root.sideRoom : root.cols - start.width / Tui.cw - 2; x: root.cols * Tui.cw - width }
+    Zone { id: center; both: true; parts: Array.from(root.side?.center ?? []); room: root.cols - 4; x: Math.round((root.cols - center.width / Tui.cw) / 2) * Tui.cw }
+    Zone { id: end; back: true; parts: Array.from(root.side?.end ?? []); room: root.middle > 0 ? root.sideRoom : root.cols - start.width / Tui.cw - 2; x: root.cols * Tui.cw - width }
 }

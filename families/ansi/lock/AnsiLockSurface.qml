@@ -42,13 +42,15 @@ MouseArea {
     }
 
     Rectangle { anchors.fill: parent; color: Tui.bg }
-    TPicture {
+    readonly property string kind: { const asked = String(root.opts?.picture ?? "letters"); return asked === "look" ? Tui.pictures : Tui.oneOf(asked, ["letters", "halves", "braille", "shades", "picture"]) }
+    readonly property string scene: String(root.opts?.scene ?? "none")
+    Loader {
         anchors.fill: parent
-        source: Wallpapers.effectiveWallpaperUrl
-        kind: { const asked = String(root.opts?.picture ?? "letters"); return asked === "look" ? Tui.pictures : Tui.oneOf(asked, ["letters", "halves", "braille", "shades", "picture"]) }
-        answers: false
         opacity: 1 - Tui.clamp(Number(root.opts?.dim ?? 0.45), 0, 1)
+        sourceComponent: Tui.scenes.includes(root.scene) ? moving : still
     }
+    Component { id: still; TPicture { source: Wallpapers.effectiveWallpaperUrl; kind: root.kind; answers: false } }
+    Component { id: moving; TScene { scene: root.scene; kind: root.kind } }
 
     TFrame {
         id: pane

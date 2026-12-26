@@ -33,7 +33,7 @@ Scope {
             anchors { top: !root.low; bottom: root.low; left: root.position.endsWith("Left"); right: root.position.endsWith("Right") }
             readonly property string output: window.screen?.name ?? ""
             margins {
-                top: AnsiBars.room("top", window.output) + Math.round(Tui.ch / 2); bottom: AnsiBars.room("bottom", window.output) + Math.round(Tui.ch / 2)
+                top: AnsiBars.kept("top", window.output) + Math.round(Tui.ch / 2); bottom: AnsiBars.kept("bottom", window.output) + Math.round(Tui.ch / 2)
                 left: Tui.cw; right: Tui.cw
             }
             implicitWidth: Math.max(28, Math.min(80, Number(root.opts?.width ?? 48))) * Tui.cw

@@ -30,6 +30,9 @@ Item {
     property color weak: Tui.dim
     readonly property bool ready: root.from !== null || picture.status === Image.Ready
     readonly property bool failed: picture.status === Image.Error
+    readonly property alias cell: written.cell
+    // What it is written from, for whoever clears a part of it.
+    readonly property Item texture: root.from !== null ? drawn.item : picture
     property point eye: Qt.point(0.5, 0.5)
     property real resolve: root.clear || (root.answers && hover.hovered) ? 1 : 0
     Behavior on resolve { NumberAnimation { duration: Tui.ms(420); easing.type: Easing.InOutQuad } }
@@ -59,9 +62,10 @@ Item {
         sourceComponent: ShaderEffectSource { sourceItem: root.from; hideSource: true; mipmap: true }
     }
     ShaderEffect {
+        id: written
         anchors.fill: parent
         visible: root.ready
-        property variant source: root.from !== null ? drawn.item : picture
+        property variant source: root.texture
         property real kind: ({ picture: 0, halves: 1, braille: 2, letters: 3, shades: 4 })[root.kind] ?? 1
         property real colours: ({ own: 0, sixteen: 1, ink: 2 })[root.colours] ?? 0
         property real resolve: root.resolve

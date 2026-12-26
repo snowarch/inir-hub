@@ -6,19 +6,26 @@ import qs.modules.common
 import qs.modules.shared.rest
 import qs.modules.ansi.style
 
-// The screen at rest: the time as tall as it goes, over the wallpaper in cells. It only moves when the minute does.
+// The screen at rest: the time as tall as it goes, over the wallpaper in cells or a scene.
 RestWindow {
     id: rest
     fadeIn: Tui.ms(400)
     fadeOut: Tui.ms(180)
     readonly property var player: (Config.options?.idle?.restMedia ?? true) ? MprisController.activePlayer : null
     readonly property string song: [MprisController.titleOf(rest.player), MprisController.artistOf(rest.player)].filter(part => part).join(" - ")
+    readonly property string scene: String(Config.options?.ansi?.lock?.rest ?? "none")
     backdrop: Component {
         Rectangle {
             id: back
             property var screen: null
             color: "#000000"
-            TPicture { anchors.fill: parent; source: back.screen ? rest.wallpaperOf(back.screen) : ""; kind: "letters"; answers: false; opacity: 0.3 }
+            Loader {
+                anchors.fill: parent
+                opacity: Tui.scenes.includes(rest.scene) ? 0.5 : 0.3
+                sourceComponent: Tui.scenes.includes(rest.scene) ? moving : still
+            }
+            Component { id: still; TPicture { source: back.screen ? rest.wallpaperOf(back.screen) : ""; kind: "letters"; answers: false } }
+            Component { id: moving; TScene { scene: rest.scene; running: rest.shown; ground: "#000000" } }
         }
     }
     face: Component {

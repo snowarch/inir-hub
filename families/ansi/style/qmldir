@@ -1,5 +1,7 @@
 module qs.modules.ansi.style
+TAlive 1.0 TAlive.qml
 TAppIcon 1.0 TAppIcon.qml
+TArrow 1.0 TArrow.qml
 TBacked 1.0 TBacked.qml
 TBig 1.0 TBig.qml
 TBox 1.0 TBox.qml
@@ -18,6 +20,7 @@ TPicture 1.0 TPicture.qml
 TReveal 1.0 TReveal.qml
 TRow 1.0 TRow.qml
 TScan 1.0 TScan.qml
+TScene 1.0 TScene.qml
 TSegmented 1.0 TSegmented.qml
 TSlider 1.0 TSlider.qml
 TSwitch 1.0 TSwitch.qml

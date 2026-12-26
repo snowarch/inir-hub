@@ -26,7 +26,12 @@ var list = [
     { id: "news", title: "News", file: "NewsPane.qml", cols: 76, rows: 20 },
     { id: "world", title: "World clock", file: "WorldPane.qml", cols: 42, rows: 9 },
     { id: "screentime", title: "Screen time", file: "ScreenTimePane.qml", cols: 50, rows: 14 },
-    { id: "fetch", title: "This computer", file: "FetchPane.qml", cols: 54, rows: 15 }
+    { id: "fetch", title: "This computer", file: "FetchPane.qml", cols: 54, rows: 15 },
+    { id: "sky", title: "Sky", file: "SkyPane.qml", cols: 66, rows: 12 },
+    { id: "keys", title: "Shortcuts", file: "KeysPane.qml", cols: 72, rows: 26 },
+    { id: "journal", title: "Journal", file: "JournalPane.qml", cols: 110, rows: 24 },
+    { id: "scene", title: "Scene", file: "ScenePane.qml", cols: 72, rows: 22 },
+    { id: "snake", title: "Snake", file: "SnakePane.qml", cols: 60, rows: 20 }
 ]
 function find(id) { return list.find(function (item) { return item.id === id }) || null }
 // What a bar part opens, and what it is called in Settings.
@@ -43,6 +48,11 @@ var parts = [
     { id: "todo", label: "To do", opens: "todo" }, { id: "timer", label: "Timer", opens: "timer" },
     { id: "keyboard", label: "Keyboard layout", opens: "" }, { id: "updates", label: "Updates", opens: "" },
     { id: "uptime", label: "Uptime", opens: "fetch" }, { id: "tray", label: "Tray", opens: "" },
-    { id: "controls", label: "Controls", opens: "controls" }, { id: "power", label: "Power", opens: "power" }
+    { id: "controls", label: "Controls", opens: "controls" }, { id: "power", label: "Power", opens: "power" },
+    { id: "speed", label: "Network speed", opens: "network" }, { id: "gpu", label: "GPU", opens: "system" },
+    { id: "lyrics", label: "Lyrics", opens: "lyrics" }, { id: "privacy", label: "Privacy", opens: "" },
+    { id: "record", label: "Screen recording", opens: "" }, { id: "awake", label: "Keep awake", opens: "" },
+    { id: "scheme", label: "Dark or light", opens: "" }, { id: "caps", label: "Caps Lock", opens: "" },
+    { id: "vpn", label: "VPN", opens: "network" }, { id: "launcher", label: "Launcher", opens: "launcher" }
 ]
 function part(id) { return parts.find(function (item) { return item.id === id }) || null }

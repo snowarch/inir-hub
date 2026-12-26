@@ -26,7 +26,7 @@ QtObject {
     function resetSlot(surfaceId: string): string { return surfaceId === "ansiBar" ? "top" : "" }
     function desktopInsets(outputName: string, result: var): var {
         for (const edge of ["bottom", "top"]) {
-            const room = AnsiBars.room(edge, outputName)
+            const room = AnsiBars.kept(edge, outputName)
             if (room <= 0) continue
             result.barEdge = edge
             result.barThickness = room

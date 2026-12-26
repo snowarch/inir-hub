@@ -58,7 +58,7 @@ Scope {
             // Where it rests, so what is arranged on the desktop keeps clear of it.
             readonly property var body: dock.blocked && !GlobalStates.widgetEditMode || shelf.empty ? [] : [{ id: "dock", name: Translation.tr("Dock"),
                 x: dock.edge === "right" ? dock.screen.width - dock.space : reveal.x,
-                y: dock.upright ? AnsiBars.room("top", dock.output) + reveal.y : dock.screen.height - AnsiBars.room("bottom", dock.output) - dock.space, w: reveal.width, h: reveal.height, radius: 0 }]
+                y: dock.upright ? AnsiBars.kept("top", dock.output) + reveal.y : dock.screen.height - AnsiBars.kept("bottom", dock.output) - dock.space, w: reveal.width, h: reveal.height, radius: 0 }]
             onBodyChanged: DesktopArrange.setBodies(dock.output, "dock", dock.body)
             readonly property int out: dock.here && !dock.upright ? dock.space : 0
             onOutChanged: AnsiBars.setDock(dock.output, dock.out)
@@ -105,7 +105,7 @@ Scope {
                         anchors.fill: parent
                         edge: dock.edge
                         room: (dock.upright ? dock.height : dock.screen.width) - Tui.cw * 2
-                        onMenuAsked: (app, at) => menu.show(app, (dock.upright ? AnsiBars.room("top", dock.output) + reveal.y : reveal.x) + at, dock.screen, dock.space, dock.edge)
+                        onMenuAsked: (app, at) => menu.show(app, (dock.upright ? AnsiBars.kept("top", dock.output) + reveal.y : reveal.x) + at, dock.screen, dock.space, dock.edge)
                         onLauncherAsked: AnsiState.fromBar("launcher", dock.output, -1, "bottom")
                     }
                 }
@@ -169,7 +169,7 @@ Scope {
                     open: menu.open
                     upward: menu.edge === "bottom"
                     x: menu.edge === "left" ? menu.foot : menu.edge === "right" ? window.width - menu.foot - width : Tui.snapW(Math.max(Tui.cw, Math.min(window.width - width - Tui.cw, menu.at - width / 2)))
-                    y: menu.edge === "bottom" ? window.height - AnsiBars.room("bottom", menu.output) - menu.foot - height : Math.round(Math.max(Tui.cw, Math.min(window.height - height - Tui.cw, menu.at - height / 2)))
+                    y: menu.edge === "bottom" ? window.height - AnsiBars.kept("bottom", menu.output) - menu.foot - height : Math.round(Math.max(Tui.cw, Math.min(window.height - height - Tui.cw, menu.at - height / 2)))
                     width: list.implicitWidth
                     height: list.implicitHeight
                     onGone: { menu.held = false; menu.app = null }

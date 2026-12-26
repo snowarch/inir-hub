@@ -11,6 +11,8 @@ ControlsPane 1.0 ControlsPane.qml
 DayPane 1.0 DayPane.qml
 singleton Diary 1.0 Diary.qml
 FetchPane 1.0 FetchPane.qml
+JournalPane 1.0 JournalPane.qml
+KeysPane 1.0 KeysPane.qml
 LyricsPane 1.0 LyricsPane.qml
 MediaPane 1.0 MediaPane.qml
 ModuleHost 1.0 ModuleHost.qml
@@ -21,7 +23,10 @@ NotesPane 1.0 NotesPane.qml
 NoticesPane 1.0 NoticesPane.qml
 Pane 1.0 Pane.qml
 ProcessesPane 1.0 ProcessesPane.qml
+ScenePane 1.0 ScenePane.qml
 ScreenTimePane 1.0 ScreenTimePane.qml
+SkyPane 1.0 SkyPane.qml
+SnakePane 1.0 SnakePane.qml
 SpectrumPane 1.0 SpectrumPane.qml
 SystemPane 1.0 SystemPane.qml
 TimerPane 1.0 TimerPane.qml

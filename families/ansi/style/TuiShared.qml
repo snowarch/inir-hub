@@ -36,7 +36,7 @@ QtObject {
     // The desktop's picture in cells (background/AnsiWallpaper.qml), and what is left of a sample of it. The shell's own
     // glyphs, when the person turned them on, are drawn from the picture and not from the cells.
     readonly property string wallpaperTexture: Tui.wallpaper === "picture" || Wallpapers.glyphs ? "" : "cells"
-    readonly property string backdropTexture: root.wallpaperTexture
+    readonly property string backdropTexture: root.wallpaperTexture.length > 0 ? "backdrop" : ""
     function textured(sample: var): var {
         const ink = Tui.phosphor || Tui.palette === "mono" || Tui.pictureColours === "ink"
         const share = Tui.wallpaper === "halves" ? 1 : Tui.wallpaper === "shades" ? 0.7 : 0.45

@@ -36,7 +36,8 @@ Loader {
     visible: root.wanted
     sourceComponent: ({ logo: logo, workspaces: workspaces, title: title, windows: windows, clock: clock, media: media, spectrum: spectrum, cpu: cpu, memory: memory,
         temperature: temperature, disk: disk, network: network, bluetooth: bluetooth, volume: volume, brightness: brightness, battery: battery, weather: weather,
-        notices: notices, todo: todo, timer: timer, keyboard: keyboard, updates: updates, uptime: uptime, tray: tray, controls: controls, power: power })[root.modelData]
+        notices: notices, todo: todo, timer: timer, keyboard: keyboard, updates: updates, uptime: uptime, tray: tray, controls: controls, power: power,
+        speed: speed, gpu: gpu, lyrics: lyrics, privacy: privacy, record: record, awake: awake, scheme: scheme, caps: caps, vpn: vpn, launcher: launcher })[root.modelData]
         ?? (root.modelData.startsWith("cmd:") ? command : null)
 
     component Part: BarPart {
@@ -261,6 +262,55 @@ Loader {
     Component { id: updates; Part { wanted: Updates.available && Updates.count > 0; name: "upd"; value: String(Updates.count); tone: Updates.updateStronglyAdvised ? Tui.red : Updates.updateAdvised ? Tui.yellow : Tui.fg
         press: button => Quickshell.execDetached(["bash", "-c", Config.options?.apps?.update ?? ""]) } }
     Component { id: uptime; Part { name: "up"; value: String(DateTime.uptimeDisplay).replace(/ /g, "").replace(/,/g, " "); tone: Tui.soft } }
+    Component { id: gpu; Meter { name: "gpu"; wanted: ResourceUsage.gpuUsage > 0 || ResourceUsage.gpuPower >= 0; reading: ResourceUsage.gpuUsage } }
+    Component { id: speed; Part {
+        id: traffic
+        // Five letters at most, so the line does not breathe with it.
+        function rate(bytes: real): string { return bytes >= 1048576 ? (bytes / 1048576).toFixed(bytes >= 104857600 ? 0 : 1) + "M" : Math.round(bytes / 1024) + "K" }
+        value: "↓" + Tui.padLeft(traffic.rate(NetworkTraffic.down), 5) + " ↑" + Tui.padLeft(traffic.rate(NetworkTraffic.up), 5)
+        tone: NetworkTraffic.down + NetworkTraffic.up > 10240 ? Tui.fg : Tui.dim
+        Component.onCompleted: NetworkTraffic.want(traffic)
+        Component.onDestruction: NetworkTraffic.release(traffic)
+    } }
+    Component { id: lyrics; Part {
+        id: verse
+        value: String(LyricsService.lyricsLines[LyricsService.activeIndex]?.text ?? "").trim()
+        wanted: value.length > 0 && MprisController.isPlaying
+        elastic: true
+        least: 12
+        most: 56
+        tone: Tui.accent
+        Component.onCompleted: LyricsService.subscribe(verse)
+        Component.onDestruction: LyricsService.unsubscribe(verse)
+    } }
+    Component { id: privacy; Part {
+        wanted: Privacy.anyActive
+        filled: true
+        tone: Tui.red
+        value: [Privacy.micActive ? "mic" : "", Privacy.cameraActive ? "cam" : "", Privacy.screenSharing ? "scr" : ""].filter(Boolean).join(" ")
+        label: Translation.tr("In use by %1").arg(Privacy.micApps.concat(Privacy.cameraApps, Privacy.castApps).filter((name, i, all) => all.indexOf(name) === i).join(", "))
+        press: button => root.open("audio")
+    } }
+    Component { id: record; Part {
+        wanted: RecorderStatus.isRecording && !RecorderStatus.replay
+        name: "rec"
+        value: String(Math.floor(RecorderStatus.elapsedSeconds / 60)).padStart(2, "0") + ":" + String(RecorderStatus.elapsedSeconds % 60).padStart(2, "0")
+        tone: Tui.red
+        strong: true
+        label: Translation.tr("Stop recording")
+        press: button => Quickshell.execDetached(Directories.recordCommand.concat(["--stop"]))
+    } }
+    Component { id: awake; Part { value: Tui.say(Idle.inhibit ? "awake" : "idle"); tone: Idle.inhibit ? Tui.yellow : Tui.dim; press: button => Idle.toggleInhibit() } }
+    Component { id: scheme; Part { value: Tui.say(Tui.dark ? "dark" : "light"); tone: Tui.soft; press: button => MaterialThemeLoader.setDarkMode(!Tui.dark) } }
+    Component { id: caps; Part {
+        wanted: value.length > 0
+        filled: true
+        tone: Tui.yellow
+        value: [KeyboardIndicators.capsLock ? "CAPS" : "", KeyboardIndicators.numLock ? "NUM" : ""].filter(Boolean).join(" ")
+        press: button => {}
+    } }
+    Component { id: vpn; Part { wanted: Vpn.connected; name: "vpn"; value: String(Vpn.activeProfiles[0]?.name ?? "tailscale").slice(0, 14); tone: Tui.green } }
+    Component { id: launcher; Part { value: ">_"; strong: true; tone: Tui.accent } }
     Component { id: controls; Part { value: Tui.say("ctl"); tone: Tui.soft } }
     Component { id: power; Part { value: Tui.say("exit"); tone: Tui.soft; open: AnsiState.powerOpen } }
     Component { id: tray; Part {

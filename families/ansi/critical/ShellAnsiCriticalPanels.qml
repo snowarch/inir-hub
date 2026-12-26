@@ -7,6 +7,7 @@ import qs
 import qs.modules.common
 import qs.modules.shared.background
 import qs.modules.ansi.bar
+import qs.modules.ansi.modules
 import qs.modules.ansi.stage
 import qs.modules.ansi.state
 
@@ -16,7 +17,7 @@ Item {
 
     AnsiVerbs {}
 
-    /// ANSi's surfaces: `board`, `launcher`, `power`, and every module by its name (`clock`, `calendar`, `agenda`, `day`, `weather`, `media`, `visualizer`, `lyrics`, `audio`, `system`, `processes`, `network`, `bluetooth`, `battery`, `controls`, `notices`, `workspaces`, `clipboard`, `wallpapers`, `todo`, `notes`, `timer`, `news`, `world`, `screentime`, `fetch`, and your commands as `cmd:ID`).
+    /// ANSi's surfaces: `board`, `launcher`, `power`, and every module by its name (`clock`, `calendar`, `agenda`, `day`, `weather`, `media`, `visualizer`, `lyrics`, `audio`, `system`, `processes`, `network`, `bluetooth`, `battery`, `controls`, `notices`, `workspaces`, `clipboard`, `wallpapers`, `todo`, `notes`, `timer`, `news`, `world`, `screentime`, `fetch`, `sky`, `keys`, `journal`, `scene`, `snake`, and your commands as `cmd:ID`).
     ///
     /// ```kdl
     /// Mod+D { spawn "inir" "ansi" "toggle" "board"; }
@@ -31,7 +32,12 @@ Item {
         function page(number: int): void { AnsiState.setPage(number - 1); if (AnsiState.view !== "board") AnsiState.open("board") }
         /// Open the board ready to be arranged
         function arrange(): void { AnsiState.arrange() }
-        /// Wear a preset (`box`, `monitor`, `commander`, `teletype`, `tube`, `quiet`)
+        /// Everything the other calls take, as JSON: `open` (what `toggle` opens), `pages`, `looks`, `settings`, and the look worn
+        function list(): string {
+            return JSON.stringify({ open: ["board", "launcher", "power"].concat(ModuleList.all.map(item => item.id)), pages: AnsiState.pages.length,
+                looks: AnsiState.presets.map(item => item.id), settings: GlobalStates.settingsPageKeys, look: AnsiState.preset })
+        }
+        /// Wear a preset (`box`, `monitor`, `commander`, `teletype`, `tube`, `prompt`, `board`, `rain`, `blueprint`, `quiet`)
         function preset(id: string): string { return AnsiState.wearPreset(id) ? "ok" : "unknown preset: " + id }
     }
 

@@ -7,6 +7,6 @@ QtObject {
     readonly property QtObject style: TuiShared {}
     function insets(screen: var): var {
         const output = screen?.name ?? ""
-        return { left: 0, right: 0, top: AnsiBars.room("top", output), bottom: AnsiBars.room("bottom", output) }
+        return { left: 0, right: 0, top: AnsiBars.kept("top", output), bottom: AnsiBars.kept("bottom", output) }
     }
 }

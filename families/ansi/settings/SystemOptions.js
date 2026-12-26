@@ -120,6 +120,7 @@ var pages = [
                 system("lock.security.unlockKeyring", "Unlock the keyring", "switch", true, { note: "Your password also opens the keyring" }),
                 system("lock.useHyprlock", "Lock with Hyprlock", "switch", false),
                 when(drawn("picture", choice("lock.picture", "Written in", [["letters", "Letters"], ["halves", "Half blocks"], ["braille", "Braille"], ["shades", "Shades"], ["picture", "Picture"], ["look", "As everywhere"]])), "!lock.useHyprlock"),
+                when(drawn("scene", choice("lock.scene", "Background", [["none", "Wallpaper"], ["rain", "Rain"], ["fire", "Fire"], ["stars", "Stars"], ["plasma", "Plasma"], ["ring", "Ring"], ["globe", "World"], ["lava", "Lava"], ["sea", "Ocean"]])), "!lock.useHyprlock"),
                 when(level("lock.dim", "Dim the wallpaper", 0, 1, 0.05, "percent"), "!lock.useHyprlock"),
                 when(toggle("lock.facts", "Battery, network and keyboard layout"), "!lock.useHyprlock"),
                 system("lock.enableAnimation", "Play live wallpapers on the lock screen", "switch", false, { when: "!lock.useHyprlock" })
@@ -137,6 +138,7 @@ var pages = [
             { title: "When idle", rows: [
                 system("idle.restTimeout", "Rest screen after", "choice", 120, { options: idleTimes }),
                 system("idle.restMedia", "Show media on the rest screen", "switch", true),
+                drawn("scene", choice("lock.rest", "Background", [["none", "Wallpaper"], ["rain", "Rain"], ["fire", "Fire"], ["stars", "Stars"], ["plasma", "Plasma"], ["ring", "Ring"], ["globe", "World"], ["lava", "Lava"], ["sea", "Ocean"]])),
                 action("previewRest", "See the rest screen", "", "Preview"),
                 system("idle.screenOffTimeout", "Turn the screen off after", "choice", 300, { options: idleTimes }),
                 system("idle.lockTimeout", "Lock after", "choice", 600, { options: idleTimes }),

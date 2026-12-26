@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.services
 import qs.modules.common
+import qs.modules.common.functions
 import qs.modules.ansi.style
 import qs.modules.ansi.bar
 import qs.modules.ansi.dock
@@ -22,7 +23,7 @@ Flow {
 
     // Cells across and down of a sample.
     readonly property var room: ({ palette: [14, 2], accent: [8, 1], frame: [12, 3], title: [17, 3], gauge: [14, 1], graph: [16, 3], digits: [15, 3], clock: [15, 3], picture: [18, 5],
-        colours: [18, 5], cursor: [11, 1], bar: [20, 3], separator: [13, 1], workspaces: [14, 1], dockStyle: [18, 3], dockGround: [18, 3], dockMarks: [18, 3] })[root.art] ?? [12, 1]
+        colours: [18, 5], cursor: [11, 1], bar: [20, 3], separator: [13, 1], workspaces: [14, 1], dockStyle: [18, 3], dockGround: [18, 3], dockMarks: [18, 3], motion: [18, 5], scene: [16, 5] })[root.art] ?? [12, 1]
     readonly property var wave: Array.from({ length: 64 }, (_, i) => 0.42 + 0.3 * Math.sin(i / 4) + 0.2 * Math.sin(i / 1.7))
     rightPadding: 0
     spacing: Tui.cw * 2
@@ -47,7 +48,7 @@ Flow {
                 height: root.room[1] * Tui.ch
                 property string value: tile.value
                 sourceComponent: ({ palette: palette, accent: accent, frame: frame, title: title, gauge: gauge, graph: graph, digits: digits, clock: clock, picture: picture,
-                    colours: colours, cursor: cursor, bar: bar, separator: separator, workspaces: workspaces, dockStyle: dock, dockGround: dock, dockMarks: dock })[root.art] ?? null
+                    colours: colours, cursor: cursor, bar: bar, separator: separator, workspaces: workspaces, dockStyle: dock, dockGround: dock, dockMarks: dock, motion: motion, scene: scene })[root.art] ?? null
                 onLoaded: item.value = Qt.binding(() => tile.value)
             }
             Rectangle {
@@ -98,6 +99,16 @@ Flow {
         Column { visible: time.value === "bars"; anchors.centerIn: parent; spacing: Math.round(Tui.ch / 2); Repeater { model: [0.5, 0.78]; TGauge { required property real modelData; width: Tui.cw * 14; value: modelData } } }
     } }
     Component { id: picture; Sample { id: cells; TPicture { anchors.fill: parent; source: Wallpapers.effectiveWallpaperUrl; kind: cells.value === "look" ? Tui.pictures : cells.value || "halves"; answers: false } } }
+    Component { id: motion; Sample {
+        id: alive
+        TPicture { id: under; anchors.fill: parent; source: Wallpapers.effectiveWallpaperUrl; kind: Tui.wallpaper; grain: Tui.wallpaperGrain; answers: false }
+        TAlive { anchors.fill: parent; written: under; motion: alive.value || "none" }
+    } }
+    Component { id: scene; Sample {
+        id: view
+        TPicture { anchors.fill: parent; visible: view.value === "none"; source: Wallpapers.effectiveWallpaperUrl; kind: "letters"; answers: false }
+        TScene { anchors.fill: parent; visible: view.value.length > 0 && view.value !== "none"; scene: view.value; grain: 0.5 }
+    } }
     Component { id: colours; Sample { id: inks; TPicture { anchors.fill: parent; source: Wallpapers.effectiveWallpaperUrl; colours: inks.value || "own"; answers: false } } }
     Component { id: cursor; Sample { id: block; TText { id: typed; x: Tui.cw * 2; say: "$ ls"; color: Tui.soft } TCursor { x: Tui.cw * 7; y: Tui.lead; kind: block.value; running: false } } }
     Component { id: bar; Sample {
@@ -140,7 +151,20 @@ Flow {
     Component { id: separator; Sample {
         id: seam
         readonly property var ends: ({ pipe: "cpu | mem", space: "cpu   mem", slash: "cpu / mem", dot: "cpu · mem", bracket: "[ cpu ][ mem ]" })
-        TText { anchors.horizontalCenter: parent.horizontalCenter; elide: Text.ElideNone; say: seam.ends[seam.value] ?? ""; color: Tui.fg }
+        TText { visible: seam.value !== "arrow"; anchors.horizontalCenter: parent.horizontalCenter; elide: Text.ElideNone; say: seam.ends[seam.value] ?? ""; color: Tui.fg }
+        Repeater {
+            model: seam.value === "arrow" ? [["mem", 6, 0.1], ["cpu", 0, 0.2]] : []
+            Rectangle {
+                id: piece
+                required property var modelData
+                x: modelData[1] * Tui.cw
+                width: Tui.cw * (modelData[1] > 0 ? 6 : 5)
+                height: Tui.ch
+                color: ColorUtils.mix(Tui.fg, Tui.bg, modelData[2])
+                TText { x: Tui.cw * (piece.modelData[1] > 0 ? 2 : 1); elide: Text.ElideNone; say: piece.modelData[0] }
+                TArrow { x: parent.width; width: Tui.cw; height: Tui.ch; tone: parent.color }
+            }
+        }
     } }
     Component { id: workspaces; Sample {
         id: spaces

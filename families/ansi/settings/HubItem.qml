@@ -69,10 +69,11 @@ FocusScope {
         }
     }
 
-    component Words: TText { width: parent.width; wrapMode: Text.Wrap }
+    // A page that changes takes its rows out of the sheet before it drops them.
+    component Words: TText { width: parent?.width ?? 0; wrapMode: Text.Wrap }
     component Head: Item {
         property string title: ""
-        width: parent.width
+        width: parent?.width ?? 0
         height: Tui.ch * 2
         TText { y: Tui.ch; label: true; say: parent.title; color: Tui.accent; font.bold: true }
     }

@@ -110,6 +110,7 @@ Singleton {
     }
     function accentOf(name: string, from: var): color {
         if (from.phosphor || name === "ink") return from.ink
+        if (name === "own") return root.readable(root.ownAccent, from.ground, from.ink)
         const at = ["red", "green", "yellow", "blue", "magenta", "cyan"].indexOf(name)
         const primary = Appearance.colors.colPrimary
         return root.readable(at < 0 || !root.terminalFits ? primary : root.term(at + 1, primary), from.ground, from.ink)
@@ -148,7 +149,9 @@ Singleton {
     readonly property var sixteen: [root.bg, root.red, root.green, root.yellow, root.blue, root.magenta, root.cyan, root.soft,
         root.dim, Qt.lighter(root.red, 1.15), Qt.lighter(root.green, 1.15), Qt.lighter(root.yellow, 1.15), Qt.lighter(root.blue, 1.15), Qt.lighter(root.magenta, 1.15), Qt.lighter(root.cyan, 1.15), root.fg]
 
-    readonly property var accents: ["wallpaper", "red", "green", "yellow", "blue", "magenta", "cyan", "ink"]
+    readonly property var accents: ["wallpaper", "red", "green", "yellow", "blue", "magenta", "cyan", "ink", "own"]
+    // One written by hand; what does not read as a colour is the wallpaper's.
+    readonly property color ownAccent: { const asked = String(root.opt("accentOwn", "")).trim(); return /^#?[0-9a-f]{6}$/i.test(asked) ? "#" + asked.replace("#", "") : Appearance.colors.colPrimary }
     readonly property string accentName: root.oneOf(root.opt("accent", "wallpaper"), root.accents)
     property color accent: root.rawAccent
     Travel on accent {}
@@ -224,6 +227,10 @@ Singleton {
         return asked === "look" ? root.pictures : asked
     }
     readonly property real wallpaperGrain: root.clamp(Number(root.opt("wallpaperGrain", 0.75)), 0.25, 2)
+    readonly property string wallpaperMotion: root.oneOf(root.opt("motion", "none"), ["none", "rain", "swell", "stars", "sound"])
+    readonly property real wallpaperStrength: root.clamp(Number(root.opt("motionStrength", 0.8)), 0.1, 1)
+    readonly property bool wallpaperLens: Boolean(root.opt("lens", true))
+    readonly property var scenes: ["rain", "fire", "stars", "plasma", "ring", "globe", "lava", "sea"]
     readonly property real scanlines: Appearance.effectsEnabled ? root.clamp(Number(root.opt("scanlines", 0)), 0, 1) : 0
     readonly property string cursor: root.oneOf(root.opt("cursor", "block"), ["block", "bar", "underline"])
     readonly property bool blink: Boolean(root.opt("blink", true)) && root.motion > 0

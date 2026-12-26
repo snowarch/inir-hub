@@ -21,7 +21,8 @@ var pages = [
             { title: "Colour", rows: [
                 choice("look.scheme", "Scheme", [["auto", "Automatic"], ["dark", "Dark"], ["light", "Light"]]),
                 drawn("palette", choice("look.palette", "Palette", [["terminal", "Terminal"], ["mono", "One ink"], ["amber", "Amber"], ["green", "Green"], ["ice", "Ice"]], "Terminal takes the sixteen colours your wallpaper gives your terminals")),
-                when(drawn("accent", choice("look.accent", "Accent", [["wallpaper", "Wallpaper"], ["red", "Red"], ["green", "Green"], ["yellow", "Yellow"], ["blue", "Blue"], ["magenta", "Magenta"], ["cyan", "Cyan"], ["ink", "Ink"]])), "ansi.look.palette!=amber & ansi.look.palette!=green & ansi.look.palette!=ice"),
+                when(drawn("accent", choice("look.accent", "Accent", [["wallpaper", "Wallpaper"], ["red", "Red"], ["green", "Green"], ["yellow", "Yellow"], ["blue", "Blue"], ["magenta", "Magenta"], ["cyan", "Cyan"], ["ink", "Ink"], ["own", "Custom"]])), "ansi.look.palette!=amber & ansi.look.palette!=green & ansi.look.palette!=ice"),
+                when(text("look.accentOwn", "Custom", "#88c0d0"), "ansi.look.accent=own & ansi.look.palette!=amber & ansi.look.palette!=green & ansi.look.palette!=ice"),
                 toggle("look.heat", "Levels warm up", "They turn yellow and red as they rise"),
                 toggle("look.forApps", "Apps wear them too", "Terminals, GTK, Qt and the browsers take this palette and accent")
             ] },
@@ -47,6 +48,9 @@ var pages = [
                 when(drawn("colours", choice("look.pictureColours", "Their colours", [["own", "Their own"], ["sixteen", "Sixteen"], ["ink", "One ink"]])), "ansi.look.pictures!=picture"),
                 drawn("picture", choice("look.wallpaper", "Wallpaper", [["look", "Like the pictures"], ["halves", "Half blocks"], ["braille", "Braille"], ["letters", "Letters"], ["shades", "Shades"], ["picture", "As it is"]])),
                 when(level("look.wallpaperGrain", "Cells of the wallpaper", 0.25, 2, 0.25, "times", "One is a letter of the desktop; smaller ones show more of the picture"), "ansi.look.wallpaper!=picture"),
+                drawn("motion", choice("look.motion", "Wallpaper motion", [["none", "None"], ["rain", "Rain"], ["swell", "Swell"], ["stars", "Stars"], ["sound", "Sound"]])),
+                when(level("look.motionStrength", "Intensity", 0.1, 1, 0.05, "percent"), "ansi.look.motion!=none"),
+                toggle("look.lens", "The pointer clears the wallpaper"),
                 choice("look.appIcons", "App icons", [["icon", "Icon"], ["letters", "Two letters"]])
             ] },
             { title: "Glass", rows: [
@@ -69,7 +73,8 @@ var pages = [
             { title: "What they hold", arrange: true, rows: [] },
             { title: "Look", rows: [
                 drawn("bar", choice("bar.style", "Style", [["strip", "Whole side"], ["float", "Floating"], ["blocks", "Apart"]])),
-                when(drawn("separator", choice("bar.separator", "Between parts", [["pipe", "Line"], ["space", "Space"], ["slash", "Slash"], ["dot", "Dot"], ["bracket", "Brackets"]])), "ansi.bar.style!=blocks"),
+                when(drawn("separator", choice("bar.separator", "Between parts", [["pipe", "Line"], ["space", "Space"], ["slash", "Slash"], ["dot", "Dot"], ["bracket", "Brackets"], ["arrow", "Segments"]])), "ansi.bar.style!=blocks"),
+                choice("bar.visibility", "Shown", [["always", "Always"], ["desktop", "On an empty workspace"], ["hover", "At the pointer"]]),
                 choice("bar.names", "Names", [["word", "In words"], ["none", "Hidden"]]),
                 toggle("bar.gauges", "Gauges"),
                 level("bar.padding", "Air above and below", 0, 16, 1, "px"),
@@ -92,7 +97,7 @@ var pages = [
                 toggle("dock.enable", "Dock"),
                 when(choice("dock.visibility", "Shown", [["desktop", "On an empty workspace"], ["always", "Always"], ["hover", "At the pointer"]]), "ansi.dock.enable"),
                 when(choice("dock.edge", "Edge", [["bottom", "Bottom"], ["left", "Left"], ["right", "Right"]]), "ansi.dock.enable"),
-                when(choice("dock.align", "Along it", [["start", "Start"], ["center", "Centre"], ["end", "End"]]), "ansi.dock.enable"),
+                when(choice("dock.align", "Along it", [["start", "Beginning"], ["center", "Centre"], ["end", "End"]]), "ansi.dock.enable"),
                 when(level("dock.margin", "Distance to the edge", 0, 40, 2, "px"), "ansi.dock.enable"),
                 when(screens("dock.screenList", "Screens", "With none marked it shows on all of them"), "ansi.dock.enable")
             ] },
