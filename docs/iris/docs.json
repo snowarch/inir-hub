@@ -14,6 +14,7 @@
 		"iris-edge": {
 			"family": "iris",
 			"alt": "The Island open on each edge",
+			"config": {"background.widgets.clock.enable": false},
 			"choose": {
 				"label": "Edge",
 				"options": [

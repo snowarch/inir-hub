@@ -59,6 +59,7 @@
 		"material-sidebars": {
 			"family": "ii",
 			"alt": "Material's two sidebars",
+			"config": {"background.widgets.clock.enable": false},
 			"choose": {
 				"label": "Sidebar",
 				"options": [

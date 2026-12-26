@@ -14,6 +14,7 @@
 		"nihil-dashboard": {
 			"family": "nihil",
 			"alt": "NiHiL's bar and dashboard",
+			"config": {"background.widgets.clock.enable": false},
 			"choose": {
 				"label": "Page",
 				"options": [

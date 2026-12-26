@@ -14,6 +14,7 @@
 		"ansi-looks": {
 			"family": "ansi",
 			"alt": "The ANSi desktop with the board open",
+			"config": {"background.widgets.clock.enable": false},
 			"choose": {
 				"label": "Look",
 				"options": [
@@ -302,9 +303,9 @@
 									{
 										"dir": "v",
 										"sizes": [
-											34,
-											38,
-											28
+											22,
+											36,
+											42
 										],
 										"kids": [
 											{
@@ -321,8 +322,8 @@
 									{
 										"dir": "v",
 										"sizes": [
-											52,
-											48
+											30,
+											70
 										],
 										"kids": [
 											{
@@ -336,8 +337,8 @@
 									{
 										"dir": "v",
 										"sizes": [
-											42,
-											58
+											46,
+											54
 										],
 										"kids": [
 											{
@@ -398,6 +399,7 @@
 		"ansi-wallpapers": {
 			"family": "ansi",
 			"alt": "ANSi's wallpaper picker over a folder of pictures",
+			"config": {"background.widgets.clock.enable": false},
 			"choose": {
 				"label": "Style",
 				"options": [

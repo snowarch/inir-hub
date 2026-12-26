@@ -14,6 +14,7 @@
 		"waffle-start": {
 			"family": "waffle",
 			"alt": "Waffle's Start menu",
+			"config": {"background.widgets.clock.enable": false},
 			"choose": {
 				"label": "Taskbar",
 				"options": [
