@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import qs.services
 import qs.modules.common.widgets
 import "../state"
+import "ansi"
 
 Item {
     id: root
@@ -120,13 +121,13 @@ Item {
         RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: Math.round(root.showSidebar ? 12 * root.d : 0)
+            spacing: Math.round(root.showSidebar ? (CalendarStyle.isAnsi ? 8 : 12) * root.d : 0)
 
             // Smooth collapsible sidebar container
             Item {
                 id: sidebarWrap
                 Layout.fillHeight: true
-                Layout.preferredWidth: root.showSidebar ? sidebar.implicitWidth : 0
+                Layout.preferredWidth: root.showSidebar ? (CalendarStyle.isAnsi ? sidebar.implicitWidth + 18 : sidebar.implicitWidth) : 0
                 Layout.minimumWidth: 0
                 clip: true
                 visible: root.showSidebar || width > 0.5
@@ -141,15 +142,26 @@ Item {
                     NumberAnimation { duration: CalendarStyle.feedbackDuration; easing.type: Easing.OutCubic }
                 }
 
+                AnsiCalFrame {
+                    visible: CalendarStyle.isAnsi
+                    anchors.fill: parent
+                    title: Translation.tr("Calendars")
+                    status: CalendarState.totalCloudAccounts > 0 ? String(CalendarState.totalCloudAccounts) : ""
+                    padX: 6
+                    padY: 4
+                }
+
                 CalendarSidebar {
                     id: sidebar
-                    width: implicitWidth
-                    height: parent.height
+                    x: CalendarStyle.isAnsi ? 9 : 0
+                    y: CalendarStyle.isAnsi ? 18 : 0
+                    width: CalendarStyle.isAnsi ? Math.max(0, parent.width - 18) : implicitWidth
+                    height: CalendarStyle.isAnsi ? Math.max(0, parent.height - 32) : parent.height
                 }
             }
 
             Rectangle {
-                visible: sidebarWrap.visible
+                visible: !CalendarStyle.isAnsi && sidebarWrap.visible
                 Layout.fillHeight: true
                 implicitWidth: 1
                 color: CalendarStyle.hairline
@@ -166,9 +178,23 @@ Item {
                 Layout.fillHeight: true
                 clip: true
 
+                AnsiCalFrame {
+                    visible: CalendarStyle.isAnsi
+                    anchors.fill: parent
+                    title: CalendarState.activeView
+                    status: CalendarState.selectedDateKey
+                    focused: true
+                    padX: 6
+                    padY: 4
+                }
+
                 Loader {
                     id: viewLoader
                     anchors.fill: parent
+                    anchors.leftMargin: CalendarStyle.isAnsi ? 10 : 0
+                    anchors.rightMargin: CalendarStyle.isAnsi ? 10 : 0
+                    anchors.topMargin: CalendarStyle.isAnsi ? 20 : 0
+                    anchors.bottomMargin: CalendarStyle.isAnsi ? 14 : 0
                     source: root.activeViewUrl
                     opacity: 1.0
 

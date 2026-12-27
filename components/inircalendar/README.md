@@ -126,6 +126,7 @@ Mod+Shift+C { spawn "inir" "inircalendar" "toggle"; }
 
 | Family | Overlay Mode (`pinned` / dimmed backdrop) | Standalone Window (`windowed: true`) |
 | :--- | :--- | :--- |
+| **ANSi** | Broken-line `AnsiCalFrame` + native compositor blur + `[x]/[ ]` switches + square terminal cells + draw/fade reveal | Frameless terminal `AnsiCalFrame` window honoring `FamilyStyle` & `ansi.look.*` |
 | **NiHiL** | Procedural frosted glass (`NGlass`) + native compositor blur (`BackgroundEffect.blurRegion`) | Frameless floating `NGlass` window styled after Media Corner |
 | **iRiS** | `IrisFrame` / `IrisStyle` adaptive card & spring transitions | Clean `IrisStyle` window following your active iRiS theme |
 | **Material (`ii`)** | Material 3 surface container + `Appearance` palette | Clean Material card window |

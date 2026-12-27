@@ -181,7 +181,7 @@ Item {
                         required property var modelData
                         implicitWidth: pChipRow.implicitWidth + Math.round(14 * root.d)
                         implicitHeight: Math.round(26 * root.d)
-                        radius: Math.round(13 * root.d)
+                        radius: CalendarStyle.compactRadius(13)
                         color: pChip.modelData.accent ? CalendarStyle.tintFillHover(CalendarStyle.accent) : CalendarStyle.fill
 
                         RowLayout {

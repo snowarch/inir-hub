@@ -42,7 +42,19 @@ Item {
                 anchors.rightMargin: Math.round(6 * root.d)
                 spacing: Math.round(6 * root.d)
 
+                Text {
+                    visible: CalendarStyle.isAnsi
+                    text: ">"
+                    textFormat: Text.PlainText
+                    color: CalendarStyle.accent
+                    font.family: CalendarStyle.fontMono
+                    font.pixelSize: CalendarStyle.typeMeta
+                    font.weight: Font.Bold
+                    renderType: Text.NativeRendering
+                }
+
                 MaterialSymbol {
+                    visible: !CalendarStyle.isAnsi
                     text: "search"
                     iconSize: Math.round(16 * root.d)
                     color: CalendarStyle.muted
@@ -148,7 +160,18 @@ Item {
                     anchors.rightMargin: Math.round(10 * root.d)
                     spacing: Math.round(8 * root.d)
 
+                    Text {
+                        visible: CalendarStyle.isAnsi
+                        text: CalendarState.totalCloudAccounts > 0 ? "●" : "○"
+                        textFormat: Text.PlainText
+                        color: CalendarState.totalCloudAccounts > 0 ? CalendarStyle.success : CalendarStyle.accent
+                        font.family: CalendarStyle.fontMono
+                        font.pixelSize: CalendarStyle.typeMeta
+                        renderType: Text.NativeRendering
+                    }
+
                     MaterialSymbol {
+                        visible: !CalendarStyle.isAnsi
                         text: CalendarState.totalCloudAccounts > 0 ? "cloud_done" : "cloud_sync"
                         iconSize: Math.round(18 * root.d)
                         color: CalendarState.totalCloudAccounts > 0 ? CalendarStyle.success : CalendarStyle.accent
@@ -193,7 +216,18 @@ Item {
                         }
                     }
 
+                    Text {
+                        visible: CalendarStyle.isAnsi
+                        text: ">"
+                        textFormat: Text.PlainText
+                        color: CalendarStyle.muted
+                        font.family: CalendarStyle.fontMono
+                        font.pixelSize: CalendarStyle.typeMeta
+                        renderType: Text.NativeRendering
+                    }
+
                     MaterialSymbol {
+                        visible: !CalendarStyle.isAnsi
                         text: "chevron_right"
                         iconSize: Math.round(16 * root.d)
                         color: CalendarStyle.muted
