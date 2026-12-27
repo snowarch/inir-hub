@@ -42,16 +42,18 @@ MouseArea {
 
     CalSquircle {
         anchors.fill: parent
-        radius: CalendarStyle.isNihil ? Math.round(height / 2) : CalendarStyle.radiusButton
+        radius: CalendarStyle.isAnsi ? 0 : (CalendarStyle.isNihil ? Math.round(height / 2) : CalendarStyle.radiusButton)
         color: {
             if (root.danger) return root.containsMouse ? CalendarStyle.tintFillHover(CalendarStyle.danger) : CalendarStyle.tintFill(CalendarStyle.danger)
             if (root.accented) return root.containsMouse ? CalendarStyle.accentHover : CalendarStyle.accentFill
             if (root.pressed) return CalendarStyle.fillActive
             if (root.containsMouse) return CalendarStyle.fillHover
-            return CalendarStyle.formPlate
+            return CalendarStyle.isAnsi ? "transparent" : CalendarStyle.formPlate
         }
-        strokeWidth: (root.accented || CalendarStyle.isIris) ? 0 : 1
-        strokeColor: root.danger ? CalendarStyle.danger : CalendarStyle.plateEdge
+        strokeWidth: CalendarStyle.isAnsi ? 1 : ((root.accented || CalendarStyle.isIris) ? 0 : 1)
+        strokeColor: root.danger
+            ? CalendarStyle.danger
+            : (CalendarStyle.isAnsi && (root.accented || root.containsMouse) ? CalendarStyle.accent : CalendarStyle.plateEdge)
 
         RowLayout {
             id: row
@@ -59,7 +61,7 @@ MouseArea {
             spacing: Math.round(6 * root.d)
 
             MaterialSymbol {
-                visible: root.icon.length > 0
+                visible: root.icon.length > 0 && (!CalendarStyle.isAnsi || root.text.length === 0)
                 text: root.icon
                 iconSize: Math.round((root.compact ? 16 : 17) * root.d)
                 color: root.danger ? CalendarStyle.danger : (root.accented ? CalendarStyle.inkOnAccentFill : CalendarStyle.text)
@@ -74,8 +76,8 @@ MouseArea {
 
             StyledText {
                 visible: root.text.length > 0
-                text: root.text
-                font.family: CalendarStyle.fontLabel
+                text: CalendarStyle.isAnsi ? `[ ${CalendarStyle.say(root.text)} ]` : root.text
+                font.family: CalendarStyle.isAnsi ? CalendarStyle.fontMono : CalendarStyle.fontLabel
                 font.pixelSize: root.compact ? CalendarStyle.typeMeta : CalendarStyle.typeLabel
                 font.weight: CalendarStyle.weight(root.accented ? Font.DemiBold : Font.Medium)
                 color: root.danger ? CalendarStyle.danger : (root.accented ? CalendarStyle.inkOnAccentFill : CalendarStyle.text)

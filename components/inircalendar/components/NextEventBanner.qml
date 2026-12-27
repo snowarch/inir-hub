@@ -90,13 +90,13 @@ CalPlate {
             Rectangle {
                 width: Math.round(7 * root.d)
                 height: width
-                radius: width / 2
+                radius: CalendarStyle.pillRadius(width)
                 color: root.nextInfo && root.nextInfo.ongoing ? CalendarStyle.success : CalendarStyle.accent
             }
 
             StyledText {
                 Layout.fillWidth: true
-                text: root.countdownText
+                text: CalendarStyle.say(root.countdownText)
                 color: root.nextInfo && root.nextInfo.ongoing ? CalendarStyle.success : CalendarStyle.accent
                 font.family: CalendarStyle.fontLabel
                 font.pixelSize: CalendarStyle.typeCaption

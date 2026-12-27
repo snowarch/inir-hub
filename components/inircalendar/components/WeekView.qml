@@ -119,7 +119,7 @@ ColumnLayout {
                             Layout.alignment: Qt.AlignHCenter
                             width: Math.round(24 * root.d)
                             height: width
-                            radius: width / 2
+                            radius: CalendarStyle.pillRadius(width)
                             color: colHead.modelData.isToday ? CalendarStyle.accentFill : "transparent"
 
                             StyledText {
@@ -155,7 +155,7 @@ ColumnLayout {
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: Math.round(4 * root.d)
+                            radius: CalendarStyle.compactRadius(4)
                             color: adChip.c
                             StyledText {
                                 anchors.fill: parent
@@ -343,7 +343,7 @@ ColumnLayout {
                             width: Math.max(Math.round(24 * root.d), parent.width - Math.round(6 * root.d))
                             y: Math.round((dayCol.selStartMin / 60.0) * root.hourHeight)
                             height: Math.max(Math.round(20 * root.d), Math.round(((dayCol.selEndMin - dayCol.selStartMin) / 60.0) * root.hourHeight))
-                            radius: Math.round(7 * root.d)
+                            radius: CalendarStyle.compactRadius(7)
                             color: CalendarStyle.accentFill
                             opacity: 0.88
 
@@ -437,7 +437,7 @@ ColumnLayout {
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    radius: Math.round(6 * root.d)
+                                    radius: CalendarStyle.compactRadius(6)
                                     color: evBlock.containsMouse ? CalendarStyle.tintFillHover(evBlock.c) : CalendarStyle.tintFill(evBlock.c)
                                     border.width: 1
                                     border.color: evBlock.c
@@ -527,7 +527,7 @@ ColumnLayout {
                             width: Math.max(Math.round(24 * root.d), parent.width - Math.round(6 * root.d))
                             y: Math.round((root.moveStartMin / 60.0) * root.hourHeight)
                             height: Math.max(Math.round(22 * root.d), Math.round((root.moveDurMin / 60.0) * root.hourHeight) - 2)
-                            radius: Math.round(6 * root.d)
+                            radius: CalendarStyle.compactRadius(6)
                             color: CalendarStyle.resolveEventColor(root.movingEvent ? root.movingEvent.color : "")
                             opacity: 0.9
 
@@ -569,7 +569,7 @@ ColumnLayout {
                             Rectangle {
                                 width: Math.round(8 * root.d)
                                 height: width
-                                radius: width / 2
+                                radius: CalendarStyle.pillRadius(width)
                                 x: -Math.round(4 * root.d)
                                 anchors.verticalCenter: parent.verticalCenter
                                 color: CalendarStyle.danger

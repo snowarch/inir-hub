@@ -30,11 +30,14 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: root.radius
-        color: root.color
+        color: CalendarStyle.isAnsi && !root.lit
+            && (Qt.colorEqual(root.color, CalendarStyle.formPlate) || Qt.colorEqual(root.color, CalendarStyle.fill))
+            ? "transparent"
+            : root.color
         border.width: root.hasFill && (CalendarStyle.isIris
             ? CalendarStyle.plateEdge.a > 0
             : !(CalendarStyle.isNihil && root.lit)) ? 1 : 0
-        border.color: CalendarStyle.plateEdge
+        border.color: CalendarStyle.isAnsi && root.lit ? CalendarStyle.accent : CalendarStyle.plateEdge
     }
 
     // iRiS Gel glossy upper cap

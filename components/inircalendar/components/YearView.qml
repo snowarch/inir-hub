@@ -113,7 +113,7 @@ Flickable {
                                     anchors.centerIn: parent
                                     width: Math.round(20 * root.d)
                                     height: width
-                                    radius: width / 2
+                                    radius: CalendarStyle.pillRadius(width)
                                     color: {
                                         if (dayItem.modelData.isToday) return CalendarStyle.accentFill
                                         if (dayItem.selected) return CalendarStyle.fillActive
@@ -137,7 +137,7 @@ Flickable {
                                         anchors.bottomMargin: Math.round(1 * root.d)
                                         width: Math.round(4 * root.d)
                                         height: width
-                                        radius: width / 2
+                                        radius: CalendarStyle.pillRadius(width)
                                         color: CalendarStyle.accent
                                     }
                                 }
