@@ -100,7 +100,7 @@ ConnectPlate {
                 Layout.preferredWidth: Math.round(42 * root.d)
                 Layout.preferredHeight: Math.round(42 * root.d)
                 Layout.alignment: Qt.AlignVCenter
-                radius: Math.round(10 * root.d)
+                radius: ConnectStyle.compactRadius(10)
                 color: ConnectStyle.fillQuiet
 
                 ConnectSquircle {
@@ -146,7 +146,7 @@ ConnectPlate {
                         visible: AndroidState.mediaPlayer.length > 0
                         implicitWidth: playerRow.implicitWidth + Math.round(10 * root.d)
                         implicitHeight: Math.round(18 * root.d)
-                        radius: Math.round(9 * root.d)
+                        radius: ConnectStyle.compactRadius(9)
                         color: playerMouse.containsMouse && root.multiPlayer ? ConnectStyle.fillHover : ConnectStyle.fillQuiet
 
                         Row {
@@ -224,7 +224,7 @@ ConnectPlate {
                         visible: Boolean(mBtn.modelData.show)
                         implicitWidth: Math.round((mBtn.isPrimary ? 32 : 26) * root.d)
                         implicitHeight: Math.round((mBtn.isPrimary ? 32 : 26) * root.d)
-                        radius: Math.round(implicitHeight / 2)
+                        radius: ConnectStyle.pillRadius(implicitHeight)
                         color: mBtn.isPrimary
                             ? (mMouse.containsMouse ? ConnectStyle.accentHover : ConnectStyle.accentFill)
                             : (mMouse.containsMouse ? ConnectStyle.fillHover : ConnectStyle.fillQuiet)
@@ -280,7 +280,7 @@ ConnectPlate {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width
                     height: Math.round((seekMouse.containsMouse || root.draggingSeek ? 6 : 4) * root.d)
-                    radius: height / 2
+                    radius: ConnectStyle.pillRadius(height)
                     color: ConnectStyle.fillQuiet
                     Behavior on height { NumberAnimation { duration: ConnectStyle.feedbackDuration } }
 
@@ -333,7 +333,7 @@ ConnectPlate {
             ConnectPlate {
                 implicitWidth: Math.round(24 * root.d)
                 implicitHeight: Math.round(24 * root.d)
-                radius: Math.round(12 * root.d)
+                radius: ConnectStyle.compactRadius(12)
                 color: muteMouse.containsMouse ? ConnectStyle.fillHover : ConnectStyle.fillQuiet
 
                 MaterialSymbol {
@@ -365,7 +365,7 @@ ConnectPlate {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width
                     height: Math.round((volMouse.containsMouse || root.draggingVol ? 6 : 4) * root.d)
-                    radius: height / 2
+                    radius: ConnectStyle.pillRadius(height)
                     color: ConnectStyle.fillQuiet
                     Behavior on height { NumberAnimation { duration: ConnectStyle.feedbackDuration } }
 
@@ -415,7 +415,7 @@ ConnectPlate {
             ConnectPlate {
                 implicitWidth: audioRow.implicitWidth + Math.round(12 * root.d)
                 implicitHeight: Math.round(24 * root.d)
-                radius: Math.round(12 * root.d)
+                radius: ConnectStyle.compactRadius(12)
                 lit: AndroidState.audioEnabled
                 color: AndroidState.audioEnabled
                     ? ConnectStyle.accentFill

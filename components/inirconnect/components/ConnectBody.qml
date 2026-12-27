@@ -237,7 +237,7 @@ ColumnLayout {
             y: bodyScroll.visibleArea.yPosition * bodyScroll.height
             width: Math.round(4 * root.d)
             height: Math.max(Math.round(24 * root.d), bodyScroll.visibleArea.heightRatio * bodyScroll.height)
-            radius: width / 2
+            radius: ConnectStyle.pillRadius(width)
             color: root.scrollColor
             opacity: 0.45
         }

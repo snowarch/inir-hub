@@ -27,9 +27,9 @@ Item {
         anchors.fill: parent
         visible: !ConnectStyle.isIris || irisLoader.status !== Loader.Ready
         radius: root.radius
-        color: root.color
+        color: ConnectStyle.isAnsi && !root.lit && Qt.colorEqual(root.color, ConnectStyle.formPlate) ? "transparent" : root.color
         border.width: root.color.a > 0 && !(ConnectStyle.isNihil && root.lit) ? 1 : 0
-        border.color: ConnectStyle.plateEdge
+        border.color: ConnectStyle.isAnsi && root.lit ? ConnectStyle.accent : ConnectStyle.plateEdge
     }
 
     Item {

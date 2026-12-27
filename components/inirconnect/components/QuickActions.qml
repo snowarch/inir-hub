@@ -162,7 +162,7 @@ ColumnLayout {
                         anchors.rightMargin: Math.round(4 * root.d)
                         width: sizeTag.implicitWidth + Math.round(6 * root.d)
                         height: Math.round(14 * root.d)
-                        radius: height / 2
+                        radius: ConnectStyle.pillRadius(height)
                         color: ConnectStyle.accentFill
 
                         StyledText {

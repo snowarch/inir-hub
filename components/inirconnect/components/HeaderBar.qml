@@ -74,7 +74,7 @@ Item {
                         Layout.preferredHeight: Math.round(18 * root.d)
                         implicitWidth: badgeW
                         implicitHeight: Math.round(18 * root.d)
-                        radius: Math.round(9 * root.d)
+                        radius: ConnectStyle.compactRadius(9)
                         lit: AndroidState.devicesOpen
                         color: AndroidState.devicesOpen ? ConnectStyle.accentFill : ConnectStyle.formPlate
 
