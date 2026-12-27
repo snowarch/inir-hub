@@ -46,7 +46,7 @@ ColumnLayout {
             anchors.horizontalCenter: parent.horizontalCenter
             width: Math.round(32 * root.d)
             height: Math.round(3.5 * root.d)
-            radius: height / 2
+            radius: ConnectStyle.pillRadius(height)
             color: ConnectStyle.hairline
         }
 
@@ -177,7 +177,7 @@ ColumnLayout {
                 anchors.centerIn: parent
                 width: Math.round(Math.min(liveWrapper.width, liveWrapper.height * root.phoneAspect))
                 height: Math.round(liveStage.width / root.phoneAspect)
-                radius: Math.max(10, ConnectStyle.radiusCard - Math.round(4 * root.d))
+                radius: ConnectStyle.isAnsi ? 0 : Math.max(10, ConnectStyle.radiusCard - Math.round(4 * root.d))
                 color: "#0A0B0E" // literal: dark bezel backdrop for phone display
 
                 LiveWindowCapture {
@@ -300,7 +300,7 @@ ColumnLayout {
                     anchors.margins: Math.round(6 * root.d)
                     width: hudRow.implicitWidth + Math.round(8 * root.d)
                     height: Math.round(26 * root.d)
-                    radius: height / 2
+                    radius: ConnectStyle.pillRadius(height)
                     color: "#B80F1013" // literal: dark translucent HUD pill over live phone video
 
                     Row {

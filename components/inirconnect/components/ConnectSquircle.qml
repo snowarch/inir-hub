@@ -27,8 +27,10 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: !ConnectStyle.isIris || irisLoader.status !== Loader.Ready
-        radius: root._inlineSmall ? 0 : Math.round(Math.min(width, height) * (ConnectStyle.isNihil ? 0.5 : 0.28))
-        color: root._inlineSmall ? "transparent" : (ConnectStyle.isNihil ? ConnectStyle.fillHover : ConnectStyle.tintFill(root.tint))
+        radius: root._inlineSmall || ConnectStyle.isAnsi ? 0 : Math.round(Math.min(width, height) * (ConnectStyle.isNihil ? 0.5 : 0.28))
+        color: root._inlineSmall ? "transparent" : (ConnectStyle.isNihil ? ConnectStyle.fillHover : (ConnectStyle.isAnsi ? ConnectStyle.fill : ConnectStyle.tintFill(root.tint)))
+        border.width: ConnectStyle.isAnsi && !root._inlineSmall ? 1 : 0
+        border.color: ConnectStyle.border
 
         MaterialSymbol {
             anchors.centerIn: parent

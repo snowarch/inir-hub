@@ -15,6 +15,7 @@ Scope {
     readonly property bool windowed: AndroidState.windowed
     readonly property url fallbackViewUrl: Qt.resolvedUrl("views/MaterialView.qml")
     readonly property url viewUrl: {
+        if (root.activeFamily === "ansi") return Qt.resolvedUrl("views/AnsiView.qml")
         if (root.activeFamily === "iris") return Qt.resolvedUrl("views/IrisView.qml")
         if (root.activeFamily === "nihil") return Qt.resolvedUrl("views/NihilView.qml")
         if (root.activeFamily === "waffle") return Qt.resolvedUrl("views/WaffleView.qml")
@@ -110,7 +111,7 @@ Scope {
             color: windowLoader.status === Loader.Ready && !root.fallbackActive
                     && (root.activeFamily === "nihil" || (floatWin.viewItem?.windowTransparent ?? false))
                 ? "transparent"
-                : ConnectStyle.surface
+                : ConnectStyle.bodySurface
             BackgroundEffect.blurRegion: CompositorService.blurRegions && (floatWin.viewItem?.blurActive ?? false)
                 ? (floatWin.viewItem?.blurRegion ?? null)
                 : null

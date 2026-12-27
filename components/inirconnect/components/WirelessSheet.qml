@@ -141,7 +141,7 @@ Item {
                     Layout.alignment: Qt.AlignHCenter
                     width: Math.round(156 * root.d)
                     height: width
-                    radius: Math.round(12 * root.d)
+                    radius: ConnectStyle.compactRadius(12)
                     color: "#FFFFFF" // literal: QR scanner requires high-contrast white backdrop
                     border.width: 1
                     border.color: ConnectStyle.hairline

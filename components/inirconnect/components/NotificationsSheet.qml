@@ -70,7 +70,7 @@ Item {
                 ConnectPlate {
                     implicitWidth: Math.round(28 * root.d)
                     implicitHeight: Math.round(28 * root.d)
-                    radius: Math.round(implicitHeight / 2)
+                    radius: ConnectStyle.pillRadius(implicitHeight)
                     color: sendPingMouse.containsMouse ? ConnectStyle.fillHover : ConnectStyle.fillQuiet
 
                     MaterialSymbol {
@@ -93,7 +93,7 @@ Item {
                 ConnectPlate {
                     implicitWidth: Math.round(28 * root.d)
                     implicitHeight: Math.round(28 * root.d)
-                    radius: Math.round(implicitHeight / 2)
+                    radius: ConnectStyle.pillRadius(implicitHeight)
                     color: closeMouse.containsMouse ? ConnectStyle.fillHover : ConnectStyle.fillQuiet
 
                     MaterialSymbol {
@@ -231,7 +231,7 @@ Item {
                                     visible: notifItem.canReply
                                     implicitWidth: Math.round(24 * root.d)
                                     implicitHeight: Math.round(24 * root.d)
-                                    radius: Math.round(implicitHeight / 2)
+                                    radius: ConnectStyle.pillRadius(implicitHeight)
                                     color: notifItem.replying
                                         ? ConnectStyle.accentFill
                                         : (rMouse.containsMouse ? ConnectStyle.fillHover : "transparent")
@@ -259,7 +259,7 @@ Item {
                                     visible: Boolean(notifItem.modelData.dismissable)
                                     implicitWidth: Math.round(24 * root.d)
                                     implicitHeight: Math.round(24 * root.d)
-                                    radius: Math.round(implicitHeight / 2)
+                                    radius: ConnectStyle.pillRadius(implicitHeight)
                                     color: dMouse.containsMouse ? ConnectStyle.fillHover : "transparent"
 
                                     MaterialSymbol {
