@@ -1,7 +1,8 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.36.47",
+    "version": "2.36.48",
     "changes": {
+    "2.36.48": ["Links to a Settings page work after changing family, without a restart"],
     "2.36.47": ["Settings › Shortcuts: everything the shell can do, found in plain words, to try and to put on a key"],
     "2.36.46": [
       "Settings gains Night light, the focus timer, how long banners and screen time stay, and what only other families had"

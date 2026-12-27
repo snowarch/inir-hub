@@ -12,16 +12,13 @@ Scope {
 
     readonly property bool overlay: Config.options?.material?.settingsUi?.overlayMode ?? false
 
-    Binding {
-        target: GlobalStates
-        property: "settingsPageKeys"
-        value: SettingsPageRegistry.pages.map(page => page.key)
-    }
+    readonly property var pageKeys: SettingsPageRegistry.pages.map(page => page.key)
+    Binding { target: GlobalStates; property: "settingsPageKeys"; value: root.pageKeys }
 
     Component.onCompleted: DevNavigation.registerSettingsPages(SettingsPageRegistry.pages)
-    // Another family's Settings has its own names, or none.
+    // Another family's Settings has its own names, given already if it came in first, or none.
     Component.onDestruction: {
-        GlobalStates.settingsPageKeys = []
+        if (String(GlobalStates.settingsPageKeys) === String(root.pageKeys)) GlobalStates.settingsPageKeys = []
         DevNavigation.registerSettingsPages([])
     }
 

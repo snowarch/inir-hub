@@ -1,7 +1,8 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "1.4.13",
+  "version": "1.4.14",
   "changes": {
+    "1.4.14": ["Links to a Settings page work after changing family, without a restart"],
     "1.4.13": ["Settings › Commands: everything the shell can do, found in plain words, to try and to put on a key"],
     "1.4.12": [
       "Write a sum in the launcher and Enter copies the answer",

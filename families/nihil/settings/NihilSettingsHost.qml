@@ -33,12 +33,10 @@ Scope {
         onTriggered: root.held = false
     }
 
-    Binding {
-        target: GlobalStates
-        property: "settingsPageKeys"
-        value: Options.pages.map(page => page.id)
-    }
-    Component.onDestruction: GlobalStates.settingsPageKeys = []
+    readonly property var pageKeys: Options.pages.map(page => page.id)
+    Binding { target: GlobalStates; property: "settingsPageKeys"; value: root.pageKeys }
+    // Only its own: the family coming in may have given its names already.
+    Component.onDestruction: if (String(GlobalStates.settingsPageKeys) === String(root.pageKeys)) GlobalStates.settingsPageKeys = []
 
     LazyLoader {
         active: root.overlay && (GlobalStates.settingsOverlayOpen || root.held)
