@@ -79,7 +79,7 @@ FocusScope {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
-            visible: input.text.length === 0
+            visible: input.text.length === 0 && !input.inputMethodComposing
             text: root.placeholder
             elide: Text.ElideRight
             font: input.font
