@@ -343,7 +343,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 color: Looks.colors.accentUnfocused
                                 text: Translation.tr("Search clipboard...")
-                                visible: searchInput.text.length === 0
+                                visible: searchInput.text.length === 0 && !searchInput.inputMethodComposing
                                 font.pixelSize: Looks.font.pixelSize.normal
                             }
                         }

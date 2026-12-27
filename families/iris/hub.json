@@ -1,7 +1,8 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "2.33.187",
+  "version": "2.33.188",
   "changes": {
+    "2.33.188": ["Writing with an input method (Pinyin, Kana, Hangul): the hint of a text field leaves as soon as you compose (#111)"],
     "2.33.187": ["Settings › Shortcuts: everything the shell can do, found in plain words, to try and to put on a key"],
     "2.33.186": [
       "Settings gains the date, the focus timer, screen time, the memory notice and more that only other families had"

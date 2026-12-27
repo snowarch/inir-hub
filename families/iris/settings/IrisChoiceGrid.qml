@@ -94,7 +94,7 @@ Item {
             Keys.onEscapePressed: root.dismissed()
             IrisText {
                 anchors.verticalCenter: parent.verticalCenter
-                visible: filterInput.text.length === 0
+                visible: filterInput.text.length === 0 && !filterInput.inputMethodComposing
                 text: Translation.tr("Search %1").arg(root.accessibleName)
                 color: IrisStyle.muted
                 font.pixelSize: IrisStyle.typeLabel

@@ -114,7 +114,7 @@ BodyRectangle {
                     WText {
                         anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
-                        visible: notificationSearchInput.text.length === 0
+                        visible: notificationSearchInput.text.length === 0 && !notificationSearchInput.inputMethodComposing
                         text: Translation.tr("Search notifications")
                         color: Looks.colors.accentUnfocused
                         font.pixelSize: Looks.font.pixelSize.small

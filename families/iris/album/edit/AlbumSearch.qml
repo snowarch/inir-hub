@@ -61,7 +61,7 @@ Item {
                 text: root.placeholder
                 color: IrisTone.ink2
                 font.pixelSize: IrisStyle.typeBody
-                visible: input.text.length === 0
+                visible: input.text.length === 0 && !input.inputMethodComposing
             }
         }
         IrisIconButton {

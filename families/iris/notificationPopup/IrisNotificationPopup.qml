@@ -425,7 +425,7 @@ PanelWindow {
                                 Keys.onEscapePressed: root.replyingTo = ""
                                 IrisText {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    visible: replyInput.text.length === 0
+                                    visible: replyInput.text.length === 0 && !replyInput.inputMethodComposing
                                     text: banner.notification?.replyHint || Translation.tr("Reply")
                                     color: IrisStyle.textTertiary
                                     font.pixelSize: IrisStyle.typeBody

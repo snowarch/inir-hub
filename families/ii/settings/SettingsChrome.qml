@@ -560,7 +560,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width
                     elide: Text.ElideRight
-                    visible: searchField.text.length === 0
+                    visible: searchField.text.length === 0 && !searchField.inputMethodComposing
                     text: Translation.tr("Search settings")
                     font.pixelSize: SettingsMaterialPreset.labelSize
                     color: SettingsMaterialPreset.supportingColor

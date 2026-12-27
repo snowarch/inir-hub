@@ -635,7 +635,7 @@ Loader {
                         onEditingFinished: if (text.trim()) Notepad.setTabTitle(Notepad.currentTab, text.trim())
                         IrisText {
                             anchors.verticalCenter: parent.verticalCenter
-                            visible: noteTitle.text.length === 0
+                            visible: noteTitle.text.length === 0 && !noteTitle.inputMethodComposing
                             text: Translation.tr("Title")
                             color: IrisStyle.muted
                             font: noteTitle.font
@@ -968,7 +968,7 @@ Loader {
                     onAccepted: eventSheet.add()
                     IrisText {
                         anchors.centerIn: parent
-                        visible: eventTitle.text.length === 0
+                        visible: eventTitle.text.length === 0 && !eventTitle.inputMethodComposing
                         text: Translation.tr("Event name")
                         color: IrisStyle.muted
                         font.pixelSize: IrisStyle.typeBody

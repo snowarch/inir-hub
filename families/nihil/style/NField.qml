@@ -110,7 +110,7 @@ Rectangle {
     }
     NText {
         anchors.fill: input
-        visible: input.text.length === 0
+        visible: input.text.length === 0 && !input.inputMethodComposing
         text: root.placeholder
         color: NihilStyle.textSecondary
         font.family: input.font.family

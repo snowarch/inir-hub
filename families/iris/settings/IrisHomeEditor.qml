@@ -179,7 +179,7 @@ Item {
                         Keys.onReturnPressed: if (root.matches.length > 0) root.write(root.pinned.concat([root.matches[0].value]))
                         IrisText {
                             anchors.verticalCenter: parent.verticalCenter
-                            visible: query.text.length === 0
+                            visible: query.text.length === 0 && !query.inputMethodComposing
                             text: Translation.tr("Search to add")
                             color: IrisStyle.muted
                             font.pixelSize: query.font.pixelSize

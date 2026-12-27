@@ -1087,7 +1087,7 @@ Item {
 
                     renderType: Text.CurveRendering
                     anchors.centerIn: parent
-                    visible: !session.skinned && passwordInput.text.length === 0
+                    visible: !session.skinned && passwordInput.text.length === 0 && !passwordInput.inputMethodComposing
                     text: root.context.fingerprintsConfigured ? Translation.tr("Password or fingerprint") : Translation.tr("Enter Password")
                     color: IrisStyle.onMediaSecondary
                     font.pixelSize: root.lockType(IrisStyle.typeLabel)

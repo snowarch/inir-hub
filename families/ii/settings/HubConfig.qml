@@ -199,7 +199,7 @@ ContentPage {
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width
-                        visible: searchInput.text.length === 0
+                        visible: searchInput.text.length === 0 && !searchInput.inputMethodComposing
                         text: !Hub.loaded ? Translation.tr("Reading the hub…")
                             : Hub.items.length > 0 ? Translation.tr("Search %1 items").arg(Hub.items.length) : Translation.tr("Search the hub")
                         font.pixelSize: SettingsMaterialPreset.labelSize
@@ -1566,7 +1566,7 @@ ContentPage {
                             StyledText {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: parent.width
-                                visible: search.text.length === 0
+                                visible: search.text.length === 0 && !search.inputMethodComposing
                                 text: Translation.tr("Search emoji")
                                 font.pixelSize: Appearance.font.pixelSize.small
                                 color: SettingsMaterialPreset.supportingColor

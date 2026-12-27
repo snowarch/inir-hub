@@ -25,7 +25,7 @@ FocusScope {
     TText {
         x: lead.width + Tui.cw
         width: root.width - x
-        visible: input.text.length === 0
+        visible: input.text.length === 0 && !input.inputMethodComposing
         label: !root.raw
         say: root.placeholder
         color: Tui.dim

@@ -128,7 +128,7 @@ Item {
         anchors.left: input.left
         anchors.right: input.right
         anchors.verticalCenter: parent.verticalCenter
-        visible: input.text.length === 0 || root.elided
+        visible: root.elided || (input.text.length === 0 && !input.inputMethodComposing)
         text: root.elided ? input.text : root.placeholder
         color: root.elided ? PrismTheme.ink : PrismTheme.ink2
         font.pixelSize: root.textSize

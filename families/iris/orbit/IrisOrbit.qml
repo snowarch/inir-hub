@@ -533,7 +533,7 @@ Item {
                             Keys.onPressed: event => root.handleKey(event)
                             IrisText {
                                 anchors.verticalCenter: parent.verticalCenter
-                                visible: input.text.length === 0
+                                visible: input.text.length === 0 && !input.inputMethodComposing
                                 text: Translation.tr("Find a window")
                                 color: IrisStyle.muted
                                 font.pixelSize: input.font.pixelSize

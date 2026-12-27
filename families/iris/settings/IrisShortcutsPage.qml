@@ -182,7 +182,7 @@ Flickable {
                 Keys.onEscapePressed: event => { if (text.length > 0) { text = ""; event.accepted = true } else event.accepted = false }
                 IrisText {
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: filter.text.length === 0
+                    visible: filter.text.length === 0 && !filter.inputMethodComposing
                     text: Translation.tr("Search an action or a key")
                     color: IrisStyle.muted
                     font.pixelSize: filter.font.pixelSize
@@ -569,7 +569,7 @@ Flickable {
                 clip: true
                 IrisText {
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: input.text.length === 0
+                    visible: input.text.length === 0 && !input.inputMethodComposing
                     text: field.placeholder
                     color: IrisStyle.textTertiary
                     font.pixelSize: input.font.pixelSize

@@ -110,7 +110,7 @@ Item {
                         StyledText {
                             anchors.verticalCenter: parent.verticalCenter
                             width: parent.width
-                            visible: searchField.text.length === 0
+                            visible: searchField.text.length === 0 && !searchField.inputMethodComposing
                             text: Translation.tr("Search songs, albums, artists")
                             color: Appearance.colMetadataText
                             font.pixelSize: Appearance.font.pixelSize.normal

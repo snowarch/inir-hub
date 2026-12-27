@@ -136,7 +136,7 @@ Print {
             Accessible.name: Translation.tr("New task")
             Accessible.onPressAction: page.face.beginAdding()
             Rectangle { y: parent.height - height; width: parent.width; height: Math.max(1, page.face.dp(page.face.adding ? 2 : 1)); color: page.face.adding ? sheet.ink : sheet.key; Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(140); easing.type: IrisStyle.feedbackEasing } } }
-            FaceText { visible: entry.text.length === 0; face: page.face; anchors.verticalCenter: parent.verticalCenter; width: parent.width - plus.width; text: Translation.tr("New task"); size: 13.5; color: line.hovered || parent.activeFocus ? sheet.ink : sheet.ink2 }
+            FaceText { visible: entry.text.length === 0 && !entry.inputMethodComposing; face: page.face; anchors.verticalCenter: parent.verticalCenter; width: parent.width - plus.width; text: Translation.tr("New task"); size: 13.5; color: line.hovered || parent.activeFocus ? sheet.ink : sheet.ink2 }
             Mark { id: plus; visible: !page.face.adding; leaf: sheet; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: "add"; size: 18 }
             TextInput {
                 id: entry

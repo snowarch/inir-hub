@@ -56,7 +56,7 @@ Rectangle {
                 text: root.placeholder
                 color: IrisStyle.textTertiary
                 font.pixelSize: IrisStyle.typeBody
-                visible: input.text.length === 0
+                visible: input.text.length === 0 && !input.inputMethodComposing
             }
         }
         IrisIconButton {

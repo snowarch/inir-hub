@@ -484,7 +484,7 @@ Item {
             anchors.left: parent.left
             anchors.leftMargin: Lattice.space3
             anchors.verticalCenter: parent.verticalCenter
-            visible: searchInput.text.length === 0
+            visible: searchInput.text.length === 0 && !searchInput.inputMethodComposing
             text: Translation.tr("Find a setting")
             font.pixelSize: Looks.settings.body
             color: Looks.colors.subfg

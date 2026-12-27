@@ -38,7 +38,7 @@ MaterialTextField {
         anchors.right: parent.right
         anchors.rightMargin: root.rightPadding
         anchors.verticalCenter: parent.verticalCenter
-        visible: root.clipped || (root.text.length === 0 && root.placeholderText.length > 0)
+        visible: root.clipped || (root.text.length === 0 && !root.inputMethodComposing && root.placeholderText.length > 0)
         text: root.clipped ? root.text : root.placeholderText
         font.family: root.font.family
         font.pixelSize: root.font.pixelSize

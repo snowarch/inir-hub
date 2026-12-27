@@ -132,7 +132,7 @@ Rectangle {
         IrisText {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
-            visible: field.text.length === 0
+            visible: field.text.length === 0 && !field.inputMethodComposing
             text: root.engine.searchHint
             elide: Text.ElideRight
             color: IrisStyle.muted

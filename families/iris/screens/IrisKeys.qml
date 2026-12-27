@@ -204,7 +204,7 @@ PanelWindow {
                         Accessible.name: Translation.tr("Search")
                         onTextChanged: { root.words = text; if (text.length > 0 && root.page !== 0) root.turnTo(0); flick.contentY = 0 }
                         IrisText {
-                            visible: field.text.length === 0
+                            visible: field.text.length === 0 && !field.inputMethodComposing
                             anchors.verticalCenter: parent.verticalCenter
                             text: Translation.tr("Search")
                             color: IrisStyle.textTertiary

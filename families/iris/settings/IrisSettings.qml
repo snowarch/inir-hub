@@ -977,7 +977,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: parent.width
                                 elide: Text.ElideRight
-                                visible: searchField.text.length === 0
+                                visible: searchField.text.length === 0 && !searchField.inputMethodComposing
                                 text: String(root.scene?.searchHint ?? "") || Translation.tr("Search settings")
                                 color: searchSkin.item?.placeholderColour ?? IrisStyle.muted
                                 font.pixelSize: searchField.font.pixelSize

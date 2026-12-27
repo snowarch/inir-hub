@@ -192,7 +192,7 @@ QtObject {
                     }
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
-                        visible: searchInput.text.length === 0
+                        visible: searchInput.text.length === 0 && !searchInput.inputMethodComposing
                         text: Translation.tr("Search widgets")
                         color: Appearance.colors.colSubtext
                         font.pixelSize: Appearance.font.pixelSize.smaller

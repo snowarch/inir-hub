@@ -253,7 +253,7 @@ Flickable {
                     Timer { id: searchDelay; interval: 140; onTriggered: root.query = searchField.text }
                     IrisText {
                         anchors.verticalCenter: parent.verticalCenter
-                        visible: searchField.text.length === 0
+                        visible: searchField.text.length === 0 && !searchField.inputMethodComposing
                         text: Hub.items.length > 0 ? Translation.tr("Search %1 items").arg(Hub.items.length) : Translation.tr("Search the hub")
                         color: IrisStyle.muted
                         font.pixelSize: searchField.font.pixelSize
@@ -503,7 +503,7 @@ Flickable {
                         onAccepted: addSource.clicked()
                         IrisText {
                             anchors.verticalCenter: parent.verticalCenter
-                            visible: sourceInput.text.length === 0
+                            visible: sourceInput.text.length === 0 && !sourceInput.inputMethodComposing
                             text: Translation.tr("Address of an index.json, or a folder")
                             color: IrisStyle.muted
                             font.pixelSize: sourceInput.font.pixelSize
@@ -1489,7 +1489,7 @@ Flickable {
                         Keys.onEnterPressed: if (grid.count > 0) chip.pick(grid.model[0])
                         IrisText {
                             anchors.verticalCenter: parent.verticalCenter
-                            visible: search.text.length === 0
+                            visible: search.text.length === 0 && !search.inputMethodComposing
                             text: Translation.tr("Search emoji")
                             color: IrisStyle.muted
                             font.pixelSize: search.font.pixelSize

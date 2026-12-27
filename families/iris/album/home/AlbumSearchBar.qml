@@ -74,7 +74,7 @@ FocusScope {
         }
         IrisText {
             anchors.verticalCenter: parent.verticalCenter
-            visible: input.text.length === 0
+            visible: input.text.length === 0 && !input.inputMethodComposing
             width: parent.width
             elide: Text.ElideRight
             text: Translation.tr("Apps, settings, actions…")

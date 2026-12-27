@@ -232,7 +232,7 @@ PanelWindow {
                         onTextChanged: { root.query = text; flick.contentY = 0 }
                         IrisText {
                             anchors.verticalCenter: parent.verticalCenter
-                            visible: searchField.text.length === 0
+                            visible: searchField.text.length === 0 && !searchField.inputMethodComposing
                             text: Translation.tr("Search every area: blur, corners, dock…")
                             color: IrisStyle.muted
                             font.pixelSize: searchField.font.pixelSize

@@ -138,7 +138,7 @@ PrismFolder {
             FaceText {
                 face: root
                 anchors.verticalCenter: parent.verticalCenter
-                visible: entry.text.length === 0
+                visible: entry.text.length === 0 && !entry.inputMethodComposing
                 text: Translation.tr("New task")
                 color: root.inkTertiary
                 size: 13

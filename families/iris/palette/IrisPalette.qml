@@ -280,7 +280,7 @@ IrisSearchModel {
 
                             IrisText {
                                 anchors.verticalCenter: parent.verticalCenter
-                                visible: input.text.length === 0
+                                visible: input.text.length === 0 && !input.inputMethodComposing
                                 text: Translation.tr("Apps, settings, actions…")
                                 color: head.look?.placeholderColour ?? IrisStyle.muted
                                 font.family: input.font.family

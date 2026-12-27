@@ -83,7 +83,7 @@ WaffleWidgetFace {
 
             FaceText {
                 anchors.verticalCenter: parent.verticalCenter
-                visible: field.text.length === 0
+                visible: field.text.length === 0 && !field.inputMethodComposing
                 text: Translation.tr("New task")
                 font.pixelSize: root.dp(14)
                 color: root.foregroundTertiary

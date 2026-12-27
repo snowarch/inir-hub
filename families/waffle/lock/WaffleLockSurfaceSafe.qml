@@ -1176,7 +1176,7 @@ MouseArea {
                             text: passwordField.placeholder
                             font: passwordField.font
                             color: GlobalStates.screenUnlockFailed ? Looks.colors.danger : Looks.colors.subfg
-                            visible: passwordField.text.length === 0
+                            visible: passwordField.text.length === 0 && !passwordField.inputMethodComposing
                         }
 
                         onTextChanged: root.context.currentText = text
