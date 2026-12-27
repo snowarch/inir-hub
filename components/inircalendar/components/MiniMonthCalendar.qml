@@ -112,7 +112,7 @@ CalPlate {
                         anchors.centerIn: parent
                         width: Math.round(22 * root.d)
                         height: Math.round(22 * root.d)
-                        radius: width / 2
+                        radius: CalendarStyle.pillRadius(width)
                         color: {
                             if (cellBtn.modelData.isToday) return CalendarStyle.accentFill
                             if (cellBtn.isSelected) return CalendarStyle.fillActive
@@ -127,9 +127,11 @@ CalPlate {
                             text: String(cellBtn.modelData.day)
                             font.family: CalendarStyle.fontNumbers
                             font.pixelSize: CalendarStyle.typeCaption
-                            font.weight: CalendarStyle.weight(cellBtn.modelData.isToday || cellBtn.isSelected ? Font.Bold : Font.Normal)
+                            font.weight: CalendarStyle.weight(cellBtn.modelData.isToday || cellBtn.isSelected || (CalendarStyle.isAnsi && cellBtn.eventCount > 0) ? Font.Bold : Font.Normal)
+                            font.underline: CalendarStyle.isAnsi && cellBtn.eventCount > 0 && !cellBtn.modelData.isToday
                             color: {
                                 if (cellBtn.modelData.isToday) return CalendarStyle.inkOnAccentFill
+                                if (CalendarStyle.isAnsi && cellBtn.eventCount > 0 && cellBtn.modelData.inMonth) return CalendarStyle.accent
                                 if (cellBtn.modelData.inMonth) return CalendarStyle.text
                                 return CalendarStyle.muted
                             }
@@ -137,13 +139,13 @@ CalPlate {
                         }
 
                         Rectangle {
-                            visible: cellBtn.eventCount > 0 && !cellBtn.modelData.isToday
+                            visible: !CalendarStyle.isAnsi && cellBtn.eventCount > 0 && !cellBtn.modelData.isToday
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.bottom: parent.bottom
                             anchors.bottomMargin: Math.round(1 * root.d)
                             width: Math.round(4 * root.d)
                             height: width
-                            radius: width / 2
+                            radius: CalendarStyle.pillRadius(width)
                             color: CalendarStyle.accent
                         }
                     }

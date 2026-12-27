@@ -79,9 +79,9 @@ Item {
     }
 
     // Overlay mode: IrisMorphSurface glass & chassis integration with safe fallbacks.
+    // Keep Loader unsized so it does not overwrite IrisMorphSurface's own x/y/width/height.
     Loader {
         id: overlayLoader
-        anchors.fill: parent
         active: !root.windowed
         sourceComponent: IrisMorphSurface {
             id: surfaceFrame

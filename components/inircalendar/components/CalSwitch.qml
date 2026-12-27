@@ -16,7 +16,26 @@ MouseArea {
     implicitHeight: Math.round(22 * root.d)
     onClicked: root.toggled(!root.checked)
 
+    // ANSi terminal switch idiom: [x] on, [ ] off
     Rectangle {
+        visible: CalendarStyle.isAnsi
+        anchors.fill: parent
+        color: root.containsMouse ? CalendarStyle.fillHover : "transparent"
+
+        Text {
+            anchors.centerIn: parent
+            text: root.checked ? "[x]" : "[ ]"
+            textFormat: Text.PlainText
+            color: root.checked ? CalendarStyle.accent : CalendarStyle.muted
+            font.family: CalendarStyle.fontMono
+            font.pixelSize: CalendarStyle.typeMeta
+            font.weight: root.checked ? Font.Bold : Font.Normal
+            renderType: Text.NativeRendering
+        }
+    }
+
+    Rectangle {
+        visible: !CalendarStyle.isAnsi
         anchors.fill: parent
         radius: height / 2
         color: root.checked ? CalendarStyle.accentFill : CalendarStyle.fillHover

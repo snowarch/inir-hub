@@ -14,7 +14,8 @@ It seamlessly bridges your Android device with your Linux desktop through a hybr
 - **Fluid Layout Morphing**: Dynamic transition between wide (horizontal 2-column) and compact (vertical 1-column) views with seamless container transforms and spring physics.
 - **Modular Bento Customization**: Hide/show any module, quick action, or header button, reorder action tiles, and resize each action button individually to **25%**, **50%**, **75%**, or **100%** width with live preview.
 - **Windowed, Overlay & Floating Mirror Modes**: Switch on the fly between an overlay surface and a persistent floating Wayland window, and toggle default floating mode for `scrcpy` mirrors directly from the panel.
-- **Multicompatible Family Design**: First-class support and styling across all four iNiR visual families:
+- **Multicompatible Family Design**: First-class support and styling across all five iNiR visual families:
+  - **ANSi**: Terminal character-grid aesthetic via `FamilyStyle`, crisp square borders, monospace typography, reverse-video active controls, draw-reveal motion, status-line insets, and key-hint footer.
   - **iRiS**: Island chassis joins, glass shaders, and spring-driven morphology.
   - **NiHiL**: Procedural smoked glass (`NGlass`), compositor blur region, `NFold` transitions, bar-edge alignment, and Geist typography.
   - **Material (ii)**: Material 3 container colors, expressive decel curves, and adaptive elevation.
@@ -206,6 +207,7 @@ inirconnect/
 │   ├── en_US.json           # English localization
 │   └── es_419.json          # Spanish localization
 ├── views/
+│   ├── AnsiView.qml         # ANSi family terminal surface implementation
 │   ├── IrisView.qml         # iRiS family surface implementation
 │   ├── MaterialView.qml     # Material (ii) family surface implementation
 │   ├── NihilView.qml        # NiHiL family procedural glass implementation

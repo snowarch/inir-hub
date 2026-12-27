@@ -37,7 +37,7 @@ ColumnLayout {
                 required property var modelData
                 implicitWidth: hRow.implicitWidth + Math.round(16 * root.d)
                 implicitHeight: Math.round(26 * root.d)
-                radius: height / 2
+                radius: PrinterStyle.pillRadius(height)
                 color: modelData.ok ? PrinterStyle.tintFill(PrinterStyle.success) : PrinterStyle.tintFill(PrinterStyle.warning)
 
                 Row {

@@ -46,12 +46,12 @@ Item {
         lit: chip.active
         opacity: chip.chipEnabled ? 1.0 : 0.45
         color: chip.active
-            ? (ConnectStyle.isNihil ? ConnectStyle.accentFill : ConnectStyle.tintFill(ConnectStyle.accent))
+            ? ((ConnectStyle.isNihil || ConnectStyle.isAnsi) ? ConnectStyle.accentFill : ConnectStyle.tintFill(ConnectStyle.accent))
             : (chipMouse.containsMouse ? ConnectStyle.fillHover : ConnectStyle.formPlate)
         Behavior on color { ColorAnimation { duration: ConnectStyle.feedbackDuration } }
 
         readonly property color fg: chip.active
-            ? (ConnectStyle.isNihil ? ConnectStyle.inkOnAccentFill : ConnectStyle.accent)
+            ? ((ConnectStyle.isNihil || ConnectStyle.isAnsi) ? ConnectStyle.inkOnAccentFill : ConnectStyle.accent)
             : ConnectStyle.subtext
 
         Row {
@@ -337,7 +337,7 @@ Item {
                                     ConnectPlate {
                                         implicitWidth: Math.round(20 * root.d)
                                         implicitHeight: Math.round(22 * root.d)
-                                        radius: ConnectStyle.isNihil ? Math.round(implicitHeight / 2) : Math.round(5 * root.d)
+                                        radius: ConnectStyle.isAnsi ? 0 : (ConnectStyle.isNihil ? Math.round(implicitHeight / 2) : Math.round(5 * root.d))
                                         opacity: actRow.canUp ? 1.0 : 0.25
                                         color: upMouse.containsMouse && actRow.canUp ? ConnectStyle.fillHover : "transparent"
 
@@ -361,7 +361,7 @@ Item {
                                     ConnectPlate {
                                         implicitWidth: Math.round(20 * root.d)
                                         implicitHeight: Math.round(22 * root.d)
-                                        radius: ConnectStyle.isNihil ? Math.round(implicitHeight / 2) : Math.round(5 * root.d)
+                                        radius: ConnectStyle.isAnsi ? 0 : (ConnectStyle.isNihil ? Math.round(implicitHeight / 2) : Math.round(5 * root.d))
                                         opacity: actRow.canDown ? 1.0 : 0.25
                                         color: downMouse.containsMouse && actRow.canDown ? ConnectStyle.fillHover : "transparent"
 
@@ -431,7 +431,7 @@ Item {
                                             readonly property bool picked: actRow.curSize === szBtn.modelData
                                             implicitWidth: Math.round(28 * root.d)
                                             implicitHeight: Math.round(22 * root.d)
-                                            radius: ConnectStyle.isNihil ? Math.round(implicitHeight / 2) : Math.round(6 * root.d)
+                                            radius: ConnectStyle.isAnsi ? 0 : (ConnectStyle.isNihil ? Math.round(implicitHeight / 2) : Math.round(6 * root.d))
                                             lit: szBtn.picked
                                             color: szBtn.picked
                                                 ? ConnectStyle.accentFill

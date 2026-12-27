@@ -134,8 +134,12 @@ ColumnLayout {
                     anchors.fill: parent
                     radius: dayCell.radius
                     color: "transparent"
-                    border.width: (dayCell.inDragRange || dayCell.isDropTarget) ? 1.5 : (dayCell.isSelected || dayCell.modelData.isToday ? 1 : 0)
-                    border.color: (dayCell.inDragRange || dayCell.isDropTarget || dayCell.modelData.isToday) ? CalendarStyle.accent : CalendarStyle.border
+                    border.width: (dayCell.inDragRange || dayCell.isDropTarget)
+                        ? 1.5
+                        : (CalendarStyle.isAnsi || dayCell.isSelected || dayCell.modelData.isToday ? 1 : 0)
+                    border.color: (dayCell.inDragRange || dayCell.isDropTarget || dayCell.modelData.isToday || (CalendarStyle.isAnsi && dayCell.isSelected))
+                        ? CalendarStyle.accent
+                        : CalendarStyle.border
                 }
 
                 MouseArea {
@@ -176,7 +180,7 @@ ColumnLayout {
                         Rectangle {
                             width: Math.round(22 * root.d)
                             height: width
-                            radius: width / 2
+                            radius: CalendarStyle.pillRadius(width)
                             color: dayCell.modelData.isToday ? CalendarStyle.accentFill : "transparent"
 
                             StyledText {
@@ -223,7 +227,7 @@ ColumnLayout {
                         visible: dayCell.inDragRange && root.dragMinIdx !== root.dragMaxIdx
                         Layout.fillWidth: true
                         implicitHeight: Math.round(18 * root.d)
-                        radius: Math.round(5 * root.d)
+                        radius: CalendarStyle.compactRadius(5)
                         color: CalendarStyle.accentFill
 
                         StyledText {
@@ -245,7 +249,7 @@ ColumnLayout {
                         visible: dayCell.isDropTarget && root.movingEvent !== null
                         Layout.fillWidth: true
                         implicitHeight: Math.round(18 * root.d)
-                        radius: Math.round(5 * root.d)
+                        radius: CalendarStyle.compactRadius(5)
                         color: CalendarStyle.resolveEventColor(root.movingEvent ? root.movingEvent.color : "")
                         opacity: 0.9
 
@@ -309,7 +313,7 @@ ColumnLayout {
 
                             Rectangle {
                                 anchors.fill: parent
-                                radius: Math.round(5 * root.d)
+                                radius: CalendarStyle.compactRadius(5)
                                 color: pill.modelData.allDay
                                     ? pill.evColor
                                     : (pill.containsMouse ? CalendarStyle.tintFillHover(pill.evColor) : CalendarStyle.tintFill(pill.evColor))

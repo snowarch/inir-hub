@@ -86,7 +86,7 @@ RowLayout {
     StyledText {
         Layout.fillWidth: true
         Layout.minimumWidth: Math.round(120 * root.d)
-        text: root.periodLabel
+        text: CalendarStyle.say(root.periodLabel)
         color: CalendarStyle.text
         font.family: CalendarStyle.fontTitle
         font.pixelSize: CalendarStyle.typeHeadline
@@ -99,7 +99,7 @@ RowLayout {
         id: switcherPlate
         implicitHeight: Math.round(32 * root.d)
         implicitWidth: switcherRow.implicitWidth + Math.round(6 * root.d)
-        radius: CalendarStyle.isNihil ? Math.round(height / 2) : CalendarStyle.radiusButton
+        radius: CalendarStyle.isAnsi ? 0 : (CalendarStyle.isNihil ? Math.round(height / 2) : CalendarStyle.radiusButton)
         color: CalendarStyle.fill
 
         readonly property int activeIndex: {
@@ -117,7 +117,7 @@ RowLayout {
             y: Math.round(3 * root.d)
             width: switcherPlate.activeTabItem ? switcherPlate.activeTabItem.width : 0
             height: Math.round(26 * root.d)
-            radius: CalendarStyle.isNihil ? Math.round(height / 2) : Math.max(4, CalendarStyle.radiusButton - 2)
+            radius: CalendarStyle.isAnsi ? 0 : (CalendarStyle.isNihil ? Math.round(height / 2) : Math.max(4, CalendarStyle.radiusButton - 2))
             color: CalendarStyle.accentFill
 
             Behavior on x {
@@ -151,7 +151,7 @@ RowLayout {
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: CalendarStyle.isNihil ? Math.round(height / 2) : Math.max(4, CalendarStyle.radiusButton - 2)
+                        radius: CalendarStyle.isAnsi ? 0 : (CalendarStyle.isNihil ? Math.round(height / 2) : Math.max(4, CalendarStyle.radiusButton - 2))
                         color: !tabBtn.selected && tabBtn.containsMouse ? CalendarStyle.fillHover : "transparent"
                         Behavior on color {
                             enabled: CalendarStyle.motionEnabled
@@ -162,7 +162,7 @@ RowLayout {
                     StyledText {
                         id: tabLabel
                         anchors.centerIn: parent
-                        text: tabBtn.modelData.label
+                        text: CalendarStyle.say(tabBtn.modelData.label)
                         font.family: CalendarStyle.fontLabel
                         font.pixelSize: CalendarStyle.typeMeta
                         font.weight: CalendarStyle.weight(tabBtn.selected ? Font.DemiBold : Font.Medium)

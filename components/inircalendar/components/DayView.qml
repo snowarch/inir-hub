@@ -130,7 +130,7 @@ ColumnLayout {
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: Math.round(6 * root.d)
+                            radius: CalendarStyle.compactRadius(6)
                             color: adPill.c
 
                             StyledText {

@@ -225,7 +225,7 @@ ColumnLayout {
                             PrintPlate {
                                 implicitWidth: stLbl.implicitWidth + Math.round(16 * root.d)
                                 implicitHeight: Math.round(22 * root.d)
-                                radius: height / 2
+                                radius: PrinterStyle.pillRadius(height)
                                 lit: true
                                 color: PrinterStyle.tintFill(root.stateTint(root.sel))
 

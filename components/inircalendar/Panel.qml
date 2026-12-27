@@ -18,6 +18,7 @@ Scope {
 
     readonly property url fallbackViewUrl: Qt.resolvedUrl("views/CardSurfaceView.qml")
     readonly property url viewUrl: {
+        if (root.activeFamily === "ansi") return Qt.resolvedUrl("views/AnsiView.qml")
         if (root.activeFamily === "iris") return Qt.resolvedUrl("views/IrisView.qml")
         if (root.activeFamily === "nihil") return Qt.resolvedUrl("views/NihilView.qml")
         if (root.activeFamily === "waffle") return Qt.resolvedUrl("views/WaffleView.qml")
@@ -132,7 +133,7 @@ Scope {
             title: "iNiRCalendar"
             Binding { target: floatWin; property: "visible"; value: CalendarState.open }
             surfaceFormat: ({ opaque: false })
-            color: (root.activeFamily === "nihil" && !root.useFallback && windowLoader.status === Loader.Ready) ? "transparent" : CalendarStyle.surface
+            color: (root.activeFamily === "nihil" && !root.useFallback && windowLoader.status === Loader.Ready) ? "transparent" : CalendarStyle.bodySurface
             BackgroundEffect.blurRegion: CompositorService.blurRegions && (floatWin.viewItem?.blurActive ?? false)
                 ? (floatWin.viewItem?.blurRegion ?? null)
                 : null

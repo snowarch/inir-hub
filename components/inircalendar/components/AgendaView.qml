@@ -121,7 +121,7 @@ Item {
                     visible: dayGroup.modelData.isToday
                     implicitWidth: todayTag.implicitWidth + Math.round(12 * root.d)
                     implicitHeight: Math.round(20 * root.d)
-                    radius: Math.round(10 * root.d)
+                    radius: CalendarStyle.compactRadius(10)
                     color: CalendarStyle.accentFill
 
                     StyledText {

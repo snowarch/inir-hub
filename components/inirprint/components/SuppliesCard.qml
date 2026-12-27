@@ -108,7 +108,33 @@ PrintPlate {
                             font.pixelSize: PrinterStyle.typeCaption
                             font.weight: PrinterStyle.weight(isAlert ? Font.Bold : Font.Normal)
                         }
+                        Row {
+                            id: ansiMeter
+                            visible: PrinterStyle.isAnsi
+                            Layout.fillWidth: true
+                            readonly property int cells: Math.max(8, Math.min(24, Math.floor(width / Math.max(6, PrinterStyle.typeCaption * 0.62))))
+                            readonly property int lit: isOkOnly ? ansiMeter.cells : Math.round((lvl / 100.0) * ansiMeter.cells)
+                            spacing: 0
+
+                            Text {
+                                text: "█".repeat(ansiMeter.lit)
+                                textFormat: Text.PlainText
+                                color: isOkOnly ? PrinterStyle.success : barColor
+                                font.family: PrinterStyle.fontMono
+                                font.pixelSize: PrinterStyle.typeCaption
+                                renderType: Text.NativeRendering
+                            }
+                            Text {
+                                text: "░".repeat(Math.max(0, ansiMeter.cells - ansiMeter.lit))
+                                textFormat: Text.PlainText
+                                color: PrinterStyle.border
+                                font.family: PrinterStyle.fontMono
+                                font.pixelSize: PrinterStyle.typeCaption
+                                renderType: Text.NativeRendering
+                            }
+                        }
                         Rectangle {
+                            visible: !PrinterStyle.isAnsi
                             Layout.fillWidth: true
                             implicitHeight: Math.round(6 * root.d)
                             radius: height / 2
