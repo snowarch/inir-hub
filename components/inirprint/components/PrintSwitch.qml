@@ -27,7 +27,26 @@ Item {
     Accessible.name: root.label
     Accessible.checked: root.checked
 
+    // ANSi terminal switch idiom: [x] on, [ ] off
     Rectangle {
+        visible: PrinterStyle.isAnsi
+        anchors.fill: parent
+        color: tap.containsMouse ? PrinterStyle.fillHover : "transparent"
+
+        Text {
+            anchors.centerIn: parent
+            text: root.checked ? "[x]" : "[ ]"
+            textFormat: Text.PlainText
+            color: root.checked ? PrinterStyle.accent : PrinterStyle.muted
+            font.family: PrinterStyle.fontMono
+            font.pixelSize: PrinterStyle.typeMeta
+            font.weight: root.checked ? Font.Bold : Font.Normal
+            renderType: Text.NativeRendering
+        }
+    }
+
+    Rectangle {
+        visible: !PrinterStyle.isAnsi
         anchors.fill: parent
         radius: height / 2
         color: root.checked
@@ -39,6 +58,7 @@ Item {
     }
 
     Rectangle {
+        visible: !PrinterStyle.isAnsi
         readonly property real knob: Math.max(8, root.height - root.inset * 2)
         readonly property real stretch: tap.pressed ? knob * 1.22 : knob
         x: root.checked ? (root.width - width - root.inset) : root.inset

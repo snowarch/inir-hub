@@ -1,7 +1,13 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "changes": {
+        "1.0.3": [
+            "Add native ANSi family support (families: []) via public FamilyStyle tokens, views/AnsiView.qml, and broken-line TUI frame",
+            "Adapt sidebar, switches ([x]/[ ]), buttons, plates, tiles, ink gauges, and status pill to ANSi terminal geometry",
+            "Honor ANSi status line insets, compositor blur, frame stroke, letterCase, scanlines, and draw/fade reveal",
+            "Fix iRiS overlay stretching full-screen width by removing anchors.fill from IrisView overlayLoader"
+        ],
         "1.0.2": [
             "Harden iRiS, NiHiL, Material, and Waffle views with missing imports, API guards, and Loader fallback",
             "Switch Panel lifecycle to resident lazy loading and add CardSurfaceView fallback on Loader.Error",

@@ -31,7 +31,7 @@ PrintPlate {
         spacing: Math.round(10 * root.d)
 
         MaterialSymbol {
-            visible: root.glyph.length > 0
+            visible: !PrinterStyle.isAnsi && root.glyph.length > 0
             Layout.preferredWidth: Math.round(20 * root.d)
             horizontalAlignment: Text.AlignHCenter
             text: root.glyph

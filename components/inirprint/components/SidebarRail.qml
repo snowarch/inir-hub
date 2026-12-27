@@ -29,8 +29,9 @@ Item {
         anchors.margins: Math.round(6 * root.d)
         spacing: Math.round(6 * root.d)
 
-        // Brand Header
+        // Brand Header (hidden in ANSi where outer AnsiPrintFrame shows title/CUPS status)
         RowLayout {
+            visible: !PrinterStyle.isAnsi
             Layout.fillWidth: true
             Layout.leftMargin: Math.round(root.compact ? 4 : 6 * root.d)
             Layout.rightMargin: Math.round(4 * root.d)
@@ -39,6 +40,7 @@ Item {
             spacing: Math.round(9 * root.d)
 
             PrintSquircle {
+                visible: !PrinterStyle.isAnsi
                 Layout.preferredWidth: Math.round(32 * root.d)
                 Layout.preferredHeight: Math.round(32 * root.d)
                 glyph: "print"
@@ -53,8 +55,8 @@ Item {
                 StyledText {
                     Layout.fillWidth: true
                     elide: Text.ElideRight
-                    text: "iNiRPrint"
-                    color: PrinterStyle.text
+                    text: PrinterStyle.say("iNiRPrint")
+                    color: PrinterStyle.isAnsi ? PrinterStyle.accent : PrinterStyle.text
                     font.family: PrinterStyle.fontTitle
                     font.pixelSize: PrinterStyle.typeBody
                     font.weight: PrinterStyle.weight(Font.Bold)
@@ -66,14 +68,14 @@ Item {
                     Rectangle {
                         width: Math.round(6 * root.d)
                         height: width
-                        radius: width / 2
+                        radius: PrinterStyle.pillRadius(width)
                         color: PrinterState.health?.cupsRunning ? PrinterStyle.success : PrinterStyle.danger
                     }
 
                     StyledText {
                         Layout.fillWidth: true
                         elide: Text.ElideRight
-                        text: PrinterState.health?.cupsRunning ? Translation.tr("CUPS online") : Translation.tr("CUPS offline")
+                        text: PrinterStyle.say(PrinterState.health?.cupsRunning ? Translation.tr("CUPS online") : Translation.tr("CUPS offline"))
                         color: PrinterStyle.subtext
                         font.family: PrinterStyle.fontMain
                         font.pixelSize: Math.max(9, Math.round(10 * root.d))
@@ -93,17 +95,18 @@ Item {
                 delegate: MouseArea {
                     id: navItem
                     required property var modelData
+                    required property int index
                     readonly property bool isCurrent: PrinterState.activePage === navItem.modelData.id
 
                     Layout.fillWidth: true
-                    implicitHeight: Math.round(38 * root.d)
+                    implicitHeight: Math.round((PrinterStyle.isAnsi ? 30 : 38) * root.d)
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: PrinterState.setPage(navItem.modelData.id)
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: PrinterStyle.isNihil ? Math.round(height / 2) : PrinterStyle.radiusTile
+                        radius: PrinterStyle.isAnsi ? 0 : (PrinterStyle.isNihil ? Math.round(height / 2) : PrinterStyle.radiusTile)
                         color: navItem.isCurrent
                             ? PrinterStyle.accentFill
                             : (navItem.containsMouse ? PrinterStyle.fillHover : "transparent")
@@ -112,11 +115,26 @@ Item {
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: Math.round((root.compact ? 0 : 12) * root.d)
-                        anchors.rightMargin: Math.round((root.compact ? 0 : 10) * root.d)
-                        spacing: Math.round(10 * root.d)
+                        anchors.leftMargin: Math.round((root.compact ? 0 : (PrinterStyle.isAnsi ? 8 : 12)) * root.d)
+                        anchors.rightMargin: Math.round((root.compact ? 0 : (PrinterStyle.isAnsi ? 8 : 10)) * root.d)
+                        spacing: Math.round((PrinterStyle.isAnsi ? 6 : 10) * root.d)
+
+                        Text {
+                            visible: PrinterStyle.isAnsi
+                            Layout.alignment: root.compact ? Qt.AlignHCenter : Qt.AlignVCenter
+                            Layout.fillWidth: root.compact
+                            horizontalAlignment: Text.AlignHCenter
+                            text: `[${navItem.index + 1}]`
+                            textFormat: Text.PlainText
+                            color: navItem.isCurrent ? PrinterStyle.inkOnAccentFill : PrinterStyle.accent
+                            font.family: PrinterStyle.fontMono
+                            font.pixelSize: PrinterStyle.typeCaption
+                            font.weight: navItem.isCurrent ? Font.Bold : Font.Normal
+                            renderType: Text.NativeRendering
+                        }
 
                         MaterialSymbol {
+                            visible: !PrinterStyle.isAnsi
                             Layout.alignment: root.compact ? Qt.AlignHCenter : Qt.AlignVCenter
                             Layout.fillWidth: root.compact
                             horizontalAlignment: Text.AlignHCenter
@@ -130,7 +148,7 @@ Item {
                             visible: !root.compact
                             Layout.fillWidth: true
                             elide: Text.ElideRight
-                            text: navItem.modelData.label
+                            text: PrinterStyle.say(navItem.modelData.label)
                             color: navItem.isCurrent ? PrinterStyle.inkOnAccentFill : PrinterStyle.text
                             font.family: PrinterStyle.fontMain
                             font.pixelSize: PrinterStyle.typeMeta
@@ -141,7 +159,7 @@ Item {
                             visible: !root.compact && Boolean(navItem.modelData.showBadge)
                             implicitWidth: badgeTxt.implicitWidth + Math.round(10 * root.d)
                             implicitHeight: Math.round(18 * root.d)
-                            radius: height / 2
+                            radius: PrinterStyle.pillRadius(height)
                             color: navItem.isCurrent ? PrinterStyle.inkOnAccentFill : PrinterStyle.fillHover
 
                             StyledText {
@@ -173,10 +191,10 @@ Item {
 
             Rectangle {
                 anchors.fill: parent
-                radius: PrinterStyle.isNihil ? Math.round(height / 2) : PrinterStyle.radiusTile
+                radius: PrinterStyle.isAnsi ? 0 : (PrinterStyle.isNihil ? Math.round(height / 2) : PrinterStyle.radiusTile)
                 color: addBtn.isCurrent
                     ? PrinterStyle.accentFill
-                    : (addBtn.containsMouse ? PrinterStyle.fillHover : PrinterStyle.formPlate)
+                    : (addBtn.containsMouse ? PrinterStyle.fillHover : (PrinterStyle.isAnsi ? "transparent" : PrinterStyle.formPlate))
                 border.width: addBtn.isCurrent ? 0 : 1
                 border.color: PrinterStyle.plateEdge
                 Behavior on color { ColorAnimation { duration: PrinterStyle.feedbackDuration } }
@@ -184,11 +202,26 @@ Item {
 
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: Math.round((root.compact ? 0 : 12) * root.d)
-                anchors.rightMargin: Math.round((root.compact ? 0 : 12) * root.d)
-                spacing: Math.round(8 * root.d)
+                anchors.leftMargin: Math.round((root.compact ? 0 : (PrinterStyle.isAnsi ? 8 : 12)) * root.d)
+                anchors.rightMargin: Math.round((root.compact ? 0 : (PrinterStyle.isAnsi ? 8 : 12)) * root.d)
+                spacing: Math.round((PrinterStyle.isAnsi ? 6 : 8) * root.d)
+
+                Text {
+                    visible: PrinterStyle.isAnsi
+                    Layout.alignment: root.compact ? Qt.AlignHCenter : Qt.AlignVCenter
+                    Layout.fillWidth: root.compact
+                    horizontalAlignment: Text.AlignHCenter
+                    text: "[+]"
+                    textFormat: Text.PlainText
+                    color: addBtn.isCurrent ? PrinterStyle.inkOnAccentFill : PrinterStyle.accent
+                    font.family: PrinterStyle.fontMono
+                    font.pixelSize: PrinterStyle.typeCaption
+                    font.weight: Font.Bold
+                    renderType: Text.NativeRendering
+                }
 
                 MaterialSymbol {
+                    visible: !PrinterStyle.isAnsi
                     Layout.alignment: root.compact ? Qt.AlignHCenter : Qt.AlignVCenter
                     Layout.fillWidth: root.compact
                     horizontalAlignment: Text.AlignHCenter
@@ -201,7 +234,7 @@ Item {
                     visible: !root.compact
                     Layout.fillWidth: true
                     elide: Text.ElideRight
-                    text: Translation.tr("Connect printer")
+                    text: PrinterStyle.say(Translation.tr("Connect printer"))
                     color: addBtn.isCurrent ? PrinterStyle.inkOnAccentFill : PrinterStyle.text
                     font.family: PrinterStyle.fontMain
                     font.pixelSize: PrinterStyle.typeMeta

@@ -16,6 +16,7 @@ Scope {
     readonly property bool windowed: PrinterState.windowed
     readonly property url fallbackViewUrl: Qt.resolvedUrl("views/CardSurfaceView.qml")
     readonly property url viewUrl: {
+        if (root.activeFamily === "ansi") return Qt.resolvedUrl("views/AnsiView.qml")
         if (root.activeFamily === "iris") return Qt.resolvedUrl("views/IrisView.qml")
         if (root.activeFamily === "nihil") return Qt.resolvedUrl("views/NihilView.qml")
         if (root.activeFamily === "waffle") return Qt.resolvedUrl("views/WaffleView.qml")
@@ -128,7 +129,7 @@ Scope {
             surfaceFormat: ({ opaque: false })
             color: (root.activeFamily === "nihil" && windowLoader.source !== root.fallbackViewUrl && windowLoader.status === Loader.Ready)
                 ? "transparent"
-                : PrinterStyle.surface
+                : PrinterStyle.bodySurface
             BackgroundEffect.blurRegion: CompositorService.blurRegions && (floatWin.viewItem?.blurActive ?? false)
                 ? (floatWin.viewItem?.blurRegion ?? null)
                 : null

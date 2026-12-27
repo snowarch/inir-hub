@@ -27,9 +27,12 @@ Item {
         anchors.fill: parent
         visible: !PrinterStyle.isIris || irisLoader.status !== Loader.Ready
         radius: root.radius
-        color: root.color
+        color: PrinterStyle.isAnsi && !root.lit
+            && (Qt.colorEqual(root.color, PrinterStyle.formPlate) || Qt.colorEqual(root.color, PrinterStyle.fill))
+            ? "transparent"
+            : root.color
         border.width: root.color.a > 0 && !(PrinterStyle.isNihil && root.lit) ? 1 : 0
-        border.color: PrinterStyle.plateEdge
+        border.color: PrinterStyle.isAnsi && root.lit ? PrinterStyle.accent : PrinterStyle.plateEdge
     }
 
     Item {

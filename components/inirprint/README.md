@@ -4,7 +4,7 @@
 
 > **Native CUPS / IPP printer manager & SANE scanner dashboard for [iNiR Shell](https://github.com/snowarch/inir) on Niri & Wayland.**
 
-**Version:** `1.0.2` · **License:** MIT · **Backend:** Pure Python stdlib (zero `pip` packages, zero root elevation in plugin) · **Families:** NiHiL, iRiS, Material (`ii`), Waffle · **Languages:** English (`en_US`), Spanish (`es_419`)
+**Version:** `1.0.3` · **License:** MIT · **Backend:** Pure Python stdlib (zero `pip` packages, zero root elevation in plugin) · **Families:** ANSi, NiHiL, iRiS, Material (`ii`), Waffle · **Languages:** English (`en_US`), Spanish (`es_419`)
 
 ---
 
@@ -397,6 +397,7 @@ Prints any document directly to a PDF file:
 
 | Family | Overlay Surface | Floating Window Mode |
 | :--- | :--- | :--- |
+| **ANSi** | Broken-line `AnsiPrintFrame` + native compositor blur + `[x]/[ ]` switches + character-cell ink gauges + draw/fade reveal | Frameless terminal `AnsiPrintFrame` window honoring `FamilyStyle` & `ansi.look.*` |
 | **NiHiL** | `NGlass` + native compositor blur (`ext-background-effect`) + `NFold` | `NGlass` self-rendered frosted glass shader (`blurArea: "widgets"`) — zero compositor rules required |
 | **iRiS** | `IrisMorphSurface` + `IrisFrame` bubble/island join | Clean opaque `IrisStyle.surface` window |
 | **Material (`ii`)** | Material 3 card surface + `Appearance` palette | Clean Material card window |
