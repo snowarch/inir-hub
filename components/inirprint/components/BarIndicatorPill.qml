@@ -91,8 +91,8 @@ PanelWindow {
         anchors.rightMargin: pillWin.isRight ? Math.round(4 * pillWin.d) : 0
 
         implicitWidth: Math.min(Math.round(210 * pillWin.d), pillRow.implicitWidth + Math.round(20 * pillWin.d))
-        implicitHeight: Math.round(32 * pillWin.d)
-        radius: height / 2
+        implicitHeight: Math.round((PrinterStyle.isAnsi ? 26 : 32) * pillWin.d)
+        radius: PrinterStyle.pillRadius(height)
         lit: pillWin.hasActivity || pillMouse.containsMouse
         color: pillMouse.containsMouse ? PrinterStyle.fillHover : PrinterStyle.surface
 
@@ -105,11 +105,12 @@ PanelWindow {
             Rectangle {
                 width: Math.round(7 * pillWin.d)
                 height: width
-                radius: width / 2
+                radius: PrinterStyle.pillRadius(width)
                 color: pillWin.statusColor
             }
 
             MaterialSymbol {
+                visible: !PrinterStyle.isAnsi
                 text: pillWin.hasError
                     ? "print_disabled"
                     : (pillWin.selDisconnected
@@ -122,7 +123,7 @@ PanelWindow {
             StyledText {
                 Layout.fillWidth: true
                 elide: Text.ElideRight
-                text: pillWin.statusLabel
+                text: PrinterStyle.say(pillWin.statusLabel)
                 color: PrinterStyle.text
                 font.family: PrinterStyle.fontMain
                 font.pixelSize: PrinterStyle.typeCaption

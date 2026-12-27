@@ -30,7 +30,7 @@ MouseArea {
 
     PrintPlate {
         anchors.fill: parent
-        radius: PrinterStyle.isNihil ? Math.round(height / 2) : PrinterStyle.radiusCard
+        radius: PrinterStyle.isAnsi ? 0 : (PrinterStyle.isNihil ? Math.round(height / 2) : PrinterStyle.radiusCard)
         lit: root.active
         color: ColorUtils.mix(
             PrinterStyle.accentFill,
@@ -47,7 +47,19 @@ MouseArea {
             anchors.rightMargin: Math.round(12 * root.d)
             spacing: Math.round(10 * root.d)
 
+            Text {
+                visible: PrinterStyle.isAnsi
+                text: root.active ? "[x]" : " > "
+                textFormat: Text.PlainText
+                color: root.active ? root.fg : PrinterStyle.accent
+                font.family: PrinterStyle.fontMono
+                font.pixelSize: PrinterStyle.typeMeta
+                font.weight: root.active ? Font.Bold : Font.Normal
+                renderType: Text.NativeRendering
+            }
+
             MaterialSymbol {
+                visible: !PrinterStyle.isAnsi
                 text: root.glyph
                 iconSize: Math.round(19 * root.d)
                 fill: root.active ? 1 : 0

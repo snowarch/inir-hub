@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import qs.services
 import qs.modules.common.widgets
 import "../state"
+import "ansi"
 
 Item {
     id: root
@@ -26,7 +27,7 @@ Item {
     }
 
     readonly property var pageMeta: ({
-        overview: { title: Translation.tr("Printers"), sub: PrinterState.selectedPrinter ? (PrinterState.selectedPrinter.info || PrinterState.selectedPrinter.name) : Translation.tr("Device overview and quick controls"), url: "OverviewPage.qml" },
+        overview: { title: Translation.tr("Printers"), sub: PrinterState.selectedPrinter ? (PrinterState.selectedPrinter.info || PrinterState.selectedPrinter.name) : Translation.tr("Device overview and quick controls"), url: PrinterStyle.isAnsi ? "ansi/AnsiOverviewPage.qml" : "OverviewPage.qml" },
         queue: { title: Translation.tr("Print queue"), sub: Translation.tr("Active jobs and print history"), url: "QueuePage.qml" },
         print: { title: Translation.tr("Print document"), sub: Translation.tr("Files, clipboard text, and layout options"), url: "PrintFilePage.qml" },
         options: { title: Translation.tr("Print options"), sub: Translation.tr("Paper, quality, color tuning, and PPD defaults"), url: "OptionsPage.qml" },
@@ -52,16 +53,34 @@ Item {
 
     RowLayout {
         anchors.fill: parent
-        spacing: 0
+        spacing: PrinterStyle.isAnsi ? 8 : 0
 
-        SidebarRail {
-            id: rail
-            compact: root.compactRail
+        Item {
             Layout.fillHeight: true
-            Layout.preferredWidth: implicitWidth
+            Layout.preferredWidth: PrinterStyle.isAnsi ? (rail.implicitWidth + 16) : rail.implicitWidth
+
+            AnsiPrintFrame {
+                visible: PrinterStyle.isAnsi
+                anchors.fill: parent
+                title: Translation.tr("Printers")
+                status: PrinterStyle.say(PrinterState.health?.cupsRunning ? Translation.tr("CUPS online") : Translation.tr("CUPS offline"))
+                padX: 4
+                padY: 2
+            }
+
+            SidebarRail {
+                id: rail
+                anchors.fill: parent
+                anchors.leftMargin: PrinterStyle.isAnsi ? 8 : 0
+                anchors.rightMargin: PrinterStyle.isAnsi ? 8 : 0
+                anchors.topMargin: PrinterStyle.isAnsi ? 18 : 0
+                anchors.bottomMargin: PrinterStyle.isAnsi ? 14 : 0
+                compact: root.compactRail
+            }
         }
 
         Rectangle {
+            visible: !PrinterStyle.isAnsi
             Layout.fillHeight: true
             Layout.topMargin: Math.round(8 * root.d)
             Layout.bottomMargin: Math.round(8 * root.d)
@@ -91,17 +110,17 @@ Item {
                     StyledText {
                         Layout.fillWidth: true
                         elide: Text.ElideRight
-                        text: root.currentMeta.title
+                        text: PrinterStyle.say(root.currentMeta.title)
                         color: PrinterStyle.text
                         font.family: PrinterStyle.fontTitle
-                        font.pixelSize: Math.round(18 * root.d)
+                        font.pixelSize: Math.round((PrinterStyle.isAnsi ? 15 : 18) * root.d)
                         font.weight: PrinterStyle.weight(Font.Bold)
                     }
 
                     StyledText {
                         Layout.fillWidth: true
                         elide: Text.ElideRight
-                        text: root.currentMeta.sub
+                        text: PrinterStyle.say(root.currentMeta.sub)
                         color: PrinterStyle.subtext
                         font.family: PrinterStyle.fontMain
                         font.pixelSize: PrinterStyle.typeCaption
@@ -230,11 +249,11 @@ Item {
                     visible: pageScroll.contentHeight > pageScroll.height + 2
                     anchors.right: parent.right
                     y: pageScroll.visibleArea.yPosition * pageScroll.height
-                    width: Math.round(4 * root.d)
+                    width: PrinterStyle.isAnsi ? 2 : Math.round(4 * root.d)
                     height: Math.max(Math.round(28 * root.d), pageScroll.visibleArea.heightRatio * pageScroll.height)
-                    radius: width / 2
-                    color: root.scrollColor
-                    opacity: 0.4
+                    radius: PrinterStyle.pillRadius(width)
+                    color: PrinterStyle.isAnsi ? PrinterStyle.accent : root.scrollColor
+                    opacity: PrinterStyle.isAnsi ? 0.7 : 0.4
                 }
             }
         }
