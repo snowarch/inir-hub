@@ -810,7 +810,16 @@ WSettingsPage {
             onTextEdited: newText => root.setRecordingConfig("screenRecord.savePath", newText)
         }
 
+        WSettingsSwitch {
+            label: Translation.tr("Save screenshots as files")
+            icon: "image"
+            description: Translation.tr("Off, a shot only goes to the clipboard.")
+            checked: Config.options?.regionSelector?.saveToDisk ?? true
+            onToggled: checked => Config.setNestedValue("regionSelector.saveToDisk", checked)
+        }
+
         WSettingsTextField {
+            visible: Config.options?.regionSelector?.saveToDisk ?? true
             label: Translation.tr("Screenshots folder")
             icon: "image"
             description: Translation.tr("Leave empty to use Pictures/Screenshots")

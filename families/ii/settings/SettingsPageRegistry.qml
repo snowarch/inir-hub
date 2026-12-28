@@ -1484,6 +1484,13 @@ Singleton {
         {
             pageIndex: 6, pageName: root.pages[6].name,
             section: Translation.tr("Region selector (screen snipping/Google Lens)"),
+            label: Translation.tr("Save screenshots as files"),
+            description: Translation.tr("Off, a shot only goes to the clipboard."),
+            keywords: ["screenshot", "snip", "capture", "save", "clipboard", "disk", "copy"]
+        },
+        {
+            pageIndex: 6, pageName: root.pages[6].name,
+            section: Translation.tr("Region selector (screen snipping/Google Lens)"),
             label: Translation.tr("Screenshots folder"),
             description: Translation.tr("Choose where iNiR screenshots are saved"),
             keywords: ["screenshot", "snip", "capture", "save", "path", "folder", "directory", "destination"]

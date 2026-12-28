@@ -700,6 +700,7 @@ WSettingsPage {
         }
 
         WSettingsRow {
+            visible: Config.options?.regionSelector?.saveToDisk ?? true
             label: Translation.tr("Screenshots folder")
             icon: "image"
             description: Directories.shortHomePath(root.effectiveScreenshotPath)

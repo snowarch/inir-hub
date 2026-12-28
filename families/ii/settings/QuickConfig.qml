@@ -1849,6 +1849,7 @@ ContentPage {
             }
 
             ContentSubsection {
+                visible: Config.options?.regionSelector?.saveToDisk ?? true
                 title: Translation.tr("Screenshots")
 
                 StyledText {

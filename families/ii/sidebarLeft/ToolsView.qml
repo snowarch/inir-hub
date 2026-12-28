@@ -170,7 +170,7 @@ Item {
                         visible: CompositorService.niriNative
                         tileIcon: "screenshot_monitor"
                         label: Translation.tr("Window")
-                        onClicked: Quickshell.execDetached(["niri", "msg", "action", "screenshot-window"])
+                        onClicked: ShellExec.ipc("region", "window")
                     }
                 }
             }

@@ -812,6 +812,16 @@ ContentPage {
                 title: Translation.tr("Snip behavior")
 
                 SettingsSwitch {
+                    setting: "regionSelector.saveToDisk"
+                    buttonIcon: "save"
+                    text: Translation.tr("Save screenshots as files")
+                    checked: Config.options?.regionSelector?.saveToDisk ?? true
+                    onCheckedChanged: Config.setNestedValue("regionSelector.saveToDisk", checked)
+                    StyledToolTip {
+                        text: Translation.tr("Off, a shot only goes to the clipboard.")
+                    }
+                }
+                SettingsSwitch {
                     setting: "regionSelector.rememberSnipChoice"
                     buttonIcon: "history"
                     text: Translation.tr("Remember last snip choice")
@@ -1222,6 +1232,7 @@ ContentPage {
             }
 
             FolderRow {
+                visible: Config.options?.regionSelector?.saveToDisk ?? true
                 setting: "regionSelector.savePath"
                 title: Translation.tr("Screenshots folder")
                 path: root.effectiveScreenshotPath
@@ -1380,6 +1391,7 @@ ContentPage {
             }
 
             ContentSubsection {
+                visible: Config.options?.regionSelector?.saveToDisk ?? true
                 title: Translation.tr("File naming")
 
                 ContentSubsectionLabel {
