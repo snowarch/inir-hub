@@ -106,11 +106,12 @@ JsonObject {
             property string windows: "start"
             property string media: "center"
             property string tray: "end"
+            property string update: "end"
             property string status: "end"
             property string clock: "end"
             property string power: "end"
         }
-        property list<string> order: ["logo", "workspaces", "windows", "media", "focus", "calculator", "clipboard", "wallpapers", "tray", "status", "clock", "power", "weather", "notifications", "spacer", "spacer2"]
+        property list<string> order: ["logo", "workspaces", "windows", "media", "focus", "calculator", "clipboard", "wallpapers", "tray", "update", "status", "clock", "power", "weather", "notifications", "spacer", "spacer2"]
         // "dots" or "numbers".
         property string workspaceStyle: "dots"
         // The open windows of the workspace, at most this many; fewer when the bar has no room.

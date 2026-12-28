@@ -1067,50 +1067,146 @@ Item {
         id: shellUpdateCard
         ColumnLayout {
             id: updateCard
-            readonly property var changes: ShellUpdates.commitLog.split("\n").filter(l => l.length > 0)
-                .map(l => l.split("|")[1] ?? l)
+            readonly property bool dotted: IrisStyle.lookOf(updateCard) === "nothing"
             spacing: 10 * root.d
             CardHeader {
                 glyph: "rocket_launch"
                 tint: IrisStyle.secondaryAccent
-                title: ShellUpdates.remoteVersion.length > 0
-                    ? Translation.tr("iNiR %1").arg(ShellUpdates.remoteVersion) : Translation.tr("New iNiR")
-                detail: ShellUpdates.repoDiverged
-                    ? Translation.tr("Upstream history changed; your local work is kept")
-                    : ShellUpdates.commitsBehind > 0
-                        ? Translation.tr("%1 commits behind").arg(ShellUpdates.commitsBehind)
-                        : Translation.tr("Ready to update")
+                title: ShellUpdates.headline
+                detail: ShellUpdates.repoDiverged && !ShellUpdates.isUpdating
+                    ? Translation.tr("Upstream history changed; your local work is kept") : ShellUpdates.standing
             }
             IrisText {
                 Layout.fillWidth: true
-                visible: text.length > 0
-                text: updateCard.changes.length > 0
-                    ? updateCard.changes.slice(0, 5).map(s => "• " + s).join("\n")
-                        + (updateCard.changes.length > 5 ? "\n" + Translation.tr("+%1 more").arg(updateCard.changes.length - 5) : "")
-                    : ShellUpdates.latestMessage
-                color: IrisStyle.subtext
+                visible: !ShellUpdates.isUpdating && ShellUpdates.trouble.length > 0
+                text: ShellUpdates.trouble
+                color: IrisStyle.danger
                 wrapMode: Text.WordWrap
-                maximumLineCount: 9
-                elide: Text.ElideRight
                 font.pixelSize: IrisStyle.typeMeta
             }
-            IrisButton {
+            Item {
                 Layout.fillWidth: true
-                visible: ShellUpdates.selfUpdateSupported
-                enabled: !ShellUpdates.isUpdating
-                text: ShellUpdates.isUpdating ? Translation.tr("Updating…")
-                    : ShellUpdates.repoDiverged ? Translation.tr("Repair & Update") : Translation.tr("Update now")
-                buttonRadius: root.plateRadius
-                implicitHeight: Math.round(38 * root.d)
-                onClicked: { root.close(); ShellUpdates.performUpdate() }
+                visible: !ShellUpdates.isUpdating && ShellUpdates.newsRows.length > 0
+                implicitHeight: Math.min(newsList.implicitHeight, Math.round(280 * root.d))
+                Flickable {
+                    id: newsFlick
+                    anchors.fill: parent
+                    contentHeight: newsList.implicitHeight
+                    boundsBehavior: Flickable.StopAtBounds
+                    clip: true
+                    ColumnLayout {
+                        id: newsList
+                        width: newsFlick.width
+                        spacing: 0
+                        Repeater {
+                            model: ShellUpdates.newsRows
+                            RowLayout {
+                                id: newsRow
+                                required property var modelData
+                                required property int index
+                                readonly property string row: newsRow.modelData.row
+                                Layout.fillWidth: true
+                                Layout.topMargin: newsRow.index === 0 ? 0 : Math.round((newsRow.row === "release" ? 16 : newsRow.row === "note" || newsRow.row === "summary" ? 4 : 10) * root.d)
+                                spacing: IrisStyle.spaceSmall
+                                IrisText {
+                                    visible: newsRow.row === "note" && newsRow.modelData.columns
+                                    Layout.preferredWidth: Math.round(62 * root.d)
+                                    Layout.alignment: Qt.AlignTop
+                                    text: newsRow.modelData.area ?? ""
+                                    color: IrisStyle.subtext
+                                    font.pixelSize: IrisStyle.typeMeta
+                                    elide: Text.ElideRight
+                                }
+                                IrisText {
+                                    readonly property bool names: newsRow.row !== "note" && newsRow.row !== "summary"
+                                    Layout.fillWidth: true
+                                    text: newsRow.modelData.text
+                                    wrapMode: Text.WordWrap
+                                    color: newsRow.row === "summary" ? IrisStyle.subtext : IrisStyle.text
+                                    font.pixelSize: newsRow.row === "release" ? IrisStyle.typeHeadline : IrisStyle.typeMeta
+                                    font.weight: IrisStyle.weight(names ? Font.DemiBold : Font.Normal)
+                                }
+                            }
+                        }
+                    }
+                }
+                IrisScrollEdge { anchors.fill: newsFlick; flick: newsFlick; blurs: false }
             }
-            IrisButton {
+            RowLayout {
                 Layout.fillWidth: true
-                quiet: true
-                text: Translation.tr("Not now")
-                buttonRadius: root.plateRadius
-                implicitHeight: Math.round(32 * root.d)
-                onClicked: { root.close(); ShellUpdates.dismiss() }
+                visible: ShellUpdates.isUpdating
+                spacing: IrisStyle.spaceSmall
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 0
+                    IrisText {
+                        Layout.fillWidth: true
+                        text: ShellUpdates.updateStage
+                        font.pixelSize: IrisStyle.typeLabel
+                        elide: Text.ElideRight
+                    }
+                    IrisText {
+                        Layout.fillWidth: true
+                        visible: text.length > 0
+                        text: ShellUpdates.updateDetail
+                        color: IrisStyle.subtext
+                        font.pixelSize: IrisStyle.typeFootnote
+                        elide: Text.ElideMiddle
+                    }
+                }
+                IrisNumber {
+                    text: ShellUpdates.progressText
+                    pixelSize: IrisStyle.typeTitleLarge
+                    weight: IrisStyle.figureWeight
+                    color: IrisStyle.text
+                }
+            }
+            Item {
+                Layout.fillWidth: true
+                visible: ShellUpdates.isUpdating
+                implicitHeight: Math.round((updateCard.dotted ? 5 : 3) * root.d)
+                IrisDotStrip {
+                    visible: updateCard.dotted
+                    anchors.fill: parent
+                    value: ShellUpdates.updateProgress
+                    indeterminate: ShellUpdates.updateTotalSteps === 0
+                }
+                Rectangle {
+                    visible: !updateCard.dotted
+                    anchors.fill: parent
+                    radius: height / 2
+                    color: IrisStyle.fill
+                    Rectangle {
+                        height: parent.height
+                        width: Math.round(parent.width * ShellUpdates.updateProgress)
+                        radius: height / 2
+                        color: IrisStyle.secondaryAccent
+                        Behavior on width { NumberAnimation { duration: IrisStyle.morphDuration; easing.type: Easing.OutCubic } }
+                    }
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                visible: !ShellUpdates.isUpdating
+                spacing: IrisStyle.spaceSmall
+                IrisButton {
+                    Layout.fillWidth: true
+                    quiet: true
+                    text: Translation.tr("Not now")
+                    buttonRadius: root.plateRadius
+                    implicitHeight: Math.round(36 * root.d)
+                    onClicked: { root.close(); ShellUpdates.dismiss() }
+                }
+                IrisButton {
+                    Layout.fillWidth: true
+                    visible: ShellUpdates.selfUpdateSupported
+                    emphasized: true
+                    text: ShellUpdates.actionLabel
+                    buttonRadius: root.plateRadius
+                    implicitHeight: Math.round(36 * root.d)
+                    // Without a terminal this card is where the update is followed.
+                    onClicked: { if (ShellUpdates.opensTerminal) root.close(); ShellUpdates.performUpdate() }
+                }
             }
         }
     }
