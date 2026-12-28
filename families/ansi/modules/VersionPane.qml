@@ -117,7 +117,6 @@ Pane {
         visible: root.trouble.length > 0
         y: root.over * Tui.ch
         width: root.width
-        height: visible ? Math.min(4, lineCount) * Tui.ch : 0
         wrapMode: Text.WordWrap
         maximumLineCount: 4
         say: root.trouble

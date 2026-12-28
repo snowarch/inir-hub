@@ -247,7 +247,7 @@ PanelWindow {
                             : ShellUpdates.trouble || (ShellUpdates.hasUpdate ? Translation.tr("Your settings and edits stay") : "")
                         kind: ShellUpdates.isUpdating ? "body" : "caption"
                         wrapMode: ShellUpdates.isUpdating ? Text.NoWrap : Text.Wrap
-                        maximumLineCount: 3
+                        maximumLineCount: 4
                         color: !ShellUpdates.isUpdating && ShellUpdates.trouble.length > 0 ? Lattice.critical : Lattice.textSecondary
                     }
                     LText { visible: ShellUpdates.isUpdating; tabular: true; text: ShellUpdates.progressText }

@@ -205,7 +205,7 @@ NPopup {
                 anchors.rightMargin: NihilStyle.s(12)
                 anchors.verticalCenter: parent.verticalCenter
                 wrapMode: ShellUpdates.isUpdating ? Text.NoWrap : Text.Wrap
-                maximumLineCount: 3
+                maximumLineCount: 4
                 elide: Text.ElideRight
                 text: ShellUpdates.isUpdating ? ShellUpdates.updateDetail
                     : ShellUpdates.trouble || (ShellUpdates.hasUpdate ? Translation.tr("Your settings and edits stay") : "")
