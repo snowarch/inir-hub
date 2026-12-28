@@ -24,7 +24,7 @@ Item {
     onSectionChanged: if (root.open) { root.from = null; root.page = root.section }
     onNarrowChanged: if (!root.narrow) root.page = ""
 
-    // The list on show: "wifi", "bluetooth", "output" or "input". Empty is the controls themselves.
+    // The list on show: "wifi", "bluetooth", "vpn", "output" or "input". Empty is the controls themselves.
     property string page: ""
     // What held the keys when a list opened: they go back to it when the list closes.
     property Item from: null
@@ -240,6 +240,7 @@ Item {
             options: [
                 ...(Network.wifiDevice ? [{ value: "wifi", label: Translation.tr("Wi-Fi") }] : []),
                 ...(BluetoothStatus.available ? [{ value: "bluetooth", label: Translation.tr("Bluetooth") }] : []),
+                ...(Vpn.available ? [{ value: "vpn", label: Translation.tr("VPN") }] : []),
                 { value: "output", label: Translation.tr("Output") },
                 { value: "input", label: Translation.tr("Input") }
             ]
@@ -318,7 +319,7 @@ Item {
                 }
             }
 
-            Row {
+            Flow {
                 id: radios
                 width: parent.width
                 spacing: NihilStyle.spacing
@@ -351,6 +352,17 @@ Item {
                     usable: bt.available
                     onTapped: bt.mainAction()
                     onOpened: root.show("bluetooth")
+                }
+                // Only where there is a VPN: the column keeps its shape for everybody else.
+                NTile {
+                    visible: Vpn.available
+                    width: parent.width
+                    glyph: Vpn.connected ? "shield_check" : "shield"
+                    name: Translation.tr("VPN")
+                    note: Vpn.summary
+                    on: Vpn.connected
+                    onTapped: Vpn.toggle()
+                    onOpened: root.show("vpn")
                 }
             }
 

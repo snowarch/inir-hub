@@ -31,6 +31,7 @@ import qs.modules.ii.sidebarRight.quickToggles
 import qs.modules.ii.sidebarRight.quickToggles.classicStyle
 import qs.modules.ii.sidebarRight.bluetoothDevices
 import qs.modules.ii.sidebarRight.nightLight
+import qs.modules.ii.sidebarRight.vpn
 import qs.modules.ii.sidebarRight.hotspot
 import qs.modules.ii.sidebarRight.volumeMixer
 import qs.modules.ii.sidebarRight.wifiNetworks
@@ -69,6 +70,7 @@ Item {
     property bool showEventsDialog: false
     property bool showHotspotDialog: false
     property bool showNightLightDialog: false
+    property bool showVpnDialog: false
     property bool showWifiDialog: false
     property bool editMode: false
     property bool layoutEditMode: false // Edit mode for reordering Controls sections
@@ -750,6 +752,7 @@ Item {
                 root.showAudioInputDialog  = false
                 root.showNightLightDialog  = false
                 root.showHotspotDialog     = false
+                root.showVpnDialog         = false
                 root.eventsDialogEditEvent = null
             }
         }
@@ -1658,6 +1661,7 @@ Item {
                                             function onOpenBluetoothDialog()   { root.showBluetoothDialog   = true }
                                             function onOpenNightLightDialog()  { root.showNightLightDialog  = true }
                                             function onOpenHotspotDialog()     { root.showHotspotDialog     = true }
+                                            function onOpenVpnDialog()         { root.showVpnDialog         = true }
                                             function onOpenWifiDialog()        { root.showWifiDialog        = true }
                                         }
                                     }
@@ -1675,6 +1679,7 @@ Item {
                                             function onOpenBluetoothDialog()   { root.showBluetoothDialog   = true }
                                             function onOpenNightLightDialog()  { root.showNightLightDialog  = true }
                                             function onOpenHotspotDialog()     { root.showHotspotDialog     = true }
+                                            function onOpenVpnDialog()         { root.showVpnDialog         = true }
                                             function onOpenWifiDialog()        { root.showWifiDialog        = true }
                                         }
                                     }
@@ -1812,6 +1817,10 @@ Item {
     ToggleDialog {
         shownPropertyString: "showHotspotDialog"
         dialog: HotspotDialog {}
+    }
+    ToggleDialog {
+        shownPropertyString: "showVpnDialog"
+        dialog: VpnDialog {}
     }
     ToggleDialog {
         shownPropertyString: "showWifiDialog"

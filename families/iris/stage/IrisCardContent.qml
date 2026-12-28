@@ -119,11 +119,15 @@ Item {
         property string label: ""
         property string detail: ""
         property bool on: false
+        property string connection: ""
+        readonly property var choice: Vpn.choices.find(entry => entry.id === vpnRow.connection) ?? null
+        readonly property bool told: ["busy", "failed"].includes(vpnRow.choice?.state ?? "")
         signal toggled()
         implicitHeight: Math.round(42 * root.d)
         cursorShape: Qt.PointingHandCursor
         hoverEnabled: true
-        enabled: !Vpn.busy
+        // While one connects its own row gives up; the others wait.
+        enabled: !Vpn.busy || vpnRow.choice?.state === "busy"
         Accessible.role: Accessible.CheckBox
         Accessible.name: vpnRow.label
         Accessible.checked: vpnRow.on
@@ -153,9 +157,9 @@ Item {
                 }
                 IrisText {
                     Layout.fillWidth: true
-                    visible: vpnRow.detail.length > 0
-                    text: vpnRow.detail
-                    color: IrisStyle.textSecondary
+                    visible: text.length > 0
+                    text: vpnRow.told ? vpnRow.choice.note : vpnRow.detail
+                    color: vpnRow.choice?.state === "failed" ? IrisStyle.danger : IrisStyle.textSecondary
                     elide: Text.ElideRight
                     font.pixelSize: IrisStyle.typeFootnote
                 }
@@ -856,10 +860,11 @@ Item {
                 Layout.fillWidth: true
                 visible: Vpn.tailscaleInstalled
                 label: "Tailscale"
+                connection: "tailscale"
                 detail: Vpn.tailscaleUp ? vpn.hide(Vpn.tailscaleAddress)
                     : Vpn.tailscaleSignedOut ? Translation.tr("Signed out") : Translation.tr("Off")
                 on: Vpn.tailscaleUp
-                onToggled: Vpn.toggleTailscale()
+                onToggled: Vpn.choose("tailscale")
             }
             IrisButton {
                 Layout.fillWidth: true
@@ -972,9 +977,10 @@ Item {
                     VpnRow {
                         Layout.fillWidth: true
                         label: profile.modelData.name
+                        connection: profile.modelData.uuid
                         detail: profile.modelData.active && profile.facts?.address ? profile.modelData.type + " · " + vpn.hide(profile.facts.address) : profile.modelData.type
                         on: profile.modelData.active
-                        onToggled: Vpn.toggleProfile(profile.modelData.uuid)
+                        onToggled: Vpn.choose(profile.modelData.uuid)
                     }
                     VpnFacts {
                         Layout.fillWidth: true
@@ -1015,6 +1021,14 @@ Item {
                 maximumLineCount: 3
                 elide: Text.ElideRight
                 font.pixelSize: IrisStyle.typeMeta
+            }
+            IrisButton {
+                Layout.fillWidth: true
+                visible: Vpn.needsSecrets && Vpn.failed.length > 0
+                text: Translation.tr("Type the password")
+                buttonRadius: root.plateRadius
+                implicitHeight: Math.round(34 * root.d)
+                onClicked: Vpn.askSecrets(Vpn.failed)
             }
             IrisText {
                 Layout.fillWidth: true

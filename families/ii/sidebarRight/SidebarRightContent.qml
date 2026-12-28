@@ -23,6 +23,7 @@ import qs.modules.ii.sidebarRight.calendar
 import qs.modules.ii.sidebarRight.todo
 import qs.modules.ii.sidebarRight.hotspot
 import qs.modules.ii.sidebarRight.nightLight
+import qs.modules.ii.sidebarRight.vpn
 import qs.modules.ii.sidebarRight.volumeMixer
 import qs.modules.ii.sidebarRight.wifiNetworks
 import qs.modules.common.pill
@@ -51,6 +52,7 @@ Item {
     property bool showEventsDialog: false
     property bool showHotspotDialog: false
     property bool showNightLightDialog: false
+    property bool showVpnDialog: false
     property bool showWifiDialog: false
     property bool editMode: false
     property string expandedWidgetType: ""
@@ -73,7 +75,7 @@ Item {
 
     readonly property bool anyDialogOpen: showAudioOutputDialog || showAudioInputDialog
         || showBluetoothDialog || showEventsDialog || showHotspotDialog
-        || showNightLightDialog || showWifiDialog || root.detailOpen
+        || showNightLightDialog || showVpnDialog || showWifiDialog || root.detailOpen
     // Collapse the notification zone (and the panel around it) when there is
     // nothing to show. Dialogs re-expand so they keep their full canvas.
     readonly property bool notifsCollapsed: (Config.options?.material?.sidebar?.collapseEmptyNotifications ?? false)
@@ -363,6 +365,7 @@ Item {
                 root.showAudioInputDialog = false;
                 root.showNightLightDialog = false;
                 root.showHotspotDialog = false;
+                root.showVpnDialog = false;
                 root.eventsDialogEditEvent = null;
             }
         }
@@ -948,6 +951,7 @@ Item {
                             function onOpenBluetoothDialog() { root.showBluetoothDialog = true }
                             function onOpenNightLightDialog() { root.showNightLightDialog = true }
                             function onOpenHotspotDialog() { root.showHotspotDialog = true }
+                            function onOpenVpnDialog() { root.showVpnDialog = true }
                             function onOpenWifiDialog() { root.showWifiDialog = true }
                             function onOpenEventsDialog(editEvent) {
                                 root.eventsDialogEditEvent = editEvent
@@ -1184,6 +1188,11 @@ Item {
     ToggleDialog {
         shownPropertyString: "showHotspotDialog"
         dialog: HotspotDialog {}
+    }
+
+    ToggleDialog {
+        shownPropertyString: "showVpnDialog"
+        dialog: VpnDialog {}
     }
 
     ToggleDialog {

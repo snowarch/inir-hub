@@ -2374,7 +2374,6 @@
   "Disable EasyEffects": "禁用 EasyEffects",
   "Disable faces you never use. Core faces such as media, mixer, calendar, link and power stay available because they are part of the Pill's primary navigation.": "可禁用从不使用的界面。媒体、混音器、日历、链接和电源等核心界面始终可用，因为它们属于 Pill 的主导航。",
   "Disable to keep full previews only in the core workspace and reduce capture work": "禁用后仅在核心工作区保留完整预览，以减少捕获开销",
-  "Disconnecting…": "正在断开连接…",
   "Dismiss Orbit before launching a pinned shell action": "启动固定的 Shell 操作前关闭 Orbit",
   "Display & input": "显示与输入",
   "Display fit": "显示适配",
@@ -3130,5 +3129,6 @@
   "Add to %1": "添加到“%1”",
   "Already bound to: %1": "已绑定到：%1",
   "Removed: %1": "已移除：%1",
-  "Invalid JSON format: %1": "JSON 格式无效：%1"
+  "Invalid JSON format: %1": "JSON 格式无效：%1",
+  "For the classic buttons and the control panel. The Android grid adds it in its edit mode.": "用于经典按钮和控制面板。Android 网格可在编辑模式中添加。"
 }

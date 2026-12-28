@@ -2374,7 +2374,6 @@
   "Disable EasyEffects": "تعطيل EasyEffects",
   "Disable faces you never use. Core faces such as media, mixer, calendar, link and power stay available because they are part of the Pill's primary navigation.": "عطّل الواجهات التي لا تستخدمها أبدًا. تظل الواجهات الأساسية، مثل الوسائط والمِزج والتقويم والروابط والطاقة، متاحة لأنها جزء من التنقل الرئيسي في Pill.",
   "Disable to keep full previews only in the core workspace and reduce capture work": "عطّله للاحتفاظ بالمعاينات الكاملة في مساحة العمل المركزية فقط وتقليل عمليات الالتقاط",
-  "Disconnecting…": "جارٍ قطع الاتصال…",
   "Dismiss Orbit before launching a pinned shell action": "إغلاق Orbit قبل تشغيل إجراء صدفة مثبّت",
   "Display & input": "الشاشة والإدخال",
   "Display fit": "ملاءمة الشاشة",
@@ -3130,5 +3129,6 @@
   "Add to %1": "إضافة إلى %1",
   "Already bound to: %1": "مُعيّن مسبقًا إلى: %1",
   "Removed: %1": "تمت الإزالة: %1",
-  "Invalid JSON format: %1": "تنسيق JSON غير صالح: %1"
+  "Invalid JSON format: %1": "تنسيق JSON غير صالح: %1",
+  "For the classic buttons and the control panel. The Android grid adds it in its edit mode.": "للأزرار الكلاسيكية ولوحة التحكم. تضيفه شبكة أندرويد في وضع التحرير."
 }

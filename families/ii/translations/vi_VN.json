@@ -2374,7 +2374,6 @@
   "Disable EasyEffects": "Tắt EasyEffects",
   "Disable faces you never use. Core faces such as media, mixer, calendar, link and power stay available because they are part of the Pill's primary navigation.": "Tắt các mặt bạn không bao giờ dùng. Các mặt cốt lõi như phương tiện, bộ trộn, lịch, liên kết và nguồn vẫn khả dụng vì thuộc điều hướng chính của Pill.",
   "Disable to keep full previews only in the core workspace and reduce capture work": "Tắt để chỉ giữ bản xem trước đầy đủ trong không gian làm việc cốt lõi và giảm tác vụ chụp",
-  "Disconnecting…": "Đang ngắt kết nối…",
   "Dismiss Orbit before launching a pinned shell action": "Đóng Orbit trước khi chạy tác vụ shell đã ghim",
   "Display & input": "Màn hình & thiết bị nhập",
   "Display fit": "Khớp màn hình",
@@ -3130,5 +3129,6 @@
   "Add to %1": "Thêm vào %1",
   "Already bound to: %1": "Đã được gán cho: %1",
   "Removed: %1": "Đã xóa: %1",
-  "Invalid JSON format: %1": "Định dạng JSON không hợp lệ: %1"
+  "Invalid JSON format: %1": "Định dạng JSON không hợp lệ: %1",
+  "For the classic buttons and the control panel. The Android grid adds it in its edit mode.": "Dành cho các nút cổ điển và bảng điều khiển. Lưới Android thêm nó trong chế độ chỉnh sửa."
 }

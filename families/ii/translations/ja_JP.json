@@ -2374,7 +2374,6 @@
   "Disable EasyEffects": "EasyEffectsを無効化",
   "Disable faces you never use. Core faces such as media, mixer, calendar, link and power stay available because they are part of the Pill's primary navigation.": "使用しないフェイスを無効にします。メディア、ミキサー、カレンダー、リンク、電源などの主要フェイスはPillのメインナビゲーションに含まれるため、引き続き利用できます。",
   "Disable to keep full previews only in the core workspace and reduce capture work": "無効にすると、完全なプレビューをコアワークスペースだけに表示し、キャプチャ処理を削減します",
-  "Disconnecting…": "切断中…",
   "Dismiss Orbit before launching a pinned shell action": "ピン留めしたシェルアクションの起動前にOrbitを閉じる",
   "Display & input": "ディスプレイと入力",
   "Display fit": "ディスプレイのフィット",
@@ -3130,5 +3129,6 @@
   "Add to %1": "%1 に追加",
   "Already bound to: %1": "割り当て済み：%1",
   "Removed: %1": "削除しました：%1",
-  "Invalid JSON format: %1": "無効な JSON 形式：%1"
+  "Invalid JSON format: %1": "無効な JSON 形式：%1",
+  "For the classic buttons and the control panel. The Android grid adds it in its edit mode.": "クラシックボタンとコントロールパネル用です。Android グリッドでは編集モードで追加します。"
 }

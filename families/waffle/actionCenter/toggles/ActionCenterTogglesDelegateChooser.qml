@@ -13,6 +13,7 @@ import qs.modules.waffle.actionCenter.bluetooth
 import qs.modules.waffle.actionCenter.hotspot
 import qs.modules.waffle.actionCenter.nightLight
 import qs.modules.waffle.actionCenter.volumeControl
+import qs.modules.waffle.actionCenter.vpn
 import qs.modules.waffle.actionCenter.wifi
 
 DelegateChooser {
@@ -55,6 +56,9 @@ DelegateChooser {
         ActionCenterToggleButton {
             toggleModel: VpnToggle {}
             icon: "globe-shield"
+            menu: Component {
+                VpnControl {}
+            }
         }
     }
     DelegateChoice {

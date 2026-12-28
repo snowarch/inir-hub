@@ -59,7 +59,7 @@ What a pane can hold:
 - **Time**: clock, calendar, agenda, the day, the year, world clocks, timer, the sky (sun and moon).
 - **Media**: what plays, lyrics, spectrum, sound.
 - **This computer**: system, processes, disks, packages waiting for an update, the system journal, network, Bluetooth,
-  power, controls, a summary of the machine, screen time, the iNiR version and what the next one brings.
+  VPN, power, controls, a summary of the machine, screen time, the iNiR version and what the next one brings.
 - **Work**: windows, notifications, clipboard, tasks, notes, news, calculator, characters to copy, your shortcuts, the
   assistant.
 - **And**: weather, wallpapers, the periodic table, a moving scene, and a snake to play.

@@ -2374,7 +2374,6 @@
   "Disable EasyEffects": "EasyEffects 비활성화",
   "Disable faces you never use. Core faces such as media, mixer, calendar, link and power stay available because they are part of the Pill's primary navigation.": "사용하지 않는 화면을 비활성화하세요. 미디어, 믹서, 캘린더, 링크, 전원 같은 핵심 화면은 Pill의 기본 탐색에 포함되므로 계속 사용할 수 있습니다.",
   "Disable to keep full previews only in the core workspace and reduce capture work": "비활성화하면 전체 미리보기를 핵심 작업 공간에만 유지하여 캡처 작업을 줄입니다",
-  "Disconnecting…": "연결 해제 중…",
   "Dismiss Orbit before launching a pinned shell action": "고정된 셸 동작을 실행하기 전에 Orbit 닫기",
   "Display & input": "디스플레이 및 입력",
   "Display fit": "화면 맞춤",
@@ -3130,5 +3129,6 @@
   "Add to %1": "%1에 추가",
   "Already bound to: %1": "이미 할당됨: %1",
   "Removed: %1": "삭제됨: %1",
-  "Invalid JSON format: %1": "잘못된 JSON 형식: %1"
+  "Invalid JSON format: %1": "잘못된 JSON 형식: %1",
+  "For the classic buttons and the control panel. The Android grid adds it in its edit mode.": "클래식 버튼과 제어판용입니다. Android 그리드에서는 편집 모드에서 추가합니다."
 }

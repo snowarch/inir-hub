@@ -2374,7 +2374,6 @@
   "Disable EasyEffects": "EasyEffects'i devre dışı bırak",
   "Disable faces you never use. Core faces such as media, mixer, calendar, link and power stay available because they are part of the Pill's primary navigation.": "Hiç kullanmadığınız yüzleri devre dışı bırakın. Medya, mikser, takvim, bağlantı ve güç gibi temel yüzler Pill'in ana gezinmesinin parçası olduğundan kullanılabilir kalır.",
   "Disable to keep full previews only in the core workspace and reduce capture work": "Tam önizlemeleri yalnızca ana çalışma alanında tutmak ve yakalama yükünü azaltmak için devre dışı bırakın",
-  "Disconnecting…": "Bağlantı kesiliyor…",
   "Dismiss Orbit before launching a pinned shell action": "Sabitlenmiş bir kabuk eylemini başlatmadan önce Orbit'i kapat",
   "Display & input": "Ekran ve giriş",
   "Display fit": "Ekrana sığdırma",
@@ -3130,5 +3129,6 @@
   "Add to %1": "%1 bölümüne ekle",
   "Already bound to: %1": "Zaten atanmış: %1",
   "Removed: %1": "Kaldırıldı: %1",
-  "Invalid JSON format: %1": "Geçersiz JSON biçimi: %1"
+  "Invalid JSON format: %1": "Geçersiz JSON biçimi: %1",
+  "For the classic buttons and the control panel. The Android grid adds it in its edit mode.": "Klasik düğmeler ve denetim paneli için. Android ızgarası bunu düzenleme modunda ekler."
 }

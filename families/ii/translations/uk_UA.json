@@ -2374,7 +2374,6 @@
   "Disable EasyEffects": "Вимкнути EasyEffects",
   "Disable faces you never use. Core faces such as media, mixer, calendar, link and power stay available because they are part of the Pill's primary navigation.": "Вимкніть панелі, якими ніколи не користуєтеся. Основні панелі — медіа, мікшер, календар, посилання та живлення — залишаються доступними, оскільки входять до основної навігації Pill.",
   "Disable to keep full previews only in the core workspace and reduce capture work": "Вимкніть, щоб повні ескізи були лише в основному робочому просторі та потребували менше захоплень",
-  "Disconnecting…": "Від'єднання…",
   "Dismiss Orbit before launching a pinned shell action": "Закривати Orbit перед запуском закріпленої дії оболонки",
   "Display & input": "Дисплей і введення",
   "Display fit": "Припасування дисплея",
@@ -3130,5 +3129,6 @@
   "Add to %1": "Додати до розділу «%1»",
   "Already bound to: %1": "Уже призначено: %1",
   "Removed: %1": "Видалено: %1",
-  "Invalid JSON format: %1": "Недійсний формат JSON: %1"
+  "Invalid JSON format: %1": "Недійсний формат JSON: %1",
+  "For the classic buttons and the control panel. The Android grid adds it in its edit mode.": "Для класичних кнопок і панелі керування. У сітці Android її додають у режимі редагування."
 }

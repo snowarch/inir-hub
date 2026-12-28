@@ -2374,7 +2374,6 @@
   "Disable EasyEffects": "EasyEffects disabled-iguk",
   "Disable faces you never use. Core faces such as media, mixer, calendar, link and power stay available because they are part of the Pill's primary navigation.": "Face atorneqanngitsut disabled-gikkit. Core faces soorlu media, mixer, calendar, link power-ilu available-iujuassapput Pill primary navigation-imiillutik.",
   "Disable to keep full previews only in the core workspace and reduce capture work": "Core workspace-imi full preview kisimi attatiinnarniarlugit capture work annikillisinniarlugu disabled-guk",
-  "Disconnecting…": "Disconnect-erneqarpoq…",
   "Dismiss Orbit before launching a pinned shell action": "Pinned shell action launch-ertinnagu Orbit dismiss-guk",
   "Display & input": "Display & input-i",
   "Display fit": "Display fit-i",
@@ -3130,5 +3129,6 @@
   "Add to %1": "%1-imut ilannguguk",
   "Already bound to: %1": "Atassuseriigaq: %1",
   "Removed: %1": "Piiarneqarpoq: %1",
-  "Invalid JSON format: %1": "JSON-ip ilusaa atorsinnaanngilaq: %1"
+  "Invalid JSON format: %1": "JSON-ip ilusaa atorsinnaanngilaq: %1",
+  "For the classic buttons and the control panel. The Android grid adds it in its edit mode.": "Toortakkanut klassiskiusunut aqutsissutinullu. Android-ip titarnera aaqqissuinermi ilanngussisarpoq."
 }

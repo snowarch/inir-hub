@@ -2374,7 +2374,6 @@
   "Disable EasyEffects": "Nonaktifkan EasyEffects",
   "Disable faces you never use. Core faces such as media, mixer, calendar, link and power stay available because they are part of the Pill's primary navigation.": "Nonaktifkan wajah yang tidak pernah Anda pakai. Wajah inti seperti media, mixer, kalender, tautan, dan daya tetap tersedia karena bagian dari navigasi utama Pill.",
   "Disable to keep full previews only in the core workspace and reduce capture work": "Nonaktifkan untuk menyimpan pratinjau penuh hanya di ruang kerja inti dan mengurangi kerja tangkapan",
-  "Disconnecting…": "Memutuskan…",
   "Dismiss Orbit before launching a pinned shell action": "Tutup Orbit sebelum menjalankan aksi shell yang disematkan",
   "Display & input": "Layar & input",
   "Display fit": "Penyesuaian tampilan",
@@ -3130,5 +3129,6 @@
   "Add to %1": "Tambahkan ke %1",
   "Already bound to: %1": "Sudah ditetapkan ke: %1",
   "Removed: %1": "Dihapus: %1",
-  "Invalid JSON format: %1": "Format JSON tidak valid: %1"
+  "Invalid JSON format: %1": "Format JSON tidak valid: %1",
+  "For the classic buttons and the control panel. The Android grid adds it in its edit mode.": "Untuk tombol klasik dan panel kontrol. Kisi Android menambahkannya di mode edit."
 }

@@ -390,7 +390,8 @@ Item {
             : ctl.moduleId === "record" ? ctl.recording
             : ctl.moduleId === "devices" ? root.picker === "devices"
             : Boolean(ctl.model?.toggled ?? false)
-        readonly property bool ready: ctl.moduleId === "record" || ctl.moduleId === "devices"
+        // A VPN button with no VPN still opens its list, which says what to add.
+        readonly property bool ready: ctl.moduleId === "record" || ctl.moduleId === "devices" || ctl.moduleId === "vpn"
             || Boolean(ctl.model?.available ?? true)
         readonly property color tint: IrisControlOptions.tintFor(ctl.moduleId)
         readonly property color ink: !ctl.ready ? IrisStyle.textTertiary
@@ -399,17 +400,18 @@ Item {
         // the page of its category.
         readonly property string expands: ctl.moduleId === "network" ? "network"
             : ctl.moduleId === "bluetooth" ? "bluetooth"
+            : ctl.moduleId === "vpn" ? "vpn"
             : IrisControlOptions.categoryOf(ctl.moduleId) === "display" ? "display"
             : IrisControlOptions.categoryOf(ctl.moduleId) === "system" ? "system"
             : IrisControlOptions.categoryOf(ctl.moduleId) === "sound" ? "devices" : ""
-        readonly property bool listOnClick: ctl.moduleId === "network" || ctl.moduleId === "bluetooth"
+        readonly property bool listOnClick: ["network", "bluetooth", "vpn"].includes(ctl.moduleId)
         // A connection's name when it says something: a cable's is NetworkManager's generic "Wired connection 1",
         // so a wired network reads Ethernet.
         readonly property string caption: ctl.moduleId === "network" && Network.ethernet && !Network.wifi ? Translation.tr("Ethernet")
             : ["network", "bluetooth", "vpn", "hotspot"].includes(ctl.moduleId) && ctl.lit && ctl.detail.length > 0 ? ctl.detail : ctl.label
         function activate(): void {
             if (!ctl.ready || root.editing) return
-            if (ctl.moduleId === "devices") { root.picker = root.picker === "devices" ? "" : "devices"; return }
+            if (ctl.moduleId === "devices" || ctl.moduleId === "vpn" && !Vpn.available) { root.togglePicker(ctl.moduleId); return }
             if (ctl.moduleId === "record") {
                 const args = Directories.recordCommand.slice()
                 args.push(...(ctl.recording ? ["--stop"] : ["--fullscreen", "--sound"]))

@@ -2374,7 +2374,6 @@
   "Disable EasyEffects": "EasyEffects deaktivieren",
   "Disable faces you never use. Core faces such as media, mixer, calendar, link and power stay available because they are part of the Pill's primary navigation.": "Deaktiviere Ansichten, die du nie verwendest. Kernansichten wie Medien, Mixer, Kalender, Link und Energie bleiben verfügbar, da sie zur Hauptnavigation der Pill gehören.",
   "Disable to keep full previews only in the core workspace and reduce capture work": "Deaktivieren, um vollständige Vorschauen nur auf der Kernarbeitsfläche beizubehalten und den Aufnahmeaufwand zu verringern",
-  "Disconnecting…": "Verbindung wird getrennt…",
   "Dismiss Orbit before launching a pinned shell action": "Orbit vor dem Ausführen einer angehefteten Shell-Aktion schließen",
   "Display & input": "Anzeige und Eingabe",
   "Display fit": "Anzeigeanpassung",
@@ -3130,5 +3129,6 @@
   "Add to %1": "Zu „%1“ hinzufügen",
   "Already bound to: %1": "Bereits zugewiesen an: %1",
   "Removed: %1": "Entfernt: %1",
-  "Invalid JSON format: %1": "Ungültiges JSON-Format: %1"
+  "Invalid JSON format: %1": "Ungültiges JSON-Format: %1",
+  "For the classic buttons and the control panel. The Android grid adds it in its edit mode.": "Für die klassischen Tasten und das Kontrollfeld. Das Android-Raster fügt sie im Bearbeitungsmodus hinzu."
 }
