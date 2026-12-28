@@ -80,7 +80,89 @@ Item {
 
     implicitHeight: 38
 
+    // ANSi mode: authentic 2-line character-cell Unicode block waveform + [████▌░░░░] seek bar
+    Column {
+        id: ansiSeek
+        visible: Skin.ansi
+        anchors.fill: parent
+        spacing: 2
+
+        readonly property int cells: Math.max(12, Math.min(44, Math.floor((root.width - 14) / Math.max(6, Appearance.font.pixelSize.smaller * 0.62))))
+        readonly property int filled: Math.round(root.fraction * ansiSeek.cells)
+        readonly property string waveChars: {
+            const glyphs = " ▁▂▃▄▅▆▇█"
+            let out = ""
+            for (let i = 0; i < ansiSeek.cells; i++) {
+                const t = i / Math.max(1, ansiSeek.cells - 1)
+                const active = i <= ansiSeek.filled
+                const amp = active ? (root.playing ? (0.2 + 0.8 * root.levelAt(t)) : 0.25) : 0.06
+                const idx = Math.max(0, Math.min(glyphs.length - 1, Math.round(amp * (glyphs.length - 1))))
+                out += glyphs.charAt(idx)
+            }
+            return out
+        }
+
+        Text {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            text: ansiSeek.waveChars
+            textFormat: Text.PlainText
+            color: Skin.accent
+            font.family: Skin.fontMain
+            font.pixelSize: Appearance.font.pixelSize.smaller
+            renderType: Text.NativeRendering
+        }
+
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: 0
+
+            Text {
+                text: "["
+                textFormat: Text.PlainText
+                color: Skin.outline
+                font.family: Skin.fontMain
+                font.pixelSize: Appearance.font.pixelSize.smaller
+                renderType: Text.NativeRendering
+            }
+            Text {
+                text: "█".repeat(Math.max(0, ansiSeek.filled))
+                textFormat: Text.PlainText
+                color: Skin.accent
+                font.family: Skin.fontMain
+                font.pixelSize: Appearance.font.pixelSize.smaller
+                renderType: Text.NativeRendering
+            }
+            Text {
+                visible: ansiSeek.filled < ansiSeek.cells
+                text: "▌"
+                textFormat: Text.PlainText
+                color: Skin.text
+                font.family: Skin.fontMain
+                font.pixelSize: Appearance.font.pixelSize.smaller
+                renderType: Text.NativeRendering
+            }
+            Text {
+                text: "░".repeat(Math.max(0, ansiSeek.cells - ansiSeek.filled - 1))
+                textFormat: Text.PlainText
+                color: Skin.outline
+                font.family: Skin.fontMain
+                font.pixelSize: Appearance.font.pixelSize.smaller
+                renderType: Text.NativeRendering
+            }
+            Text {
+                text: "]"
+                textFormat: Text.PlainText
+                color: Skin.outline
+                font.family: Skin.fontMain
+                font.pixelSize: Appearance.font.pixelSize.smaller
+                renderType: Text.NativeRendering
+            }
+        }
+    }
+
     Shape {
+        visible: !Skin.ansi
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
 
@@ -110,14 +192,14 @@ Item {
         }
     }
     Rectangle {
-        visible: root.length > 0
+        visible: !Skin.ansi && root.length > 0
         x: root.progressX - width / 2
         y: root.cy - height / 2
         width: root.knob
         height: root.knob
-        radius: width / 2
+        radius: Skin.ansi ? 0 : width / 2
         color: Skin.accent
-        border.width: 3
+        border.width: Skin.ansi ? 1 : 3
         border.color: Skin.accentInk
     }
 

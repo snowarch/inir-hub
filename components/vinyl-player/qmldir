@@ -1,7 +1,17 @@
 Panel 1.0 Panel.qml
 IrisWindow 1.0 IrisWindow.qml
+WaffleWindow 1.0 WaffleWindow.qml
+NihilWindow 1.0 NihilWindow.qml
+AnsiWindow 1.0 AnsiWindow.qml
 PlayerCard 1.0 PlayerCard.qml
+DeckStylePicker 1.0 DeckStylePicker.qml
+PositionPicker 1.0 PositionPicker.qml
 VinylCover 1.0 VinylCover.qml
+VinylDisc 1.0 VinylDisc.qml
+CdDisc 1.0 CdDisc.qml
+CassetteDeck 1.0 CassetteDeck.qml
+MiniDiscDeck 1.0 MiniDiscDeck.qml
+ReelDeck 1.0 ReelDeck.qml
 Transport 1.0 Transport.qml
 LyricsTab 1.0 LyricsTab.qml
 EqualizerPane 1.0 EqualizerPane.qml

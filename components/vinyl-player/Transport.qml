@@ -35,26 +35,53 @@ ColumnLayout {
         else root.player?.togglePlaying()
     }
 
-    // Square-ish plates of the same quiet colour; the icon wakes on hover (play-pause in the accent).
+    // Square-ish plates of the same quiet colour; in ANSi renders crisp bracketed terminal keys.
     component TransportButton: RippleButton {
         id: button
         property string iconName: ""
+        property string ansiText: ""
         property bool primary: false
-        implicitWidth: button.primary ? 44 : 32
-        implicitHeight: button.implicitWidth
+        implicitWidth: Skin.ansi ? (button.primary ? 54 : 42) : (button.primary ? 44 : 32)
+        implicitHeight: Skin.ansi ? 32 : button.implicitWidth
         buttonRadius: Skin.radiusSmall
-        colBackground: Skin.plate
-        colBackgroundHover: Skin.plateHover
+        colBackground: Skin.ansi
+            ? (button.primary ? Skin.accent : (button.hovered ? Skin.plateHover : "transparent"))
+            : Skin.plate
+        colBackgroundHover: Skin.ansi
+            ? (button.primary ? Skin.accent : Skin.accent)
+            : Skin.plateHover
         colRipple: Skin.ripple
         opacity: button.enabled ? 1 : 0.4
-        contentItem: MaterialSymbol {
-            horizontalAlignment: Text.AlignHCenter
-            text: button.iconName
-            fill: 1
-            iconSize: button.primary ? Appearance.font.pixelSize.huge : Appearance.font.pixelSize.normal
-            color: button.primary ? (button.hovered ? Skin.accent : Skin.text)
-                : (button.hovered ? Skin.text : Skin.subtext)
-            Behavior on color { ColorAnimation { duration: 200 } }
+        contentItem: Item {
+            Rectangle {
+                visible: Skin.ansi && !button.primary
+                anchors.fill: parent
+                color: "transparent"
+                border.width: 1
+                border.color: button.hovered ? Skin.accent : Skin.outline
+            }
+            Text {
+                visible: Skin.ansi
+                anchors.centerIn: parent
+                text: button.ansiText
+                textFormat: Text.PlainText
+                font.family: Skin.fontMain
+                font.pixelSize: Appearance.font.pixelSize.small
+                font.weight: Font.Bold
+                color: (button.primary || button.hovered) ? Skin.accentInk : Skin.text
+                renderType: Text.NativeRendering
+            }
+            MaterialSymbol {
+                visible: !Skin.ansi
+                anchors.centerIn: parent
+                horizontalAlignment: Text.AlignHCenter
+                text: button.iconName
+                fill: 1
+                iconSize: button.primary ? Appearance.font.pixelSize.huge : Appearance.font.pixelSize.normal
+                color: button.primary ? (button.hovered ? Skin.accent : Skin.text)
+                    : (button.hovered ? Skin.text : Skin.subtext)
+                Behavior on color { ColorAnimation { duration: 200 } }
+            }
         }
     }
 
@@ -76,14 +103,14 @@ ColumnLayout {
         StyledText {
             text: StringUtils.friendlyTimeForSeconds(root.position)
             font.pixelSize: Appearance.font.pixelSize.smaller
-            font.family: Appearance.font.family.numbers
+            font.family: Skin.fontNumbers
             color: Skin.subtext
         }
         Item { Layout.fillWidth: true }
         StyledText {
-            text: root.live ? Translation.tr("Live") : StringUtils.friendlyTimeForSeconds(root.length)
+            text: root.live ? Skin.say(Translation.tr("Live")) : StringUtils.friendlyTimeForSeconds(root.length)
             font.pixelSize: Appearance.font.pixelSize.smaller
-            font.family: Appearance.font.family.numbers
+            font.family: Skin.fontNumbers
             color: Skin.subtext
         }
     }
@@ -94,17 +121,20 @@ ColumnLayout {
 
         TransportButton {
             iconName: "skip_previous"
+            ansiText: "[|<]"
             enabled: root.canPrevious
             onClicked: root.isYtMusic ? YtMusic.playPrevious() : MprisController.previousForPlayer(root.player)
         }
         TransportButton {
             iconName: root.playing ? "pause" : "play_arrow"
+            ansiText: root.playing ? "[ || ]" : "[ > ]"
             primary: true
             enabled: !!root.player
             onClicked: root.togglePlaying()
         }
         TransportButton {
             iconName: "skip_next"
+            ansiText: "[>|]"
             enabled: root.canNext
             onClicked: root.isYtMusic ? YtMusic.playNext(false) : MprisController.nextForPlayer(root.player)
         }

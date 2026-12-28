@@ -33,18 +33,42 @@ ColumnLayout {
     component IconButton: RippleButton {
         id: iconButton
         property string iconName: ""
+        property string ansiLabel: ""
         property bool on: false
-        implicitWidth: 32
-        implicitHeight: 32
+        implicitWidth: Skin.ansi ? Math.max(32, iconButton.ansiLabel.length * 8 + 12) : 32
+        implicitHeight: 30
         buttonRadius: Skin.pill
         colBackground: iconButton.on ? Skin.accent : "transparent"
         colBackgroundHover: iconButton.on ? Qt.lighter(Skin.accent, 1.08) : Skin.plateHover
         colRipple: Skin.ripple
-        contentItem: MaterialSymbol {
-            horizontalAlignment: Text.AlignHCenter
-            text: iconButton.iconName
-            iconSize: Appearance.font.pixelSize.larger
-            color: iconButton.on ? Skin.accentInk : Skin.text
+        contentItem: Item {
+            Rectangle {
+                visible: Skin.ansi && !iconButton.on
+                anchors.fill: parent
+                color: "transparent"
+                border.width: 1
+                border.color: Skin.outline
+            }
+            Text {
+                id: ansiLbl
+                visible: Skin.ansi
+                anchors.centerIn: parent
+                text: iconButton.ansiLabel
+                textFormat: Text.PlainText
+                font.family: Skin.fontMain
+                font.pixelSize: Appearance.font.pixelSize.smaller
+                font.weight: Font.Bold
+                color: iconButton.on ? Skin.accentInk : Skin.text
+                renderType: Text.NativeRendering
+            }
+            MaterialSymbol {
+                visible: !Skin.ansi
+                anchors.centerIn: parent
+                horizontalAlignment: Text.AlignHCenter
+                text: iconButton.iconName
+                iconSize: Appearance.font.pixelSize.larger
+                color: iconButton.on ? Skin.accentInk : Skin.text
+            }
         }
     }
 
@@ -62,7 +86,8 @@ ColumnLayout {
             Layout.fillWidth: true
             spacing: 0
             StyledText {
-                text: Translation.tr("Equalizer")
+                text: Skin.say(Translation.tr("Equalizer"))
+                font.family: Skin.fontMain
                 font.pixelSize: Appearance.font.pixelSize.normal
                 font.weight: Font.DemiBold
                 color: Skin.text
@@ -70,18 +95,21 @@ ColumnLayout {
             StyledText {
                 Layout.fillWidth: true
                 elide: Text.ElideRight
-                text: root.ready ? Translation.tr("EasyEffects output · %1").arg(EasyEffects.equalizerPreset)
-                    : Translation.tr("EasyEffects output")
+                text: Skin.say(root.ready ? Translation.tr("EasyEffects output · %1").arg(EasyEffects.equalizerPreset)
+                    : Translation.tr("EasyEffects output"))
+                font.family: Skin.fontMain
                 font.pixelSize: Appearance.font.pixelSize.smaller
                 color: Skin.subtext
             }
         }
         IconButton {
             iconName: "refresh"
+            ansiLabel: "[↻]"
             onClicked: EasyEffects.refreshEqualizer()
         }
         IconButton {
             iconName: "power_settings_new"
+            ansiLabel: EasyEffects.active ? "[on]" : "[off]"
             on: EasyEffects.active
             onClicked: EasyEffects.toggle()
         }
@@ -99,12 +127,13 @@ ColumnLayout {
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             color: Skin.subtext
+            font.family: Skin.fontMain
             font.pixelSize: Appearance.font.pixelSize.small
-            text: EasyEffects.equalizerLoading ? Translation.tr("Reading the equalizer…")
+            text: Skin.say(EasyEffects.equalizerLoading ? Translation.tr("Reading the equalizer…")
                 : !EasyEffects.equalizerServerAvailable ? Translation.tr("EasyEffects is not running")
                 : EasyEffects.equalizerError === "lsp_plugins_missing" ? Translation.tr("Linux Studio Plugins are missing")
                 : EasyEffects.equalizerError === "plugin_not_found" ? Translation.tr("Add an Equalizer to EasyEffects output")
-                : Translation.tr("The equalizer needs 10 bands")
+                : Translation.tr("The equalizer needs 10 bands"))
         }
         RippleButton {
             Layout.alignment: Qt.AlignHCenter
@@ -150,7 +179,7 @@ ColumnLayout {
                     Layout.alignment: Qt.AlignHCenter
                     text: (track.shownGain > 0 ? "+" : "") + track.shownGain.toFixed(1)
                     font.pixelSize: Appearance.font.pixelSize.smallest
-                    font.family: Appearance.font.family.numbers
+                    font.family: Skin.fontNumbers
                     color: Skin.subtext
                 }
 
@@ -196,9 +225,36 @@ ColumnLayout {
                         }
                     }
 
-                    // The bar: a wide pill, filled from the bottom up to the knob.
+                    // ANSi mode: character-cell stacked block column (█ lit / ░ dim)
+                    Column {
+                        id: ansiCol
+                        visible: Skin.ansi
+                        anchors.centerIn: parent
+                        spacing: 2
+                        readonly property int rows: 8
+                        readonly property int litRows: Math.round(((track.shownGain + root.range) / (root.range * 2)) * ansiCol.rows * band.rise)
+                        Repeater {
+                            model: 8
+                            Text {
+                                required property int index
+                                readonly property int rowFromBottom: 7 - index
+                                readonly property bool lit: rowFromBottom < ansiCol.litRows
+                                readonly property bool isHead: rowFromBottom === Math.max(0, ansiCol.litRows - 1) && ansiCol.litRows > 0
+                                text: lit ? "██" : "░░"
+                                textFormat: Text.PlainText
+                                font.family: Skin.fontMain
+                                font.pixelSize: Appearance.font.pixelSize.smaller
+                                font.weight: isHead ? Font.Bold : Font.Normal
+                                color: isHead ? Skin.text : (lit ? Skin.accent : Skin.outline)
+                                renderType: Text.NativeRendering
+                            }
+                        }
+                    }
+
+                    // Non-ANSi: wide pill bar filled from the bottom up to the glowing knob
                     Rectangle {
                         id: bar
+                        visible: !Skin.ansi
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: track.knob / 2
                         width: 12 // literal: the bar width, as in Serpantinum's bands
@@ -213,6 +269,7 @@ ColumnLayout {
                         }
                     }
                     Rectangle {
+                        visible: !Skin.ansi
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: track.shownY
                         width: track.knob
@@ -223,7 +280,7 @@ ColumnLayout {
                         border.color: Skin.accentInk
                         // Glows and swells a little with the bass.
                         scale: 1 + 0.18 * root.bass
-                        layer.enabled: root.shown
+                        layer.enabled: root.shown && !Skin.ansi
                         layer.effect: MultiEffect {
                             shadowEnabled: true
                             shadowColor: Skin.accent
@@ -258,7 +315,7 @@ ColumnLayout {
                     Layout.alignment: Qt.AlignHCenter
                     text: root.labels[band.index]
                     font.pixelSize: Appearance.font.pixelSize.smaller
-                    font.family: Appearance.font.family.numbers
+                    font.family: Skin.fontNumbers
                     color: Skin.text
                 }
             }
@@ -296,7 +353,8 @@ ColumnLayout {
                 }
                 contentItem: StyledText {
                     horizontalAlignment: Text.AlignHCenter
-                    text: Translation.tr(preset.modelData)
+                    text: Skin.ansi ? `[${Skin.say(Translation.tr(preset.modelData))}]` : Skin.say(Translation.tr(preset.modelData))
+                    font.family: Skin.fontMain
                     font.pixelSize: Appearance.font.pixelSize.small
                     color: preset.selected ? Skin.accentInk : Skin.text
                 }
