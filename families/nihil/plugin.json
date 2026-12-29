@@ -17,6 +17,7 @@
     "greeting": "welcome/NihilWelcome.qml",
     "welcome": "welcome/NihilWizard.qml",
     "style": "NihilFamilyStyle.qml",
+    "onlineWallpapers": "wallpapers/NihilOnlineGallery.qml",
     "config": "NihilConfigSchema.qml",
     "layout": "NihilLayout.qml",
     "familyTransition": "NihilFamilyTransition.qml",

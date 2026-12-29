@@ -16,6 +16,7 @@
     "panels": "ShellIrisPanelsImpl.qml",
     "greeting": "screens/IrisWelcome.qml",
     "closeConfirm": "closeConfirm/IrisCloseConfirmContent.qml",
+    "onlineWallpapers": "wallpaper/IrisOnlineGallery.qml",
     "editStage": "edit/IrisEditStage.qml",
     "lockSurface": "lock/IrisLockSurface.qml",
     "widgetFace.agenda": "widgets/IrisAgendaFace.qml",

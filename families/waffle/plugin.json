@@ -14,6 +14,7 @@
     "panels": "ShellWafflePanelsImpl.qml",
     "greeting": "screens/WaffleGreeting.qml",
     "closeConfirm": "closeConfirm/WCloseConfirmContent.qml",
+    "onlineWallpapers": "gallery/WOnlineGallery.qml",
     "lockSurface": "lock/WaffleLockSurfaceSafe.qml",
     "lockSurface.hyprland": "lock/WaffleLockSurface.qml",
     "style": "WaffleFamilyStyle.qml",

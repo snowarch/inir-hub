@@ -48,7 +48,7 @@ Item {
     // With nothing written, one of these; the first is what the catalog has on top.
     readonly property var ideas: root.provider === "desktophut" && Wallhaven.subjects ? Wallhaven.subjects(root.provider).map(one => [one.label, one.tags[0]])
         : root.moving ? [["Top"], ["Anime", "tag:anime"], ["Pixel art", "tag:pixel"], ["Cyberpunk", "tag:cyberpunk"], ["Rain", "tag:rain"], ["Night", "tag:night"], ["Sakura", "tag:sakura"], ["Lofi", "tag:lofi"]]
-        : root.haven ? [["Top"], ["Anime", "", "010"], ["Landscape", "landscape"], ["Ricing", "linux"], ["Pixel art", "pixel art"], ["Cyberpunk", "cyberpunk"], ["Minimal", "minimal"], ["Dark", "dark"], ["Nature", "nature", "100"], ["Space", "space", "100"], ["Abstract", "abstract"]]
+        : root.haven ? [["Top"], ["Anime", "", "010"], ["Landscape", "landscape"], ["Ricing", "linux"], ["Pixel art", "pixel art"], ["Cyberpunk", "cyberpunk"], ["Minimal", "minimal"], ["Dark", "dark"], ["Nature", "nature", "100"], ["Outer space", "space", "100"], ["Abstract", "abstract"]]
         : [["Top"], ["Landscape", "landscape"], ["Sky", "sky"], ["City", "city"], ["Night", "night"]]
     property int idea: 0
     property string colour: ""      // one of the marked picture's, asked for by itself
