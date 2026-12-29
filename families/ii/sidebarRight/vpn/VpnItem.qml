@@ -34,14 +34,14 @@ DialogListItem {
             text: root.entry.id === "tailscale" ? "hub" : "vpn_key"
             fill: root.active ? 1 : 0
             iconSize: Appearance.font.pixelSize.larger
-            color: Appearance.inirEverywhere ? Appearance.inir.colTextSecondary : Appearance.colSecondaryActionIcon
+            color: root.markInk
         }
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 2
             StyledText {
                 Layout.fillWidth: true
-                color: Appearance.colors.colOnLayer1
+                color: root.ink
                 elide: Text.ElideRight
                 text: root.entry.name
             }
@@ -50,7 +50,7 @@ DialogListItem {
                 visible: text.length > 0
                 font.pixelSize: Appearance.font.pixelSize.smaller
                 color: root.entry.state === "failed" ? Appearance.colors.colError
-                    : Appearance.inirEverywhere ? Appearance.inir.colTextSecondary : Appearance.colors.colSubtext
+                    : root.quietInk
                 elide: Text.ElideRight
                 text: root.entry.note
             }
@@ -59,7 +59,7 @@ DialogListItem {
             visible: root.active || root.busy
             text: root.busy ? "close" : "check"
             iconSize: Appearance.font.pixelSize.larger
-            color: Appearance.inirEverywhere ? Appearance.inir.colTextSecondary : Appearance.colSecondaryActionIcon
+            color: root.markInk
         }
     }
 }
