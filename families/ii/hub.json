@@ -1,7 +1,13 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.36.50",
+    "version": "2.36.51",
     "changes": {
+    "2.36.51": [
+      "iNiR updates in this look: what is new in plain words, real progress, and the reason when one fails",
+      "VPN opens the list of your profiles and Tailscale, each with its state: pick one to connect, or import the file your provider gives you (#422)",
+      "The search can open as a plain list of every app, most used first: Settings › Panels › Overview (#423)",
+      "The connected Wi-Fi, Bluetooth or VPN reads clearly in every style"
+    ],
     "2.36.50": ["Screenshots can go only to the clipboard: turn off Save screenshots as files (#420)"],
     "2.36.49": ["Writing with an input method (Pinyin, Kana, Hangul): the hint of a text field leaves as soon as you compose (#111)"],
     "2.36.48": ["Links to a Settings page work after changing family, without a restart"],
@@ -134,7 +140,7 @@
         "yande.re",
         "youtube.com"
     ],
-    "minInir": "3.3.3",
+    "minInir": "3.3.4",
     "provides": "modules/ii",
     "preview": "preview.webp"
 }

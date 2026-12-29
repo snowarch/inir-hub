@@ -1,7 +1,12 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "changes": {
+    "1.0.11": [
+      "iNiR updates in this look: what is new in plain words, real progress, and the reason when one fails",
+      "The vpn panel lists your profiles and Tailscale, each with its state, and imports the file your provider gives you (#422)",
+      "The launcher shares one count of the apps you use most with the other families"
+    ],
     "1.0.10": ["Writing with an input method (Pinyin, Kana, Hangul): the hint of a text field leaves as soon as you compose (#111)"],
     "1.0.9": ["Links to a Settings page work after changing family, without a restart"],
     "1.0.8": ["A new wallpaper picker: Folder, Favorites, Recent and Web at the top, and a web wall with sizes, colors, tags and orders", "Settings › Commands: everything the shell can do, found in plain words, to try and to put on a key", "Settings by keyboard: Ctrl+Up and Ctrl+Down between sections, Alt+Left goes back, Ctrl+O changes window and overlay", "Settings open again where you left them: page, search and row", "Search in Settings offers the page first, and the command line offers actions such as recording", "The status line shows when the screen is being recorded"],
@@ -50,7 +55,7 @@
   "tags": [
     "family"
   ],
-  "minInir": "3.3.2",
+  "minInir": "3.3.4",
   "provides": "modules/ansi",
   "requires": [
     "ii"
