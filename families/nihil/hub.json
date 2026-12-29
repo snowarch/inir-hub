@@ -1,7 +1,11 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "1.4.17",
+  "version": "1.4.18",
   "changes": {
+    "1.4.18": [
+      "Wi-Fi signs in to WPA2/WPA3-Enterprise networks such as eduroam: username, password and, under More options, the EAP settings (#426)",
+      "A wrong Wi-Fi password is told in seconds, and the field is there to try again"
+    ],
     "1.4.17": [
       "Online wallpapers: subjects to browse without typing, stricter filtering of suggestive art, and a list that keeps loading until it is full"
     ],
@@ -51,7 +55,7 @@
   "tags": [
     "family"
   ],
-  "minInir": "3.3.4",
+  "minInir": "3.3.5",
   "provides": "modules/nihil",
   "requires": [
     "ii"
