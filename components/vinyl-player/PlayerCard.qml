@@ -70,7 +70,24 @@ FocusScope {
     }
 
     Keys.onEscapePressed: root.closeRequested()
-    Keys.onSpacePressed: root.player?.togglePlaying()
+    Keys.onSpacePressed: {
+        if (root.isYtMusic) YtMusic.togglePlaying()
+        else root.player?.togglePlaying()
+    }
+    Keys.onLeftPressed: {
+        const canSeek = root.isYtMusic ? YtMusic.canSeek : ((root.player?.canSeek ?? false) && !root.live)
+        if (!canSeek || root.length <= 0) return
+        const target = Math.max(0, root.position - 5)
+        if (root.isYtMusic) YtMusic.seek(target)
+        else MprisController.seek(root.player, target)
+    }
+    Keys.onRightPressed: {
+        const canSeek = root.isYtMusic ? YtMusic.canSeek : ((root.player?.canSeek ?? false) && !root.live)
+        if (!canSeek || root.length <= 0) return
+        const target = Math.min(root.length, root.position + 5)
+        if (root.isYtMusic) YtMusic.seek(target)
+        else MprisController.seek(root.player, target)
+    }
 
     // Quickshell only refreshes an MPRIS position when asked; ask while the card is on screen and playing.
     Timer {
@@ -82,13 +99,13 @@ FocusScope {
 
     // The card's surface, dressed by the global style (Skin): angel's offset shadow, glass over the blurred
     // wallpaper for aurora and angel, regalia's plate, editorial's paper stack, a plain layer for the rest.
-    // Under iRiS the card lies on iRiS's own body (Panel draws it), so none of Material's dress is drawn.
+    // Under iRiS, Waffle, NiHiL and ANSi, each family's host window draws its own native surface.
     Item {
         anchors.fill: parent
-        visible: !Skin.iris
+        visible: Skin.material
         StyledRectangularShadow {
             target: surface
-            visible: (Appearance.angelEverywhere || Appearance.shadowEverywhere) && !Appearance.gameModeMinimal
+            visible: Boolean((Appearance.angelEverywhere || Appearance.shadowEverywhere) && !Appearance.gameModeMinimal)
         }
         GlassBackground {
             anchors.fill: parent
@@ -100,7 +117,7 @@ FocusScope {
         }
         RegaliaPlate {
             anchors.fill: parent
-            visible: Appearance.regaliaEverywhere
+            visible: Boolean(Appearance.regaliaEverywhere)
             fillColor: Appearance.regalia.bg0
             radius: root.cardRadius
             inset: Appearance.regalia.panelInset
@@ -109,7 +126,7 @@ FocusScope {
         }
         EditorialPaperStack {
             anchors.fill: parent
-            visible: Appearance.editorialEverywhere && Appearance.editorial.paperStack
+            visible: Boolean(Appearance.editorialEverywhere && Appearance.editorial.paperStack)
             faceColor: Appearance.editorial.paper
             radius: root.cardRadius
         }
@@ -122,13 +139,19 @@ FocusScope {
             border.color: Skin.borderColor
         }
     }
-    // Soft lights drifting under the content, brighter on the bass.
+    // Soft lights drifting under the content, brighter on the bass (same signature glow across all 5 families).
     Glow {
         anchors.fill: parent
         radius: root.cardRadius
         bass: root.bass
         running: root.visible
         opacity: root.stage(0.15, 0.5)
+    }
+
+    // Absorb clicks on empty card space so they never fall through to the window backdrop.
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
     }
 
     ColumnLayout {
@@ -152,6 +175,7 @@ FocusScope {
                 Layout.preferredHeight: 224
                 artUrl: root.artUrl
                 spinning: root.playing
+                progress: root.length > 0 ? Math.max(0, Math.min(1, root.position / root.length)) : 0
                 points: cava.points
                 ceiling: cava.normalizationCeiling
                 bass: root.bass
@@ -168,7 +192,8 @@ FocusScope {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: root.player ? (root.title || Translation.tr("Unknown title")) : Translation.tr("Nothing is playing")
+                    text: root.player ? (root.title || Skin.say(Translation.tr("Unknown title"))) : Skin.say(Translation.tr("Nothing is playing"))
+                    font.family: Skin.fontMain
                     font.pixelSize: Appearance.font.pixelSize.larger
                     font.weight: Font.DemiBold
                     color: Skin.text
@@ -177,7 +202,8 @@ FocusScope {
                 StyledText {
                     Layout.fillWidth: true
                     visible: text.length > 0
-                    text: root.artist.length > 0 ? Translation.tr("By %1").arg(root.artist) : ""
+                    text: root.artist.length > 0 ? Skin.say(Translation.tr("By %1").arg(root.artist)) : ""
+                    font.family: Skin.fontMain
                     font.pixelSize: Appearance.font.pixelSize.normal
                     color: Skin.subtext
                     elide: Text.ElideRight
@@ -188,12 +214,17 @@ FocusScope {
                     implicitHeight: chipText.implicitHeight + 8
                     radius: Skin.radiusSmall
                     color: Skin.plate
+                    border.width: Skin.ansi ? 1 : 0
+                    border.color: Skin.outline
                     StyledText {
                         id: chipText
                         anchors.centerIn: parent
-                        text: Translation.tr("Via %1").arg(root.playerName)
+                        text: Skin.ansi
+                            ? `[ ${Skin.say(Translation.tr("Via %1").arg(root.playerName))} ]`
+                            : Skin.say(Translation.tr("Via %1").arg(root.playerName))
+                        font.family: Skin.fontMain
                         font.pixelSize: Appearance.font.pixelSize.smaller
-                        color: Skin.text
+                        color: Skin.ansi ? Skin.accent : Skin.text
                     }
                 }
 
@@ -227,6 +258,20 @@ FocusScope {
                 opacity: root.stage(0.35, 0.4)
                 current: root.tab
                 onPicked: name => root.tabRequested(name)
+            }
+
+            Item { Layout.fillWidth: true }
+
+            DeckStylePicker {
+                id: deckPicker
+                opacity: root.stage(0.35, 0.4)
+                onExpandedChanged: if (deckPicker.expanded) posPicker.expanded = false
+            }
+
+            PositionPicker {
+                id: posPicker
+                opacity: root.stage(0.35, 0.4)
+                onExpandedChanged: if (posPicker.expanded) deckPicker.expanded = false
             }
         }
 

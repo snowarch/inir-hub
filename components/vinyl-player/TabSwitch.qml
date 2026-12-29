@@ -27,7 +27,7 @@ Rectangle {
     radius: Skin.radiusSmall
     color: Skin.plate
     border.width: 1
-    border.color: Qt.alpha(Skin.text, 0.08) // a hairline, so the plate reads on glass too
+    border.color: Skin.ansi ? Skin.outline : Qt.alpha(Skin.text, 0.08) // a hairline, so the plate reads on glass too
 
     Rectangle {
         x: root.pad + root.currentIndex * root.segmentWidth
@@ -58,7 +58,8 @@ Rectangle {
 
                 StyledText {
                     anchors.centerIn: parent
-                    text: segment.modelData.label
+                    text: Skin.ansi ? `[ ${Skin.say(segment.modelData.label)} ]` : Skin.say(segment.modelData.label)
+                    font.family: Skin.fontMain
                     font.pixelSize: Appearance.font.pixelSize.small
                     font.weight: segment.selected ? Font.DemiBold : Font.Normal
                     color: segment.selected ? Skin.accentInk
