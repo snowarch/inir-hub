@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.modules.common
+import "../state"
 
 // Pure vector diagram of a laptop + external TV/monitor pair using FamilyStyle tokens.
 Item {
@@ -11,14 +12,14 @@ Item {
     property bool highlighted: false
     property bool enabledState: true
 
-    readonly property real d: FamilyStyle.density
+    readonly property real d: CastStyle.density
     readonly property real laptopW: Math.round(32 * root.d)
     readonly property real laptopH: Math.round(21 * root.d)
     readonly property real tvW: Math.round(36 * root.d)
     readonly property real tvH: Math.round(23 * root.d)
     readonly property real gap: root.mode === "extend" ? Math.round(2 * root.d) : Math.round(8 * root.d)
-    readonly property real lineW: Math.max(1, Math.round(1.5 * root.d))
-    readonly property int animMs: FamilyStyle.duration(180)
+    readonly property real lineW: CastStyle.sharpGeometry ? 1 : Math.max(1, Math.round(1.5 * root.d))
+    readonly property int animMs: CastStyle.duration(180)
 
     readonly property bool laptopLit: root.mode !== "secondOnly"
     readonly property bool tvLit: root.mode !== "pcOnly"
@@ -44,7 +45,7 @@ Item {
             id: laptopScreen
             width: parent.width
             height: root.laptopH
-            radius: Math.round(3 * root.d)
+            radius: CastStyle.iconRadius(3 * root.d)
             color: root.laptopLit ? root.activeFill : "transparent"
             border.width: root.lineW
             border.color: root.laptopLit ? root.activeStroke : FamilyStyle.border
@@ -57,7 +58,7 @@ Item {
                 anchors.centerIn: parent
                 width: Math.round(parent.width * 0.46)
                 height: Math.round(parent.height * 0.38)
-                radius: Math.round(2 * root.d)
+                radius: CastStyle.iconRadius(2 * root.d)
                 color: root.activeStroke
                 Behavior on color { ColorAnimation { duration: root.animMs } }
             }
@@ -69,7 +70,7 @@ Item {
             anchors.horizontalCenter: laptopScreen.horizontalCenter
             width: parent.width + Math.round(4 * root.d)
             height: root.lineW
-            radius: root.lineW
+            radius: CastStyle.sharpGeometry ? 0 : root.lineW
             color: root.laptopLit ? root.activeStroke : FamilyStyle.border
             opacity: laptopScreen.opacity
             Behavior on color { ColorAnimation { duration: root.animMs } }
@@ -88,7 +89,7 @@ Item {
             id: tvScreen
             width: parent.width
             height: root.tvH
-            radius: Math.round(3 * root.d)
+            radius: CastStyle.iconRadius(3 * root.d)
             color: root.tvLit ? root.activeFill : "transparent"
             border.width: root.lineW
             border.color: root.tvLit ? root.activeStroke : FamilyStyle.border
@@ -101,7 +102,7 @@ Item {
                 anchors.centerIn: parent
                 width: Math.round(parent.width * 0.48)
                 height: Math.round(parent.height * 0.4)
-                radius: Math.round(2 * root.d)
+                radius: CastStyle.iconRadius(2 * root.d)
                 color: root.activeStroke
                 Behavior on color { ColorAnimation { duration: root.animMs } }
             }
@@ -113,7 +114,7 @@ Item {
             anchors.horizontalCenter: tvScreen.horizontalCenter
             width: Math.round(14 * root.d)
             height: root.lineW
-            radius: root.lineW
+            radius: CastStyle.sharpGeometry ? 0 : root.lineW
             color: root.tvLit ? root.activeStroke : FamilyStyle.border
             opacity: tvScreen.opacity
             Behavior on color { ColorAnimation { duration: root.animMs } }
@@ -127,7 +128,7 @@ Item {
         y: Math.round((root.tvH - height) / 2)
         width: root.implicitWidth - Math.round(root.laptopW * 0.56)
         height: Math.round(root.laptopH * 0.36)
-        radius: Math.round(2 * root.d)
+        radius: CastStyle.iconRadius(2 * root.d)
         color: root.activeStroke
         Behavior on color { ColorAnimation { duration: root.animMs } }
     }

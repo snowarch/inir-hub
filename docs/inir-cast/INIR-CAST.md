@@ -2,7 +2,7 @@
 
 Use browser casting only on trusted Wi-Fi. HTTP is unencrypted. Anyone with the link or QR code can watch until you stop. Each session has a new private link. VNC is view-only on 127.0.0.1. Use an SSH tunnel for remote viewing. Choosing a discovered device opens the matching controls. Start sharing explicitly.
 
-Unified wired display projection, LAN Smart TV discovery, and low-latency wireless casting or extension for **iNiR**. Worn with every desktop family through `FamilyStyle`, across **Niri**, **Umbriel**, and **Hyprland**.
+Unified wired display projection, LAN Smart TV discovery, and low-latency wireless casting or extension for **iNiR**. Worn with every desktop family (including **ANSi**) through `FamilyStyle`, across **Niri**, **Umbriel**, and **Hyprland**.
 
 ## Open it
 

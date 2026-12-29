@@ -94,9 +94,9 @@ Item {
         radius: root.windowed ? 0 : CastStyle.radiusSheet
         color: CastStyle.surface
         border.width: root.windowed ? 0 : 1
-        border.color: CastStyle.border
+        border.color: CastStyle.isAnsi ? CastStyle.hairlineStrong : CastStyle.border
         opacity: root.windowed ? 1.0 : root.presence
-        scale: root.windowed ? 1.0 : (0.96 + 0.04 * root.presence)
+        scale: (root.windowed || CastStyle.sharpGeometry) ? 1.0 : (0.96 + 0.04 * root.presence)
         clip: true
 
         Behavior on width {

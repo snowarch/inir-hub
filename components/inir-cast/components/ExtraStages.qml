@@ -305,8 +305,10 @@ Item {
                                     required property string modelData
                                     implicitWidth: tagTxt.implicitWidth + Math.round(10 * host.d)
                                     implicitHeight: Math.round(16 * host.d)
-                                    radius: height / 2
+                                    radius: CastStyle.pillRadius(height)
                                     color: CastStyle.tintFill(CastStyle.accent)
+                                    border.width: CastStyle.isAnsi ? 1 : 0
+                                    border.color: CastStyle.tintBorder(CastStyle.accent)
 
                                     StyledText {
                                         id: tagTxt

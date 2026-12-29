@@ -7,7 +7,7 @@ import qs.services
 import qs.modules.common
 
 // Universal style bridge backed by FamilyStyle with safe fallbacks to Appearance
-// so every family (Material, iRiS, NiHiL, Waffle, SiLKNiR, aRaWaTo) renders legibly.
+// so every family (Material, iRiS, NiHiL, Waffle, ANSi, SiLKNiR, aRaWaTo) renders legibly.
 Singleton {
     id: root
 
@@ -17,9 +17,13 @@ Singleton {
 
     readonly property bool isIris: Plugins.active === "iris"
     readonly property bool isNihil: Plugins.active === "nihil"
+    readonly property bool isAnsi: Plugins.active === "ansi"
+    readonly property real shapeScale: root._f.shapeScale !== undefined ? root._f.shapeScale : 1.0
+    readonly property bool sharpGeometry: root.isAnsi || root.shapeScale <= 0
     readonly property bool dark: root._f.light !== undefined ? !root._f.light : Boolean(Appearance.m3colors?.darkmode ?? true)
     readonly property real density: (root._f.density && root._f.density > 0) ? root._f.density : 1.0
     readonly property bool motionEnabled: root._f.motionEnabled !== undefined ? root._f.motionEnabled : Boolean(Appearance.animationsEnabled)
+    readonly property int tileBorderWidth: root.sharpGeometry ? 1 : Math.max(1, Math.round(2 * root.density))
 
     // Surfaces & plates
     readonly property color surface: root._f.surface ?? root._c.colLayer0
@@ -40,6 +44,7 @@ Singleton {
     readonly property color subtext: root._f.subtext ?? root._c.colSubtext
     readonly property color muted: root._f.textTertiary ?? root._c.colSubtext
     readonly property color accent: root._f.accent ?? root._c.colPrimary
+    readonly property color secondaryAccent: root._f.secondaryAccent ?? root._c.colSecondary
     readonly property color inkOnAccent: root._f.inkOnAccent ?? root._c.colOnPrimary
     readonly property color success: root._f.success ?? root._c.colSuccess
     readonly property color danger: root._f.danger ?? root._c.colError
@@ -77,5 +82,7 @@ Singleton {
     function tintFill(tint: color): color { return root._f.tintFill ? root._f.tintFill(tint) : tint }
     function tintFillHover(tint: color): color { return root._f.tintFillHover ? root._f.tintFillHover(tint) : tint }
     function tintBorder(tint: color): color { return root._f.tintBorder ? root._f.tintBorder(tint) : tint }
-    function pressScale(base: real): real { return root._f.pressScale ? root._f.pressScale(base) : base }
+    function pressScale(base: real): real { return root.sharpGeometry ? 1.0 : (root._f.pressScale ? root._f.pressScale(base) : base) }
+    function pillRadius(height: real): int { return root.sharpGeometry ? 0 : Math.round(height / 2) }
+    function iconRadius(base: real): int { return root.sharpGeometry ? 0 : Math.round(base) }
 }

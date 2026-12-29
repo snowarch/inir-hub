@@ -33,7 +33,7 @@ Rectangle {
         : tile.current ? (hitArea.containsMouse ? CastStyle.tintFillHover(CastStyle.accent) : CastStyle.tintFill(CastStyle.accent))
         : hitArea.containsMouse ? CastStyle.fillHover
         : CastStyle.surface
-    border.width: Math.max(1, Math.round(2 * tile.d))
+    border.width: CastStyle.tileBorderWidth
     border.color: tile.current ? CastStyle.accent
         : tile.highlighted ? CastStyle.hairlineStrong
         : CastStyle.border
@@ -61,6 +61,8 @@ Rectangle {
         height: width
         radius: CastStyle.radiusChip
         color: tile.current ? CastStyle.tintFill(CastStyle.accent) : CastStyle.fillQuiet
+        border.width: CastStyle.isAnsi ? 1 : 0
+        border.color: tile.current ? CastStyle.accent : CastStyle.border
 
         StyledText {
             anchors.centerIn: parent

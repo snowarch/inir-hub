@@ -42,7 +42,7 @@ ColumnLayout {
             radius: CastStyle.radiusRow
             color: CastStyle.surface
             border.width: 1
-            border.color: CastStyle.border
+            border.color: CastStyle.isAnsi ? CastStyle.hairlineStrong : CastStyle.border
 
             RowLayout {
                 id: segRow
@@ -156,6 +156,7 @@ ColumnLayout {
         spacing: Math.round(14 * stage.d)
 
         Rectangle {
+            id: qrFrame
             readonly property bool hasQr: stage.browserLive && CastState.qrPath.length > 0
             Layout.alignment: Qt.AlignTop
             width: Math.round(136 * stage.d)
@@ -163,7 +164,7 @@ ColumnLayout {
             radius: CastStyle.radiusTile
             color: hasQr ? "#FFFFFF" : CastStyle.surface // literal: QR scanner requires high-contrast white backdrop
             border.width: 1
-            border.color: CastStyle.border
+            border.color: (qrFrame.hasQr && CastStyle.isAnsi) ? CastStyle.accent : CastStyle.border
 
             Image {
                 anchors.centerIn: parent

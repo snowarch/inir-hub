@@ -49,6 +49,8 @@ Item {
     signal wiredFailed(string message)
     signal requestProbe()
 
+    Component.onDestruction: ctrl.stopStream()
+
     function runWiredSteps(steps: var): void {
         ctrl._queue = Array.isArray(steps) ? steps.slice() : []
         ctrl._currentStep = null
@@ -304,6 +306,8 @@ Item {
         ctrl._pendingConfigureCmd = null
         ctrl._pendingForVnc = false
         virtualLaunchDelayTimer.stop()
+        if (virtCreateProc.running)
+            virtCreateProc.running = false
         if (lanProc.running)
             lanProc.running = false
         if (miracastProc.running)
@@ -379,6 +383,13 @@ Item {
         interval: 1600
         repeat: false
         onTriggered: {
+            if (ctrl._hasLiveStreamProc()) {
+                ctrl._pendingRestart = null
+                ctrl.transitioning = false
+                ctrl._stopActiveProcesses()
+                ctrl.castError = "stopTimeout"
+                return
+            }
             if (ctrl._pendingRestart)
                 restartSettleTimer.restart()
             else
@@ -456,6 +467,10 @@ Item {
                     const info = JSON.parse(line.slice(7))
                     if (info.state === "error") {
                         ctrl.castError = String(info.error ?? "streamFailed")
+                        ctrl.castUrl = ""
+                        ctrl.qrPath = ""
+                        ctrl.activeEncoder = ""
+                        ctrl.connectedClients = 0
                         return
                     }
                     if (typeof info.url === "string" && info.url.length > 0)
@@ -500,6 +515,10 @@ Item {
         id: virtCreateProc
         stderr: StdioCollector { id: virtCreateErr }
         onExited: exitCode => {
+            if (!ctrl._pendingBrowserArgs && !ctrl._pendingForVnc) {
+                ctrl._checkPendingRestart()
+                return
+            }
             if (exitCode !== 0) {
                 ctrl.castError = String(virtCreateErr.text ?? "").trim().split("\n")[0] || "virtualOutputFailed"
                 ctrl.virtualOutputName = ""
@@ -508,6 +527,7 @@ Item {
                 ctrl._pendingConfigureCmd = null
                 ctrl._pendingForVnc = false
                 ctrl.activeBackend = ""
+                ctrl._checkPendingRestart()
                 return
             }
             if (ctrl._pendingConfigureCmd) {
