@@ -3,7 +3,7 @@
   "version": "1.4.19",
   "changes": {
     "1.4.19": [
-      "The online wallpapers window is new: the chosen picture fills one side of the glass and dissolves into it, beside a wall of pictures in their own shape",
+      "The online wallpapers window is new: the chosen picture dissolves into the glass, beside a wall of pictures in their own shape",
       "The battery line in Control opens its page, with the power modes in sight (#119)"
     ],
     "1.4.18": [
