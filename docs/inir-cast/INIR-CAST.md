@@ -25,13 +25,15 @@ Every transition activates the destination display before disabling an active di
 
 ## Wireless & Smart TV casting
 
-- **Browser / QR (`/stream.mp4` + `/stream.mjpg`):** serves a local HTTP viewer (`private LAN address`, default port `8765`) with a scannable QR code (`qrencode`) for Smart TVs, tablets, and phones. Uses hardware-accelerated H.264 VA-API fMP4 (`/dev/dri/renderD*` + `wf-recorder` + `ffmpeg -c:v copy`) with MSE live-edge chase (`< 0.15 s` buffer), falling back automatically to software H.264 or latest-frame MJPEG.
+- **Browser / QR (`/<token>/stream.mp4`, `/<token>/stream.mjpg`, `/<token>/stream.ts`):** serves a local HTTP viewer (`private LAN address`, default port `8765`) with a scannable QR code (`qrencode`) and a rate-limited ephemeral **6-digit session PIN** form at `/` (zero desktop or stream data before pairing; unauthorized stream paths return `403`). Uses hardware-accelerated H.264 VA-API fMP4 (`/dev/dri/renderD*` + `wf-recorder` + `ffmpeg -c:v copy`) with exact `avcC` `X-Codec` negotiation, IDR keyframe caching, explicit `video.play()`, and automatic 5.5 s MJPEG fallback.
+- **Universal 1-click Smart TV push (`scripts/tv_push.py` + `scripts/tv_drivers/`):** stdlib-only drivers for **LG webOS** (SSAP WS `3001`/`3000`), **Samsung Tizen** (WS `8002`/`8001`), **UPnP/DLNA** (`AVTransport` SOAP streaming on-demand `/<token>/stream.ts`), and optional **Chromecast** (`catt` / `go-chromecast`). Pairing keys are saved with `0600` permissions in `~/.config/inir/plugins/inir-cast/` (transparently reading legacy `~/.config/inir-cast/` keys).
+- **Wired Duplicate resolution matching:** automatically selects a target output mode matching the primary display resolution/aspect ratio (≤ 1920×1200) on Duplicate and restores `mode auto` when switching to Extend or Second screen only.
 - **Extend wirelessly (virtual secondary display):**
   - On **Hyprland** and **Umbriel**, creates and cleans up a headless virtual output automatically.
   - On **Niri**, detects any `Virtual-*` output provided by the kernel `vkms` module, automatically enables it when casting starts, and turns it off (`niri msg output <name> off`) when stopped.
-- **VNC / Virtual (`wayvnc`, port `5900`):** mirrors a physical display (with GPU capture `-g` and automatic CPU fallback) or streams a virtual display without `-g` for stability on `vkms`/headless outputs.
-- **Miracast (`gnome-network-displays`):** launches Wi-Fi Direct P2P casting when installed.
-- **LAN Network discovery:** on-demand SSDP/UPnP and optional Avahi mDNS (`avahi-browse`) scan for Smart TVs, Chromecast, AirPlay, and VNC receivers (zero background polling).
+- **VNC / Virtual (`wayvnc`, port `5900`):** view-only on `127.0.0.1` (use an SSH tunnel for remote viewing), mirroring a physical display (with GPU capture `-g` and automatic CPU fallback) or streaming a virtual display without `-g`.
+- **Miracast (`gnome-network-displays`):** detects Wi-Fi Direct (`P2P-client`/`P2P-GO`) via `iw list` and guides users to Browser / QR when the Wi-Fi adapter lacks P2P support.
+- **LAN Network discovery:** on-demand SSDP/UPnP and optional Avahi mDNS (`avahi-browse`) scan for Smart TVs (`webos`, `tizen`, `dlna`, `cast`, `browser`) and VNC receivers (zero background polling).
 
 ## IPC commands
 

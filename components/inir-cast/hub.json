@@ -1,7 +1,13 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "changes": {
+        "1.0.4": [
+            "Add 1-click Smart TV push drivers (LG webOS, Samsung Tizen, UPnP/DLNA AVTransport, optional Chromecast CLI) with Python stdlib",
+            "Add on-demand MPEG-TS (/stream.ts) for DLNA TVs and a rate-limited 6-digit session PIN form at /",
+            "Fix TV browser playback: emit exact avcC X-Codec header, cache IDR keyframe, call video.play(), and fallback to MJPEG at 5.5s",
+            "Detect Wi-Fi Direct P2P via iw list and match target resolution on wired Duplicate mode (restoring auto mode on Extend)"
+        ],
         "1.0.3": [
             "Add native ANSi family theming via public FamilyStyle tokens (1px crisp frames, 0px square geometry, monospace typography)",
             "Harden StreamController lifecycle cleanup (virtCreateProc teardown, Component.onDestruction, stopFallbackTimer guard)",
