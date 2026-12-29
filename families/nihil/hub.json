@@ -1,7 +1,10 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "1.4.16",
+  "version": "1.4.17",
   "changes": {
+    "1.4.17": [
+      "Online wallpapers: subjects to browse without typing, stricter filtering of suggestive art, and a list that keeps loading until it is full"
+    ],
     "1.4.16": [
       "iNiR updates in this look: what is new in plain words, real progress, and the reason when one fails",
       "VPN opens your profiles and Tailscale, each with its state: connect one, or import the file your provider gives you (#422)",

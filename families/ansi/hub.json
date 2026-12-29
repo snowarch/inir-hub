@@ -1,7 +1,10 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "1.0.11",
+  "version": "1.0.12",
   "changes": {
+    "1.0.12": [
+      "The wallpaper wall keeps loading until it is full, filters suggestive art better, and DesktopHut has its own subjects"
+    ],
     "1.0.11": [
       "iNiR updates in this look: what is new in plain words, real progress, and the reason when one fails",
       "The vpn panel lists your profiles and Tailscale, each with its state, and imports the file your provider gives you (#422)",
