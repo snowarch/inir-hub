@@ -4,7 +4,7 @@
   "changes": {
     "2.33.190": [
       "iNiR updates in this look: what is new in plain words, real progress, and the reason when one fails",
-      "VPN opens the list of your profiles and Tailscale, each with its state: pick one to connect, or import the file your provider gives you (#422)",
+      "VPN opens your profiles and Tailscale, each with its state: connect one, or import the file your provider gives you (#422)",
       "Spotlight can open as a plain list of every app, most used first: Settings › Spotlight › Starts with (#423)"
     ],
     "2.33.189": ["Screenshots can go only to the clipboard: turn off Save screenshots as files (#420)"],

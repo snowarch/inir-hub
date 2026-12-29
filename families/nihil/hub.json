@@ -4,7 +4,7 @@
   "changes": {
     "1.4.16": [
       "iNiR updates in this look: what is new in plain words, real progress, and the reason when one fails",
-      "VPN opens the list of your profiles and Tailscale, each with its state: pick one to connect, or import the file your provider gives you (#422)",
+      "VPN opens your profiles and Tailscale, each with its state: connect one, or import the file your provider gives you (#422)",
       "The app grid can open as a plain list, most used first: Settings › App grid › Opens as (#423)"
     ],
     "1.4.15": ["Writing with an input method (Pinyin, Kana, Hangul): the hint of a text field leaves as soon as you compose (#111)"],
