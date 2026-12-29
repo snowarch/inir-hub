@@ -1,7 +1,11 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "1.0.12",
+  "version": "1.0.13",
   "changes": {
+    "1.0.13": [
+      "Wi-Fi signs in to WPA2/WPA3-Enterprise networks such as eduroam: username, password and, under More options, the EAP settings (#426)",
+      "A wrong Wi-Fi password is told in seconds, and the field is there to try again"
+    ],
     "1.0.12": [
       "The wallpaper wall keeps loading until it is full, filters suggestive art better, and DesktopHut has its own subjects"
     ],
@@ -58,7 +62,7 @@
   "tags": [
     "family"
   ],
-  "minInir": "3.3.4",
+  "minInir": "3.3.5",
   "provides": "modules/ansi",
   "requires": [
     "ii"

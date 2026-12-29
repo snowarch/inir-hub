@@ -1,7 +1,11 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.34.66",
+    "version": "2.34.67",
     "changes": {
+    "2.34.67": [
+      "Wi-Fi signs in to WPA2/WPA3-Enterprise networks such as eduroam: username, password and, under More options, the EAP settings (#426)",
+      "The Wi-Fi page asks for the password of a new network in its own row, and opening it never switches Wi-Fi off"
+    ],
     "2.34.66": ["The themes page in Settings can no longer freeze when its window runs out of room"],
     "2.34.65": [
       "iNiR updates in this look: what is new in plain words, real progress, and the reason when one fails",
@@ -120,7 +124,7 @@
         "quickshell.outfoxxed.me",
         "startpage.com"
     ],
-    "minInir": "3.3.4",
+    "minInir": "3.3.5",
     "provides": "modules/waffle",
     "requires": [
         "ii"

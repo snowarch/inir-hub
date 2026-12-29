@@ -1,7 +1,12 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.36.51",
+    "version": "2.36.52",
     "changes": {
+    "2.36.52": [
+      "Wi-Fi signs in to WPA2/WPA3-Enterprise networks such as eduroam: username, password and, under More options, the EAP settings (#426)",
+      "A wrong Wi-Fi password is told in seconds, and the field is there to try again",
+      "A long dialog title in the sidebar wraps instead of pushing the dialog out of its edge"
+    ],
     "2.36.51": [
       "iNiR updates in this look: what is new in plain words, real progress, and the reason when one fails",
       "VPN opens your profiles and Tailscale, each with its state: connect one, or import the file your provider gives you (#422)",
@@ -140,7 +145,7 @@
         "yande.re",
         "youtube.com"
     ],
-    "minInir": "3.3.4",
+    "minInir": "3.3.5",
     "provides": "modules/ii",
     "preview": "preview.webp"
 }
