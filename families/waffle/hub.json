@@ -1,7 +1,10 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.34.68",
+    "version": "2.34.69",
     "changes": {
+    "2.34.69": [
+      "Typing reaches the wallpaper search when the picker opens over a panel or Settings (iNiR#427)"
+    ],
     "2.34.68": [
       "The online wallpapers window is new: sources at the side, the chosen picture large at the top and a wall of pictures in their own shape",
       "The battery at the foot of quick settings opens its page, with charge, time and power modes (#119)"

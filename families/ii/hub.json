@@ -1,7 +1,10 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.36.53",
+    "version": "2.36.54",
     "changes": {
+    "2.36.54": [
+      "Typing reaches the wallpaper search when the picker opens over a panel or Settings (iNiR#427)"
+    ],
     "2.36.53": [
       "The online wallpapers window is new: pictures in their own shape, a large preview, tags to follow and a look on the whole screen",
       "The battery menu has the power modes and stays open while you use it, in the bar and in the pill (#119)",

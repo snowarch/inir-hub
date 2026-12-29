@@ -1,7 +1,10 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "2.33.194",
+  "version": "2.33.195",
   "changes": {
+    "2.33.195": [
+      "Typing reaches the wallpaper search when the picker opens over a panel or Settings (iNiR#427)"
+    ],
     "2.33.194": [
       "The online wallpapers window is new: the chosen picture opens the page and melts into it, over a wall of pictures in their own shape",
       "The battery opens a card on the Island with charge, time and power modes, always at hand (#119)",

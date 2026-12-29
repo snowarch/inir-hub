@@ -1,7 +1,10 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "1.4.19",
+  "version": "1.4.20",
   "changes": {
+    "1.4.20": [
+      "Typing reaches the wallpaper search when the picker opens over a panel or Settings (iNiR#427)"
+    ],
     "1.4.19": [
       "The online wallpapers window is new: the chosen picture dissolves into the glass, beside a wall of pictures in their own shape",
       "The battery line in Control opens its page, with the power modes in sight (#119)"
