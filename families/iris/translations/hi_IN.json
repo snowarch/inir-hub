@@ -430,7 +430,6 @@
   "Opens Spotlight from the start of the Dock.": "Dock की शुरुआत से Spotlight खोलता है।",
   "Opens after resting %1 ms": "%1 ms रुकने के बाद खुलता है",
   "Opens along the edge": "किनारे के साथ खुलता है",
-  "Opens as": "इस रूप में खुलता है",
   "Opens away from the edge": "किनारे से दूर खुलता है",
   "Opens on a click": "क्लिक पर खुलता है",
   "Opens the Island": "द्वीप खोलता है",
@@ -2537,5 +2536,9 @@
   "Settings window look": "सेटिंग विंडो का रूप",
   "Battery icon": "बैटरी आइकन",
   "Battery in menus": "मेन्यू में बैटरी",
-  "Detailed": "विस्तृत"
+  "Detailed": "विस्तृत",
+  "Starts with": "शुरुआत में",
+  "Dock apps": "Dock के ऐप",
+  "Every app": "सभी ऐप",
+  "The Dock's apps, or a list of every app with the most used first.": "Dock के ऐप, या सभी ऐप की सूची, सबसे ज़्यादा इस्तेमाल वाले पहले."
 }

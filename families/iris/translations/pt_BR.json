@@ -430,7 +430,6 @@
   "Opens Spotlight from the start of the Dock.": "Abre o Spotlight no começo do Dock.",
   "Opens after resting %1 ms": "Abre após parar %1 ms",
   "Opens along the edge": "Abre ao longo da borda",
-  "Opens as": "Abre como",
   "Opens away from the edge": "Abre para longe da borda",
   "Opens on a click": "Abre com um clique",
   "Opens the Island": "Abre a Ilha",
@@ -2537,5 +2536,9 @@
   "Settings window look": "Aparência da janela de configurações",
   "Battery icon": "Ícone da bateria",
   "Battery in menus": "Bateria nos menus",
-  "Detailed": "Detalhado"
+  "Detailed": "Detalhado",
+  "Starts with": "Começa com",
+  "Dock apps": "Apps do Dock",
+  "Every app": "Todos os apps",
+  "The Dock's apps, or a list of every app with the most used first.": "Os apps do Dock, ou uma lista de todos com os mais usados primeiro."
 }

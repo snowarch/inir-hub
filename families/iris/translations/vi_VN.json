@@ -430,7 +430,6 @@
   "Opens Spotlight from the start of the Dock.": "Mở Spotlight từ đầu Dock.",
   "Opens after resting %1 ms": "Mở sau khi dừng %1 ms",
   "Opens along the edge": "Mở dọc theo cạnh",
-  "Opens as": "Mở dưới dạng",
   "Opens away from the edge": "Mở ra xa cạnh",
   "Opens on a click": "Mở khi bấm",
   "Opens the Island": "Mở Đảo",
@@ -2537,5 +2536,9 @@
   "Settings window look": "Giao diện cửa sổ cài đặt",
   "Battery icon": "Biểu tượng pin",
   "Battery in menus": "Pin trong trình đơn",
-  "Detailed": "Chi tiết"
+  "Detailed": "Chi tiết",
+  "Starts with": "Bắt đầu với",
+  "Dock apps": "Ứng dụng trên Dock",
+  "Every app": "Mọi ứng dụng",
+  "The Dock's apps, or a list of every app with the most used first.": "Ứng dụng trên Dock, hoặc danh sách mọi ứng dụng với ứng dụng hay dùng nhất ở đầu."
 }

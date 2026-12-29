@@ -22,6 +22,8 @@ Open a specific Hub item with `inir hub open ITEM_ID`. An existing Settings wind
   **Settings › Sidebars**. A right click on Wi-Fi, Bluetooth or VPN opens its list. The VPN button is off until you turn
   it on there; the Android grid adds it in its edit mode.
 - **Overview**: **Super+Space** shows your workspaces and searches apps and [actions](GLOBAL_ACTIONS.md).
+  **Settings › Panels › Overview › Under the search** changes what it opens on: workspaces, a plain list of apps with the
+  most used first, a grid of apps, the dashboard, or the search alone.
 - **Dashboard**, **Orbit** and the **Workspace Strip** are optional panels, each with its own page in Settings.
 
 <!-- preview shot=material-sidebars -->

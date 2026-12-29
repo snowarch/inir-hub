@@ -430,7 +430,6 @@
   "Opens Spotlight from the start of the Dock.": "ドックの先頭から Spotlight を開きます。",
   "Opens after resting %1 ms": "%1 ms 止まると開く",
   "Opens along the edge": "端に沿って開く",
-  "Opens as": "開き方",
   "Opens away from the edge": "端から離れる方向に開く",
   "Opens on a click": "クリックで開く",
   "Opens the Island": "アイランドを開く",
@@ -2537,5 +2536,9 @@
   "Settings window look": "設定ウィンドウの見た目",
   "Battery icon": "バッテリーアイコン",
   "Battery in menus": "メニューのバッテリー表示",
-  "Detailed": "詳細"
+  "Detailed": "詳細",
+  "Starts with": "最初に表示",
+  "Dock apps": "Dockのアプリ",
+  "Every app": "すべてのアプリ",
+  "The Dock's apps, or a list of every app with the most used first.": "Dockのアプリ、またはよく使う順のすべてのアプリ。"
 }

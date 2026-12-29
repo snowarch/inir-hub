@@ -430,7 +430,6 @@
   "Opens Spotlight from the start of the Dock.": "독의 처음에서 Spotlight를 엽니다.",
   "Opens after resting %1 ms": "%1ms 머물면 열림",
   "Opens along the edge": "가장자리를 따라 열림",
-  "Opens as": "여는 방식",
   "Opens away from the edge": "가장자리에서 멀어지며 열림",
   "Opens on a click": "클릭하면 열림",
   "Opens the Island": "아일랜드를 엽니다",
@@ -2537,5 +2536,9 @@
   "Settings window look": "설정 창 모양",
   "Battery icon": "배터리 아이콘",
   "Battery in menus": "메뉴의 배터리 표시",
-  "Detailed": "자세히"
+  "Detailed": "자세히",
+  "Starts with": "처음 표시",
+  "Dock apps": "Dock 앱",
+  "Every app": "모든 앱",
+  "The Dock's apps, or a list of every app with the most used first.": "Dock 앱 또는 자주 쓰는 순서의 모든 앱 목록."
 }

@@ -430,7 +430,6 @@
   "Opens Spotlight from the start of the Dock.": "Spotlight'ı Dock'un başından açar.",
   "Opens after resting %1 ms": "%1 ms durduktan sonra açılır",
   "Opens along the edge": "Kenar boyunca açılır",
-  "Opens as": "Şu şekilde açılır",
   "Opens away from the edge": "Kenardan uzağa açılır",
   "Opens on a click": "Tıklayınca açılır",
   "Opens the Island": "Ada'yı açar",
@@ -2537,5 +2536,9 @@
   "Settings window look": "Ayarlar penceresi görünümü",
   "Battery icon": "Pil simgesi",
   "Battery in menus": "Menülerde pil",
-  "Detailed": "Ayrıntılı"
+  "Detailed": "Ayrıntılı",
+  "Starts with": "Başlangıçta",
+  "Dock apps": "Dock uygulamaları",
+  "Every app": "Tüm uygulamalar",
+  "The Dock's apps, or a list of every app with the most used first.": "Dock uygulamaları ya da en çok kullanılanların önde olduğu tüm uygulamalar listesi."
 }

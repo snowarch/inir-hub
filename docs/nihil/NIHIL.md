@@ -25,7 +25,8 @@ in the catalogue, with their supported families named. `inir hub open ITEM_ID` o
 - **Media**: the cover, the timeline, the controls and every player.
 - **Focus**: tasks, a Pomodoro or a countdown, and a note.
 - **Overview**: the compositor's own on Niri and Umbriel, with NiHiL's search over it: typing searches.
-  **Super+Space** opens the launcher.
+  **Super+Space** opens the launcher: a grid of pages and folders, or a plain list with the most used first
+  (**Settings › App grid › Opens as**).
 - **Dock**: icons swell under the pointer; pinned apps drag to reorder. Resting on an icon shows its windows, and the
   right click carries the app's own actions.
 - **Power**: five keys around a ring, by pointer, wheel or arrows.

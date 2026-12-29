@@ -430,7 +430,6 @@
   "Opens Spotlight from the start of the Dock.": "Открывает Spotlight в начале Дока.",
   "Opens after resting %1 ms": "Открывается после паузы %1 мс",
   "Opens along the edge": "Открывается вдоль края",
-  "Opens as": "Открывается как",
   "Opens away from the edge": "Открывается от края",
   "Opens on a click": "Открывается по клику",
   "Opens the Island": "Открывает Остров",
@@ -2537,5 +2536,9 @@
   "Settings window look": "Вид окна настроек",
   "Battery icon": "Значок батареи",
   "Battery in menus": "Батарея в меню",
-  "Detailed": "Подробный"
+  "Detailed": "Подробный",
+  "Starts with": "Сначала показывает",
+  "Dock apps": "Приложения дока",
+  "Every app": "Все приложения",
+  "The Dock's apps, or a list of every app with the most used first.": "Приложения дока или список всех приложений, самые частые сверху."
 }

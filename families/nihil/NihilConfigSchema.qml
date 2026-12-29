@@ -275,6 +275,8 @@ JsonObject {
     // Profiles saved over the four presets: { id: { "dash.position": value, ... } }.
     property var savedProfiles: ({})
     property JsonObject apps: JsonObject {
+        // "grid" is pages of icons and folders; "list" is every app in rows, the most used first.
+        property string view: "grid"
         // "vertical" turns pages up and down, as the compositor stacks workspaces; "horizontal" turns them sideways.
         property string orientation: "vertical"
         // -1 fits the page; otherwise pixels, 32 to 256.
@@ -306,7 +308,7 @@ JsonObject {
         property list<string> customOrder: []
         // [{ id, name, apps: [desktop ids] }]
         property list<var> folders: []
-        // Desktop id to times opened.
+        // Times opened, from before every launcher shared one count: AppSearch takes it over.
         property var usage: ({})
     }
     property JsonObject folders: JsonObject {

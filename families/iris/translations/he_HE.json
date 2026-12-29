@@ -430,7 +430,6 @@
   "Opens Spotlight from the start of the Dock.": "פותח את Spotlight מתחילת ה־Dock.",
   "Opens after resting %1 ms": "נפתח אחרי שהייה של %1 מ״ש",
   "Opens along the edge": "נפתח לאורך הקצה",
-  "Opens as": "נפתח בתור",
   "Opens away from the edge": "נפתח הרחק מהקצה",
   "Opens on a click": "נפתח בלחיצה",
   "Opens the Island": "פותח את האיילנד",
@@ -2537,5 +2536,9 @@
   "Settings window look": "מראה חלון ההגדרות",
   "Battery icon": "סמל הסוללה",
   "Battery in menus": "סוללה בתפריטים",
-  "Detailed": "מפורט"
+  "Detailed": "מפורט",
+  "Starts with": "נפתח עם",
+  "Dock apps": "יישומי ה-Dock",
+  "Every app": "כל היישומים",
+  "The Dock's apps, or a list of every app with the most used first.": "יישומי ה-Dock, או רשימה של כל היישומים שבראשה הנפוצים ביותר."
 }

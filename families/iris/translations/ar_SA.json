@@ -430,7 +430,6 @@
   "Opens Spotlight from the start of the Dock.": "يفتح Spotlight من بداية الـ Dock.",
   "Opens after resting %1 ms": "يفتح بعد التوقف %1 مللي ثانية",
   "Opens along the edge": "يفتح على امتداد الحافة",
-  "Opens as": "يفتح بصفة",
   "Opens away from the edge": "يفتح بعيدًا عن الحافة",
   "Opens on a click": "يفتح بنقرة",
   "Opens the Island": "يفتح الجزيرة",
@@ -2537,5 +2536,9 @@
   "Settings window look": "مظهر نافذة الإعدادات",
   "Battery icon": "أيقونة البطارية",
   "Battery in menus": "البطارية في القوائم",
-  "Detailed": "تفصيلي"
+  "Detailed": "تفصيلي",
+  "Starts with": "يبدأ بـ",
+  "Dock apps": "تطبيقات الشريط",
+  "Every app": "كل التطبيقات",
+  "The Dock's apps, or a list of every app with the most used first.": "تطبيقات الشريط، أو قائمة بكل التطبيقات تبدأ بالأكثر استخدامًا."
 }

@@ -430,7 +430,6 @@
   "Opens Spotlight from the start of the Dock.": "从程序坞起始位置打开 Spotlight。",
   "Opens after resting %1 ms": "停留 %1 毫秒后打开",
   "Opens along the edge": "沿边缘打开",
-  "Opens as": "打开方式",
   "Opens away from the edge": "背向边缘打开",
   "Opens on a click": "点击时打开",
   "Opens the Island": "打开岛屿",
@@ -2537,5 +2536,9 @@
   "Settings window look": "设置窗口外观",
   "Battery icon": "电池图标",
   "Battery in menus": "在菜单中显示电量",
-  "Detailed": "详细"
+  "Detailed": "详细",
+  "Starts with": "初始显示",
+  "Dock apps": "程序坞应用",
+  "Every app": "所有应用",
+  "The Dock's apps, or a list of every app with the most used first.": "程序坞中的应用，或按使用频率排列的全部应用列表。"
 }

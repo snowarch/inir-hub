@@ -430,7 +430,6 @@
   "Opens Spotlight from the start of the Dock.": "Dock-ip aallarneraniit Spotlight ammartarpaa.",
   "Opens after resting %1 ms": "%1 ms qasuersaareernerani ammartarpoq",
   "Opens along the edge": "Killeqarfik atuarlugu ammartarpoq",
-  "Opens as": "Ammartarpoq",
   "Opens away from the edge": "Killeqarfimmit ungasillugu ammartarpoq",
   "Opens on a click": "Tooraangat ammartarpoq",
   "Opens the Island": "Island ammartarpaa",
@@ -2537,5 +2536,9 @@
   "Settings window look": "Inissititernerit igalaata isikkua",
   "Battery icon": "Batterip ikonia",
   "Battery in menus": "Batteri menu-ni",
-  "Detailed": "Sukumiisoq"
+  "Detailed": "Sukumiisoq",
+  "Starts with": "Aallaqqaataa",
+  "Dock apps": "Dock-imi appit",
+  "Every app": "Appit tamarmik",
+  "The Dock's apps, or a list of every app with the most used first.": "Dock-imi appit, imaluunniit appit tamarmik, atorneqarnerpaat siulliullugit."
 }

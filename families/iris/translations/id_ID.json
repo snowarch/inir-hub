@@ -430,7 +430,6 @@
   "Opens Spotlight from the start of the Dock.": "Membuka Spotlight dari awal Dok.",
   "Opens after resting %1 ms": "Terbuka setelah diam %1 ms",
   "Opens along the edge": "Terbuka di sepanjang tepi",
-  "Opens as": "Terbuka sebagai",
   "Opens away from the edge": "Terbuka menjauh dari tepi",
   "Opens on a click": "Terbuka saat diklik",
   "Opens the Island": "Membuka Pulau",
@@ -2537,5 +2536,9 @@
   "Settings window look": "Tampilan jendela pengaturan",
   "Battery icon": "Ikon baterai",
   "Battery in menus": "Baterai di menu",
-  "Detailed": "Terperinci"
+  "Detailed": "Terperinci",
+  "Starts with": "Dimulai dengan",
+  "Dock apps": "Aplikasi Dock",
+  "Every app": "Semua aplikasi",
+  "The Dock's apps, or a list of every app with the most used first.": "Aplikasi Dock, atau daftar semua aplikasi dengan yang paling sering dipakai lebih dulu."
 }

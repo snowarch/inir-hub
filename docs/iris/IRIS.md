@@ -168,7 +168,7 @@ The Dock is set under iRiS Settings › Dock:
 - **Screenshots & Recording**: **Super+Shift+S** opens the snip; the page sets the snip, Read text (the language it
   reads), recording and the Japanese lookup.
 - **Windows**: Niri's gaps, borders, corners and movement, the glass behind apps and the room windows leave for iRiS.
-- **Spotlight**: search for apps, files, the clipboard and more; the page sets results, the clipboard, prefixes and web search.
+- **Spotlight**: search for apps, files, the clipboard and more; the page sets results, the clipboard, prefixes and web search. **Starts with** turns it into a plain launcher: every app in a list, the most used first.
 - **Now Playing**: music on the Island, the lock screen and the frame: Frame music, the edge wave, the bubble, song
   naming, the visualizer and the player.
 
