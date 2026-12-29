@@ -189,7 +189,7 @@ Item {
                     Accessible.name: String(cell.modelData.title || cell.modelData.slug || cell.modelData.id || "")
                     // One press marks it and shows it large; a second one, or two together, wears it.
                     onClicked: { if (cell.on) root.shelf.bring(root.entry, false); else grid.currentIndex = cell.index }
-                    CatalogImageSource { id: small; remote: String(cell.modelData.preview_url ?? cell.modelData.sample_url ?? "") }
+                    CatalogImageSource { id: small; remote: String(cell.modelData.preview_url ?? cell.modelData.sample_url ?? ""); status: thumb.failed ? Image.Error : Image.Null }
                     Rectangle { anchors.fill: thumb; anchors.margins: -3; visible: cell.on; color: Tui.accent }
                     Rectangle { anchors.fill: thumb; color: Tui.track }
                     // Written in cells while it lands, and then as it is: here one has to see what one takes.
@@ -225,7 +225,7 @@ Item {
                 height: frame.body.height
                 visible: root.here !== null
                 readonly property int tall: Math.min(Math.round(width * 9 / 16 / Tui.ch), Tui.rows(height) - 12)
-                CatalogImageSource { id: large; remote: rested.image ? String(rested.image.sample_url ?? rested.image.preview_url ?? "") : "" }
+                CatalogImageSource { id: large; remote: rested.image ? String(rested.image.sample_url ?? rested.image.preview_url ?? "") : ""; status: shot.failed ? Image.Error : Image.Null }
                 Timer { id: rested; property var image: null; interval: 120; onTriggered: { rested.image = root.here; settled.steady = false; settled.restart(); details.restart() } }
                 Timer { id: settled; property bool steady: false; interval: 380; onTriggered: steady = true }
                 // Its own page says its tags; asked for once the hand rests.

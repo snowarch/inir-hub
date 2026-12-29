@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
+import Quickshell.Services.UPower
 import qs.services
 import qs.modules.common
 import qs.modules.common.models.quickToggles
@@ -24,7 +25,6 @@ Item {
     readonly property var audioDevice: root.page === "input" ? Audio.source : Audio.sink
     readonly property bool muted: root.audioDevice?.audio?.muted ?? false
 
-    PowerProfilesToggle { id: powerProfile }
 
     readonly property bool wifi: root.page === "wifi"
     readonly property bool bluetooth: root.page === "bluetooth"
@@ -275,7 +275,8 @@ Item {
                 spacing: NihilStyle.s(2)
                 NText {
                     width: parent.width
-                    text: Battery.isFull ? Translation.tr("Fully charged") : Battery.isCharging ? Translation.tr("Charging") : Translation.tr("On battery")
+                    text: Battery.isFull ? Translation.tr("Fully charged") : Battery.isCharging ? Translation.tr("Charging")
+                        : Battery.onBattery ? Translation.tr("On battery") : Translation.tr("Plugged in")
                     font.pixelSize: NihilStyle.textLarge
                     font.weight: Font.Medium
                 }
@@ -297,13 +298,14 @@ Item {
                 }
             }
         }
-        NButton {
+        NSegmented {
             width: parent.width
-            visible: powerProfile.available
-            icon: powerProfile.icon
-            label: powerProfile.statusText === "Power Saver" ? Translation.tr("Saver") : powerProfile.statusText === "Performance" ? Translation.tr("Performance") : Translation.tr("Balanced")
-            Accessible.description: Translation.tr("Power mode")
-            onClicked: powerProfile.mainAction()
+            visible: PowerProfilePersistence.available
+            accessibleName: Translation.tr("Power mode")
+            options: [{ value: PowerProfile.PowerSaver, label: Translation.tr("Saver") }, { value: PowerProfile.Balanced, label: Translation.tr("Balanced") }]
+                .concat(PowerProfilePersistence.available && PowerProfiles.hasPerformanceProfile ? [{ value: PowerProfile.Performance, label: Translation.tr("Performance") }] : [])
+            current: PowerProfilePersistence.available ? PowerProfiles.profile : PowerProfile.Balanced
+            onPicked: value => PowerProfiles.profile = value
         }
     }
 

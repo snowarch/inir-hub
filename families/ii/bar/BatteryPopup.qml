@@ -1,11 +1,13 @@
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.ii.kit
 import qs.services
 import QtQuick
 import QtQuick.Layouts
 
 StyledPopup {
     id: root
+    interactive: true
     
     ColumnLayout {
         id: columnLayout
@@ -126,6 +128,12 @@ StyledPopup {
                     }
                 }
             }
+        }
+
+        PowerModes {
+            Layout.topMargin: 4
+            Layout.fillWidth: true
+            Layout.minimumWidth: 240
         }
     }
 }
