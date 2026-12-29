@@ -233,7 +233,15 @@ Item {
             root.calState.busyAction = false
 
             if (code !== 0) {
-                const errText = String(errCol.text || "").trim() || Translation.tr("Calendar backend command failed")
+                const rawLines = String(errCol.text || "").split(/\r?\n/)
+                const clean = []
+                for (let i = 0; i < rawLines.length; i++) {
+                    const line = rawLines[i].trim()
+                    if (!line || /^(?:MESA:|libEGL|libGL|Gtk-WARNING|Gdk-WARNING|Gsk-WARNING|Adwaita-WARNING)/i.test(line))
+                        continue
+                    clean.push(line)
+                }
+                const errText = clean.join(" ").trim() || Translation.tr("Calendar backend command failed")
                 root.calState.showToast(errText, true)
                 root._drain()
                 return

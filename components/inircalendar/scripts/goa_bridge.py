@@ -199,6 +199,50 @@ def _close_proc(proc: subprocess.Popen[str], close_settings: bool = False) -> No
         pass
 
 
+_DRIVER_NOISE_RE = re.compile(
+    r"^(?:MESA:|mesa:|libEGL|libGL|vkCreate|WARNING: lavapipe|Gtk-WARNING|Gdk-WARNING|"
+    r"Gsk-WARNING|Adwaita-WARNING|GLib-GObject-WARNING|Fontconfig|\(.*:\d+\):\s*(?:Gtk|Gdk|Gsk|Adwaita|GLib))",
+    re.IGNORECASE,
+)
+
+
+def _clean_stderr(raw: str) -> str:
+    kept: list[str] = []
+    for line in (raw or "").splitlines():
+        s = line.strip()
+        if not s or _DRIVER_NOISE_RE.match(s):
+            continue
+        kept.append(s)
+    return " ".join(kept).strip()
+
+
+def _extract_helper_error(stdout_text: str, stderr_text: str) -> str:
+    for line in reversed((stdout_text or "").splitlines()):
+        s = line.strip()
+        if not s.startswith("{"):
+            continue
+        try:
+            obj = json.loads(s)
+            if isinstance(obj, dict) and obj.get("error"):
+                return str(obj["error"]).strip()
+        except Exception:
+            pass
+    return _clean_stderr(stderr_text)
+
+
+def _safe_gtk_env(extra: dict[str, str] | None = None) -> dict[str, str]:
+    env = dict(os.environ)
+    # Use software Cairo renderer so GTK4/Libadwaita GOA dialogs never probe Vulkan/vDRM/Mesa GPU backends.
+    env.setdefault("GSK_RENDERER", "cairo")
+    disabled = [x.strip() for x in env.get("GDK_DISABLE", "").split(",") if x.strip()]
+    if "vulkan" not in disabled:
+        disabled.append("vulkan")
+    env["GDK_DISABLE"] = ",".join(disabled)
+    if extra:
+        env.update(extra)
+    return env
+
+
 def _wait_for_account(
     proc: subprocess.Popen[str],
     match: tuple[str, ...],
@@ -226,7 +270,9 @@ def _wait_for_account(
             return added, 0, ""
         code = proc.poll()
         if code is not None:
-            err = (proc.stderr.read() if proc.stderr else "").strip()
+            out = (proc.stdout.read() if proc.stdout else "").strip()
+            raw_err = (proc.stderr.read() if proc.stderr else "").strip()
+            err = _extract_helper_error(out, raw_err)
             time.sleep(0.6)
             added_after = _find_new()
             if added_after:
@@ -253,7 +299,8 @@ def launch_goa_signin(provider: str, wait_sec: int = 180) -> dict[str, Any]:
     if find_goa_backend_lib() and helper.is_file():
         proc = subprocess.Popen(
             [sys.executable, "-B", str(helper), arg, str(wait_sec)],
-            stdout=subprocess.DEVNULL,
+            env=_safe_gtk_env(),
+            stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
         )
@@ -266,11 +313,9 @@ def launch_goa_signin(provider: str, wait_sec: int = 180) -> dict[str, Any]:
     # 2. Fallback: gnome-control-center (auto-closed immediately on completion)
     if shutil.which("gnome-control-center") is None:
         raise RuntimeError("Neither libgoa-backend-1.0 nor gnome-control-center is available")
-    env = dict(os.environ)
-    env["XDG_CURRENT_DESKTOP"] = "GNOME"
     proc = subprocess.Popen(
         ["gnome-control-center", "online-accounts", "add", arg],
-        env=env,
+        env=_safe_gtk_env({"XDG_CURRENT_DESKTOP": "GNOME"}),
         stdout=subprocess.DEVNULL,
         stderr=subprocess.PIPE,
         text=True,

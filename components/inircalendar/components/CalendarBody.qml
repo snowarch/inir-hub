@@ -275,16 +275,18 @@ Item {
     CalPlate {
         id: toastPill
         readonly property bool shown: CalendarState.toastMessage.length > 0
+        readonly property real maxPillW: Math.max(Math.round(240 * root.d), root.width - Math.round(48 * root.d))
         visible: toastPill.shown || opacity > 0.01
         opacity: toastPill.shown ? 1.0 : 0.0
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: toastPill.shown ? Math.round(14 * root.d) : Math.round(4 * root.d)
         z: 99
+        clip: true
         radius: CalendarStyle.radiusTile
         color: CalendarState.toastIsError ? CalendarStyle.tintFillHover(CalendarStyle.danger) : CalendarStyle.surface
-        implicitWidth: Math.min(root.width - Math.round(48 * root.d), toastRow.implicitWidth + Math.round(28 * root.d))
-        implicitHeight: Math.round(38 * root.d)
+        implicitWidth: Math.min(toastPill.maxPillW, toastRow.implicitWidth + Math.round(28 * root.d))
+        implicitHeight: Math.max(Math.round(38 * root.d), toastText.implicitHeight + Math.round(16 * root.d))
 
         Behavior on opacity {
             enabled: CalendarStyle.motionEnabled
@@ -297,7 +299,9 @@ Item {
 
         RowLayout {
             id: toastRow
-            anchors.centerIn: parent
+            anchors.fill: parent
+            anchors.leftMargin: Math.round(14 * root.d)
+            anchors.rightMargin: Math.round(14 * root.d)
             spacing: Math.round(8 * root.d)
 
             MaterialSymbol {
@@ -307,11 +311,16 @@ Item {
             }
 
             StyledText {
-                text: CalendarState.toastMessage
+                id: toastText
+                Layout.fillWidth: true
+                Layout.maximumWidth: Math.max(Math.round(140 * root.d), toastPill.maxPillW - Math.round(90 * root.d))
+                text: String(CalendarState.toastMessage || "").replace(/\s+/g, " ").trim()
                 color: CalendarStyle.text
                 font.family: CalendarStyle.fontMain
                 font.pixelSize: CalendarStyle.typeMeta
                 font.weight: CalendarStyle.weight(Font.Medium)
+                wrapMode: Text.Wrap
+                maximumLineCount: 2
                 elide: Text.ElideRight
             }
 

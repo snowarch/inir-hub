@@ -108,16 +108,21 @@ def _load_symbols(lib_path: str) -> ctypes.CDLL:
     return sym
 
 
+def _emit_error(message: str) -> None:
+    print(json.dumps({"ok": False, "error": message}))
+    print(message, file=sys.stderr)
+
+
 def run_signin(provider_type: str, timeout_sec: int = 180) -> int:
     lib_path = find_goa_backend_lib()
     if not lib_path:
-        print("libgoa-backend-1.0 not found", file=sys.stderr)
+        _emit_error("libgoa-backend-1.0 not found")
         return 2
 
     try:
         sym = _load_symbols(lib_path)
     except Exception as exc:
-        print(f"Failed to bind libgoa-backend symbols: {exc}", file=sys.stderr)
+        _emit_error(f"Failed to bind libgoa-backend symbols: {exc}")
         return 2
 
     if hasattr(sym, "adw_init"):
@@ -131,13 +136,13 @@ def run_signin(provider_type: str, timeout_sec: int = 180) -> int:
         msg = err.contents.message.decode("utf-8", errors="replace") if err else "Unable to connect to GOA daemon"
         if err:
             sym.g_error_free(err)
-        print(msg, file=sys.stderr)
+        _emit_error(msg)
         return 1
 
     provider = sym.goa_provider_get_for_provider_type(provider_type.encode("utf-8"))
     if not provider:
         sym.g_object_unref(client)
-        print(f"Unsupported GOA provider: {provider_type}", file=sys.stderr)
+        _emit_error(f"Unsupported GOA provider: {provider_type}")
         return 1
 
     loop = sym.g_main_loop_new(None, 0)
@@ -180,7 +185,7 @@ def run_signin(provider_type: str, timeout_sec: int = 180) -> int:
     if outcome["ok"]:
         print(json.dumps({"ok": True}))
         return 0
-    print(str(outcome["error"]), file=sys.stderr)
+    _emit_error(str(outcome["error"]))
     return 1
 
 
