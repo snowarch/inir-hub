@@ -400,6 +400,22 @@ class CalendarBackendTests(unittest.TestCase):
             self.assertEqual(env["GDK_DISABLE"], "gl,vulkan")
             self.assertEqual(env["XDG_CURRENT_DESKTOP"], "GNOME")
 
+    def test_nix_wrapper_gio_modules_discovery(self) -> None:
+        import goa_bridge
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as td:
+            fake_mod = Path(td) / "nix" / "store" / "abc-glib-networking-2.80" / "lib" / "gio" / "modules"
+            fake_mod.mkdir(parents=True)
+            wrapper = Path(td) / "goa-oauth2-handler"
+            wrapper.write_text(
+                f'#!/bin/sh\nexport GIO_EXTRA_MODULES="/nix/store/abc-glib-networking-2.80/lib/gio/modules"\nexec true\n',
+                encoding="utf-8",
+            )
+            with mock.patch.object(goa_bridge, "_discover_gio_modules", return_value=[str(fake_mod)]), \
+                 mock.patch.dict(os.environ, {}, clear=True):
+                env = goa_bridge._safe_gtk_env()
+                self.assertIn(str(fake_mod), env.get("GIO_EXTRA_MODULES", ""))
+
 
 if __name__ == "__main__":
     unittest.main()
