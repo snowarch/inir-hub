@@ -53,6 +53,15 @@ function _coerceJson(input) {
     return input
 }
 
+function _extractModes(modes) {
+    var out = [], seen = {}
+    for (var i = 0; i < (modes || []).length; i++) {
+        var m = modes[i], w = _positiveInt(m && m.width), h = _positiveInt(m && m.height)
+        if (w > 0 && h > 0 && !seen[w + "x" + h]) { seen[w + "x" + h] = true; out.push({ width: w, height: h }) }
+    }
+    return out
+}
+
 // Normalizes Niri's `niri msg -j outputs` map (connector -> descriptor).
 function parseNiriOutputs(raw) {
     var obj = _coerceJson(raw)
@@ -80,7 +89,8 @@ function parseNiriOutputs(raw) {
             focused: Boolean(entry.is_focused || entry.focused),
             virtual: isHeadlessOutput(connector),
             width: _positiveInt(chosenMode && chosenMode.width),
-            height: _positiveInt(chosenMode && chosenMode.height)
+            height: _positiveInt(chosenMode && chosenMode.height),
+            modes: _extractModes(modes)
         })
     }
     return _sortOutputs(out)
@@ -145,7 +155,8 @@ function parseUmbrielOutputs(raw) {
             focused: Boolean(item.focused || item.is_focused),
             virtual: isHeadlessOutput(connector),
             width: _positiveInt((chosen && chosen.width) || (item.logical_size && item.logical_size.width)),
-            height: _positiveInt((chosen && chosen.height) || (item.logical_size && item.logical_size.height))
+            height: _positiveInt((chosen && chosen.height) || (item.logical_size && item.logical_size.height)),
+            modes: _extractModes(modes)
         })
     }
     return _sortOutputs(out)
@@ -273,6 +284,28 @@ function outputToggleCommand(compositor, outputName, enable) {
     if (c === "hyprland")
         return ["hyprctl", "keyword", "monitor", enable ? (name + ",preferred,auto,1") : (name + ",disable")]
     return null
+}
+
+function outputModeCommand(compositor, outputName, modeStr) {
+    var c = String(compositor || "").toLowerCase(), name = String(outputName || "").trim(), mode = String(modeStr || "").trim()
+    if (!name || !mode) return null
+    if (c === "niri") return ["niri", "msg", "output", name, "mode", mode]
+    if (c === "hyprland") return ["hyprctl", "keyword", "monitor", name + "," + (mode === "auto" ? "preferred" : mode) + ",auto,1"]
+    return null
+}
+
+function pickDuplicateMode(primary, target) {
+    if (!primary || !target || !(primary.width > 0) || !(primary.height > 0)) return ""
+    var modes = Array.isArray(target.modes) ? target.modes : []
+    var chosen = modes.find(function (m) { return m.width === primary.width && m.height === primary.height }) || null
+    if (!chosen && modes.length > 0) {
+        var ratio = primary.width / primary.height
+        var same = modes.filter(function (m) { return Math.abs((m.width / m.height) - ratio) <= 0.04 && m.width <= 1920 && m.height <= 1200 })
+        var ge = same.filter(function (m) { return m.width >= primary.width })
+        if (ge.length > 0) { ge.sort(function (a, b) { return a.width - b.width }); chosen = ge[0] }
+        else if (same.length > 0) { same.sort(function (a, b) { return b.width - a.width }); chosen = same[0] }
+    }
+    return chosen ? (chosen.width + "x" + chosen.height) : ""
 }
 
 function virtualOutputSpec(compositor, customName, modeSpec) {
@@ -444,6 +477,11 @@ function buildWiredPlan(params) {
     if (mode === "secondOnly") {
         pushEnable(target)
         pushStopMirrors()
+        if (pids.length > 0) {
+            var resetSec = outputModeCommand(compositor, target.name, "auto")
+            if (resetSec)
+                steps.push({ action: "setMode", output: target.name, mode: "auto", command: resetSec })
+        }
         for (var j = 0; j < secondaries.length; j++) {
             if (secondaries[j].name !== target.name)
                 pushDisable(secondaries[j])
@@ -459,8 +497,17 @@ function buildWiredPlan(params) {
         if (secondaries[k].name !== target.name)
             pushDisable(secondaries[k])
     }
+    if (mode === "extend" && pids.length > 0) {
+        var resetExt = outputModeCommand(compositor, target.name, "auto")
+        if (resetExt)
+            steps.push({ action: "setMode", output: target.name, mode: "auto", command: resetExt })
+    }
     if (mode === "duplicate") {
         steps.push({ action: "awaitOutput", output: target.name })
+        var dupMode = pickDuplicateMode(main, target)
+        var dupCmd = dupMode ? outputModeCommand(compositor, target.name, dupMode) : null
+        if (dupCmd)
+            steps.push({ action: "setMode", output: target.name, mode: dupMode, command: dupCmd })
         steps.push({
             action: "startMirror",
             source: main.name,
@@ -492,6 +539,8 @@ function evaluateCapabilities(compositor, toolsMap, hwInfo, outputs) {
     var hasWlCopy = Boolean(t["wl-copy"] || t.wlCopy)
     var vaapi = Boolean(hw.vaapiReady || hw.vaapi)
     var lanIp = String(hw.lanIp || "").trim()
+    var wifiP2p = hw.wifiP2p === false ? false : (hw.wifiP2p === true ? true : null)
+    var miracastReason = !hasGnd ? "notInstalled" : (wifiP2p === false ? "noWifiP2p" : "")
 
     var encoder = "none"
     if (hasWf && hasFfmpeg && vaapi)
@@ -519,7 +568,10 @@ function evaluateCapabilities(compositor, toolsMap, hwInfo, outputs) {
             lanIp: lanIp
         },
         miracast: {
-            available: hasGnd,
+            available: hasGnd && wifiP2p !== false,
+            installed: hasGnd,
+            p2pSupported: wifiP2p,
+            reason: miracastReason,
             requiresWifiP2p: true
         },
         vnc: {
