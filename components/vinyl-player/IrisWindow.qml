@@ -8,6 +8,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs
+import qs.services
 import qs.modules.iris.frame
 import qs.modules.iris.style
 import qs.modules.iris.components
@@ -40,7 +41,9 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "quickshell:vinyl-player"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: root.open
+        ? (PolkitService.active ? WlrKeyboardFocus.None : WlrKeyboardFocus.OnDemand)
+        : WlrKeyboardFocus.None
     // Open, the whole screen listens; closing, only the body still drawn does.
     mask: root.open ? null : bodyRegion
     Region { id: bodyRegion; item: body }
@@ -54,6 +57,12 @@ PanelWindow {
 
     IrisMorphSurface {
         id: body
+        readonly property point cardPos: Skin.placeCard(
+            root.width, root.height,
+            card.implicitWidth, card.implicitHeight,
+            root.side("left"), root.side("right"),
+            root.side("top"), root.side("bottom")
+        )
         open: root.open
         motionSurface: "panels"
         settles: true
@@ -65,8 +74,16 @@ PanelWindow {
         radius: Skin.cardRadius
         width: card.implicitWidth
         height: card.implicitHeight
-        x: root.side("left")
-        y: root.height - height - root.side("bottom")
+        x: body.cardPos.x
+        y: body.cardPos.y
+        Behavior on x {
+            enabled: root.open && body.progress > 0.95 && IrisStyle.motionEnabled
+            NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+        }
+        Behavior on y {
+            enabled: root.open && body.progress > 0.95 && IrisStyle.motionEnabled
+            NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+        }
 
         PlayerCard {
             id: card

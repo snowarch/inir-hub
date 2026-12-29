@@ -1,10 +1,11 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "summary": "A compact player with a spinning record, synced lyrics and an equalizer",
-    "description": "A player card for Material (top-left) and iRiS (bottom-left, on iRiS's own glass or plate): the cover spins as a vinyl record ringed by a live spectrum, the seek bar uncovers a wave of the music, and under the player you switch between synced lyrics (click a line to jump there) and the EasyEffects equalizer with presets. Soft lights drift behind it and glow with the bass. It wears every Material global style, light or dark.",
+    "description": "A compact player card across all five iNiR families (Material, iRiS, Waffle, NiHiL and ANSi): choose between a spinning Vinyl turntable (default), iridescent CD, retro twin-reel Cassette, sliding-shutter MiniDisc, or Studio Reel-to-Reel deck with analog VU meters, synced lyrics, EasyEffects 10-band equalizer, and 7 preset screen positions.",
     "authors": [
-        "Neim87"
+        "Neim87",
+        "LATAR-web"
     ],
     "license": "MIT",
     "tags": [
@@ -21,6 +22,12 @@
     "provides": "modules/vinyl-player",
     "preview": "preview.webp",
     "changes": {
+        "1.2.0": [
+            "Support all 5 iNiR families: add native Waffle, NiHiL and full TUI ANSi hosts with FamilyStyle and Lattice tokens",
+            "Add selectable CD, Cassette, MiniDisc, and Studio Reel-to-Reel decks alongside the default Vinyl turntable",
+            "Add inline position switcher (family default + 7 screen presets) and IPC across all families",
+            "Fix Space play/pause for YT Music, Skin.squared in iRiS, Polkit focus guard, manual lyrics scroll, and add 10 locales"
+        ],
         "1.1.0": [
             "Works in iRiS too: the card sits bottom-left on iRiS's own glass or plate",
             "The card keeps its place when a style draws a glow around it"

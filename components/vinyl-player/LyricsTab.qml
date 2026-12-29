@@ -34,11 +34,12 @@ Item {
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
         color: Skin.subtext
+        font.family: Skin.fontMain
         font.pixelSize: Appearance.font.pixelSize.normal
-        text: !root.hasPlayer ? Translation.tr("Play something to see its lyrics")
+        text: Skin.say(!root.hasPlayer ? Translation.tr("Play something to see its lyrics")
             : root.status === "loading" || root.status === "idle" ? Translation.tr("Looking for lyrics…")
             : root.status === "offline" ? Translation.tr("Lyrics need a connection")
-            : Translation.tr("No lyrics for this track")
+            : Translation.tr("No lyrics for this track"))
     }
 
     ListView {
@@ -46,7 +47,8 @@ Item {
         anchors.fill: parent
         visible: root.hasLyrics
         clip: true
-        interactive: false
+        interactive: true
+        boundsBehavior: Flickable.StopAtBounds
         model: root.hasLyrics ? root.lines : []
         spacing: 6
         preferredHighlightBegin: height / 2 - 18
@@ -62,7 +64,8 @@ Item {
             readonly property int distance: Math.abs(line.index - root.current)
             width: ListView.view.width
             wrapMode: Text.WordWrap
-            text: line.modelData.text || "♪"
+            text: (Skin.ansi && line.index === root.current ? "▸ " : "") + (line.modelData.text || "♪")
+            font.family: Skin.fontMain
             font.pixelSize: line.index === root.current ? Appearance.font.pixelSize.larger : Appearance.font.pixelSize.normal
             font.weight: line.index === root.current ? Font.Bold : Font.Medium
             color: line.index === root.current ? Skin.accent : Skin.text

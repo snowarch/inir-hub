@@ -1,9 +1,8 @@
 pragma ComponentBehavior: Bound
 
-// Vinyl Player: a compact player card in the top-left corner of the focused screen under Material, in the bottom-left
-// one under iRiS (IrisWindow).
-// It sits beside Material and never edits it: playback comes from the shell's MprisController,
-// lyrics from its LyricsService, the equalizer is the family's own (opened through its IPC).
+// Vinyl Player: a compact player card across all 5 official iNiR families:
+// Material (top-left), iRiS (IrisWindow), Waffle (WaffleWindow), NiHiL (NihilWindow), and ANSi (AnsiWindow).
+// Playback comes from MprisController / YtMusic, lyrics from LyricsService, and EQ from EasyEffects.
 
 import QtQuick
 import Quickshell
@@ -24,9 +23,18 @@ Scope {
     function toggle(): void { root.open = !root.open }
 
     readonly property bool iris: Skin.iris
+    readonly property bool waffle: Skin.waffle
+    readonly property bool nihil: Skin.nihil
+    readonly property bool ansi: Skin.ansi
+    readonly property bool material: Skin.material
 
-    // Keeps the card loaded while it plays its way out (under iRiS, while its body settles back).
-    Timer { id: closing; interval: root.iris ? IrisStyle.settleDuration + 120 : 260 }
+    // Keeps the card loaded while its close transition settles.
+    Timer {
+        id: closing
+        interval: root.iris ? IrisStyle.settleDuration + 120
+            : (root.nihil || root.ansi) ? Math.max(220, FamilyStyle.recedeDuration + 100)
+            : 260
+    }
     onOpenChanged: if (!root.open) closing.restart()
 
     LazyLoader {
@@ -40,61 +48,87 @@ Scope {
     }
 
     LazyLoader {
-        active: !root.iris && (root.open || closing.running)
+        active: root.waffle && (root.open || closing.running)
+        WaffleWindow {
+            open: root.open
+            tab: root.tab
+            onTabRequested: name => root.tab = name
+            onCloseRequested: root.open = false
+        }
+    }
 
-        Scope {
-            // A click anywhere off the card closes it: a clear full-screen layer under the card catches it.
-            PanelWindow {
-                screen: window.screen
-                visible: root.open // let clicks through as soon as the card starts closing
-                color: "transparent"
-                exclusionMode: ExclusionMode.Ignore
-                WlrLayershell.namespace: "quickshell:vinyl-player-backdrop"
-                WlrLayershell.layer: WlrLayer.Top
-                anchors { top: true; bottom: true; left: true; right: true }
-                MouseArea {
-                    anchors.fill: parent
-                    acceptedButtons: Qt.AllButtons
-                    onPressed: root.open = false
-                }
+    LazyLoader {
+        active: root.nihil && (root.open || closing.running)
+        NihilWindow {
+            open: root.open
+            tab: root.tab
+            onTabRequested: name => root.tab = name
+            onCloseRequested: root.open = false
+        }
+    }
+
+    LazyLoader {
+        active: root.ansi && (root.open || closing.running)
+        AnsiWindow {
+            open: root.open
+            tab: root.tab
+            onTabRequested: name => root.tab = name
+            onCloseRequested: root.open = false
+        }
+    }
+
+    LazyLoader {
+        active: root.material && (root.open || closing.running)
+
+        PanelWindow {
+            id: window
+            screen: GlobalStates.focusedScreen ?? GlobalStates.primaryScreen ?? Quickshell.screens[0] ?? null
+            color: "transparent"
+            // Normal keeps the window clear of Material's bar and dock exclusive zones on every edge.
+            exclusionMode: ExclusionMode.Normal
+            exclusiveZone: 0
+            WlrLayershell.namespace: "quickshell:vinyl-player"
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.keyboardFocus: root.open
+                ? (PolkitService.active ? WlrKeyboardFocus.None : WlrKeyboardFocus.OnDemand)
+                : WlrKeyboardFocus.None
+            anchors { top: true; bottom: true; left: true; right: true }
+            mask: root.open ? null : cardRegion
+            Region { id: cardRegion; item: card }
+
+            readonly property real edgeGap: Appearance.sizes.elevationMargin * 2
+            readonly property point cardPos: Skin.placeCard(
+                window.width, window.height,
+                card.implicitWidth, card.implicitHeight,
+                window.edgeGap, window.edgeGap, window.edgeGap, window.edgeGap
+            )
+
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.AllButtons
+                enabled: root.open
+                onPressed: root.open = false
             }
 
-            PanelWindow {
-                id: window
-                screen: GlobalStates.focusedScreen ?? GlobalStates.primaryScreen ?? Quickshell.screens[0] ?? null
-                color: "transparent"
-                // Normal keeps the card clear of the bar's exclusive zone, wherever the bar sits.
-                exclusionMode: ExclusionMode.Normal
-                exclusiveZone: 0
-                WlrLayershell.namespace: "quickshell:vinyl-player"
-                // Overlay keeps the card above its own click-catching backdrop, which sits on Top.
-                WlrLayershell.layer: WlrLayer.Overlay
-                WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
-                anchors { top: true; left: true }
-                // The card always sits `inset` from the screen corner. glowRoom (shadow style only, else 0) widens the
-                // window for the accent glow: the window's own margin shrinks first, so the card never moves.
-                readonly property real inset: Appearance.sizes.elevationMargin * 2
-                readonly property real room: Appearance.sizes.elevationMargin + (Appearance.sizes.glowRoom ?? 0)
-                readonly property real edge: Math.max(0, inset - room)
-                readonly property real cardOffset: inset - edge
-                margins {
-                    top: window.edge
-                    left: window.edge
+            PlayerCard {
+                id: card
+                width: card.implicitWidth
+                height: card.implicitHeight
+                x: window.cardPos.x
+                y: window.cardPos.y
+                Behavior on x {
+                    enabled: root.open && Appearance.animationsEnabled
+                    NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
                 }
-                implicitWidth: cardOffset + card.implicitWidth + room
-                implicitHeight: cardOffset + card.implicitHeight + room
-                mask: Region { item: card }
-
-                PlayerCard {
-                    id: card
-                    x: window.cardOffset
-                    y: window.cardOffset
-                    tab: root.tab
-                    Component.onCompleted: card.revealed = Qt.binding(() => root.open)
-                    onTabRequested: name => root.tab = name
-                    focus: true
-                    onCloseRequested: root.open = false
+                Behavior on y {
+                    enabled: root.open && Appearance.animationsEnabled
+                    NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
                 }
+                tab: root.tab
+                Component.onCompleted: card.revealed = Qt.binding(() => root.open)
+                onTabRequested: name => root.tab = name
+                focus: true
+                onCloseRequested: root.open = false
             }
         }
     }
@@ -102,7 +136,7 @@ Scope {
     /// Vinyl Player: open or close the player card.
     ///
     /// ```kdl
-    /// Mod+Shift+Q { spawn "inir" "vinyl-player" "toggle"; }
+    /// Mod+M repeat=false { spawn "inir" "vinyl-player" "toggle"; }
     /// ```
     IpcHandler {
         target: "vinyl-player"
@@ -116,5 +150,9 @@ Scope {
         function lyrics(): void { root.tab = "lyrics"; root.open = true }
         /// Open the card on the equalizer tab
         function equalizer(): void { root.tab = "equalizer"; root.open = true }
+        /// Set or cycle card position: auto, next, top-left, top-center, top-right, center, bottom-left, bottom-center, bottom-right
+        function position(pos: string): void { Skin.setPosition(pos) }
+        /// Switch deck design: vinyl (default), cd, cassette, minidisc, reel, or next
+        function style(name: string): void { Skin.setMediaStyle(name) }
     }
 }
