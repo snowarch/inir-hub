@@ -1,7 +1,11 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "2.33.190",
+  "version": "2.33.191",
   "changes": {
+    "2.33.191": [
+      "Closing Settings on the desktop widgets page could freeze the whole shell: fixed",
+      "The window title in the bar keeps a steady width"
+    ],
     "2.33.190": [
       "iNiR updates in this look: what is new in plain words, real progress, and the reason when one fails",
       "VPN opens your profiles and Tailscale, each with its state: connect one, or import the file your provider gives you (#422)",
