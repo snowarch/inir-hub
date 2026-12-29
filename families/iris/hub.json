@@ -1,7 +1,12 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "2.33.191",
+  "version": "2.33.192",
   "changes": {
+    "2.33.192": [
+      "Suggestive art off now really filters every wallpaper source; DesktopHut opens on landscapes, cities and nature",
+      "The online wallpaper grid keeps loading until it is full",
+      "A wallpaper source opened by name shows even when it is not among your picked ones"
+    ],
     "2.33.191": [
       "Closing Settings on the desktop widgets page could freeze the whole shell: fixed",
       "The window title in the bar keeps a steady width"
