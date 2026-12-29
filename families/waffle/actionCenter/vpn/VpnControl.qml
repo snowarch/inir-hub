@@ -91,7 +91,7 @@ Item {
                         visible: Vpn.choices.length === 0
                         icon: "globe-shield"
                         title: Translation.tr("No profiles")
-                        note: Translation.tr("No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.")
+                        note: Translation.tr("No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.")
                     }
                 }
             }

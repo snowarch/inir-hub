@@ -851,7 +851,7 @@ Item {
                 visible: Vpn.profiles.length === 0
                 text: Vpn.available
                     ? Translation.tr("OpenVPN and WireGuard profiles you add in NetworkManager show up here too.")
-                    : Translation.tr("No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.")
+                    : Translation.tr("No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.")
                 color: IrisStyle.textSecondary
                 wrapMode: Text.WordWrap
                 font.pixelSize: IrisStyle.typeMeta

@@ -65,7 +65,7 @@ Item {
     readonly property real mixerHeight: root.sound ? NihilStyle.s(root.rows.length > 0 ? 12 : 38) + NihilStyle.s(28)
         + Math.max(1, root.streams.length) * NihilStyle.s(38) : 0
     // Under the VPNs: what went wrong, and the way to add one.
-    readonly property real footHeight: root.vpn ? vpnFoot.implicitHeight + NihilStyle.s(10) : 0
+    readonly property real footHeight: root.vpn ? vpnFoot.implicitHeight + NihilStyle.s(10) : root.wifi ? vpnKey.height + NihilStyle.s(10) : 0
     readonly property real headRoom: root.plain ? 0 : head.height + NihilStyle.s(12)
     readonly property bool leveled: root.direct && root.sound
 
@@ -235,6 +235,12 @@ Item {
             icon: "gear"
             label: Translation.tr("Network Settings")
             onClicked: { root.back(); AppLauncher.launchNetworkSettings(true) }
+        }
+        NButton {
+            width: parent.width
+            icon: "shield"
+            label: Translation.tr("VPN")
+            onClicked: root.picked("vpn")
         }
     }
 
@@ -465,7 +471,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
             color: NihilStyle.textSecondary
-            text: root.vpn ? Translation.tr("No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.")
+            text: root.vpn ? Translation.tr("No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.")
                 : root.wifi ? (Network.wifiEnabled ? Translation.tr("Looking for networks") : Translation.tr("Wi-Fi is off"))
                 : root.bluetooth ? (!root.adapter ? Translation.tr("No Bluetooth here")
                     : root.adapter.enabled ? Translation.tr("Looking for devices") : Translation.tr("Bluetooth is off"))
@@ -569,6 +575,16 @@ Item {
             // A press connects it, leaves it, or gives up while it is still connecting.
             onTapped: Vpn.choose(tunnel.entry?.id ?? "")
         }
+    }
+
+    NButton {
+        id: vpnKey
+        visible: root.wifi
+        anchors.bottom: parent.bottom
+        width: parent.width
+        icon: "shield"
+        label: Translation.tr("VPN")
+        onClicked: root.picked("vpn")
     }
 
     Column {

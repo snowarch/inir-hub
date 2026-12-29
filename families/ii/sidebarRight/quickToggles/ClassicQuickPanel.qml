@@ -56,8 +56,8 @@ AbstractQuickPanel {
         CloudflareWarp {}
 
         VpnToggle {
-            visible: Config.options?.vpn?.quickToggle ?? false
-            altAction: () => root.openVpnDialog()
+            visible: Vpn.available && (Config.options?.vpn?.quickToggle ?? true)
+            onOpened: root.openVpnDialog()
         }
     }
 }

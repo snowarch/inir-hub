@@ -18,7 +18,7 @@ Pane {
         else Vpn.releaseKeepAlive()
     }
     drawing: "key"
-    empty: root.choices.length === 0 ? Translation.tr("No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.") : ""
+    empty: root.choices.length === 0 ? Translation.tr("No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.") : ""
     cure: Vpn.hasNmcli ? Translation.tr("Import a file…") : ""
     onCured: Vpn.chooseProfileFile()
     rawStatus: Vpn.moving === null && Vpn.connected

@@ -19,8 +19,9 @@ Open a specific Hub item with `inir hub open ITEM_ID`. An existing Settings wind
   apps from the Hub. They need Qt WebEngine, a one-time download of about 110 MB that `inir update` brings while the
   tab is on. If it is missing, the tab says so and has a **Download** button.
 - **Right sidebar**: quick toggles, sliders, the notification history and the calendar. Both sidebars are arranged in
-  **Settings › Sidebars**. A right click on Wi-Fi, Bluetooth or VPN opens its list. The VPN button is off until you turn
-  it on there; the Android grid adds it in its edit mode.
+  **Settings › Sidebars**. A right click on Wi-Fi or
+  Bluetooth opens its list; a press on VPN opens the VPNs, and it shows by itself once there is one. Add the first from
+  the Wi-Fi list or by searching **Choose a VPN**.
 - **Overview**: **Super+Space** shows your workspaces and searches apps and [actions](GLOBAL_ACTIONS.md).
   **Settings › Panels › Overview › Under the search** changes what it opens on: workspaces, a plain list of apps with the
   most used first, a grid of apps, the dashboard, or the search alone.

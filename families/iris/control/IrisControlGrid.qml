@@ -350,6 +350,9 @@ Item {
     component ControlState: Item {
         id: ctl
         property string moduleId: ""
+        // A wide tile's disc is its switch and the rest of the tile its list. Alone, a VPN's disc is the way to the list.
+        property bool keyed: false
+        readonly property bool lists: ctl.moduleId === "vpn" && !(ctl.keyed && Vpn.available)
         readonly property QtObject model: modelLoader.item
         Loader {
             id: modelLoader
@@ -411,7 +414,7 @@ Item {
             : ["network", "bluetooth", "vpn", "hotspot"].includes(ctl.moduleId) && ctl.lit && ctl.detail.length > 0 ? ctl.detail : ctl.label
         function activate(): void {
             if (!ctl.ready || root.editing) return
-            if (ctl.moduleId === "devices" || ctl.moduleId === "vpn" && !Vpn.available) { root.togglePicker(ctl.moduleId); return }
+            if (ctl.moduleId === "devices" || ctl.lists) { root.togglePicker(ctl.moduleId); return }
             if (ctl.moduleId === "record") {
                 const args = Directories.recordCommand.slice()
                 args.push(...(ctl.recording ? ["--stop"] : ["--fullscreen", "--sound"]))
@@ -479,7 +482,7 @@ Item {
     component ControlFace: Item {
         id: face
         property string moduleId: ""
-        ControlState { id: faceState; moduleId: face.moduleId }
+        ControlState { id: faceState; moduleId: face.moduleId; keyed: face.wide }
         readonly property bool wide: width >= root.cell * 1.5 && height < root.unit * 1.5
         readonly property bool disc: IrisControlOptions.roundControls && !face.wide
         readonly property real labelHeight: IrisControlOptions.labelled ? Math.round(16 * root.d) : 0

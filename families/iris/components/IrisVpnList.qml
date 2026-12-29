@@ -47,7 +47,7 @@ ColumnLayout {
         visible: Vpn.choices.length === 0
         Layout.fillWidth: true
         Layout.margins: 10 * root.d
-        text: Translation.tr("No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.")
+        text: Translation.tr("No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.")
         role: IrisText.Meta
         wrapMode: Text.WordWrap
     }

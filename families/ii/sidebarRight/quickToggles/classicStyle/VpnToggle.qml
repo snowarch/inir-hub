@@ -8,8 +8,10 @@ QuickToggleButton {
 
     toggled: Vpn.connected
     buttonIcon: Vpn.connected ? "vpn_lock" : "vpn_key_off"
-    // With nothing to connect a press opens the list, which says so.
-    onClicked: Vpn.available ? Vpn.toggle() : root.altAction?.()
+    // A press opens the list, where one is chosen, watched or added; a right click is the switch of the last one.
+    signal opened()
+    onClicked: root.opened()
+    altAction: () => Vpn.toggle()
     Component.onCompleted: Vpn.refresh()
 
     StyledToolTip { text: Translation.tr("VPN") + " · " + Vpn.summary }

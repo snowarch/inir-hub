@@ -147,7 +147,15 @@ Item {
         GlobalStates.sidebarRightRequestedWidget = ""
     }
 
+    // Asked from outside, maybe before this side was loaded.
+    function vpnAsked(): void {
+        if (!GlobalStates.requestVpnDialog) return
+        GlobalStates.requestVpnDialog = false
+        root.showWifiDialog = false
+        root.showVpnDialog = true
+    }
     Component.onCompleted: {
+        root.vpnAsked()
         Notifications.ensureInitialized()
         handleRequestedWidget()
     }
@@ -764,6 +772,7 @@ Item {
                 root.showWifiDialog = true
             }
         }
+        function onRequestVpnDialogChanged() { root.vpnAsked() }
         function onRequestBluetoothDialogChanged() {
             if (GlobalStates.requestBluetoothDialog) {
                 GlobalStates.requestBluetoothDialog = false
