@@ -81,17 +81,21 @@ NPopup {
 
         NScroller {
             id: news
-            readonly property real contentSize: words.implicitHeight
+            readonly property real contentSize: words.implicitHeight + news.bottomPad
             anchors.top: crown.bottom
             anchors.topMargin: NihilStyle.s(18)
             anchors.bottom: foot.top
             anchors.bottomMargin: NihilStyle.s(18)
-            x: pane.pad
-            width: crown.width
+            // Room at the edge for what a button shows under the pointer.
+            readonly property real edge: NihilStyle.s(14)
+            x: pane.pad - news.edge
+            width: crown.width + news.edge
+            bottomPad: NihilStyle.s(8)
 
             Column {
                 id: words
-                width: news.innerWidth
+                x: news.edge
+                width: news.innerWidth - news.edge
 
                 Repeater {
                     model: ShellUpdates.notices
@@ -146,7 +150,7 @@ NPopup {
                 Item { width: 1; height: NihilStyle.s(12) }
                 NButton {
                     id: fold
-                    x: -NihilStyle.s(12)
+                    x: -news.edge + NihilStyle.s(2)
                     tone: "transparent"
                     icon: root.detailsOpen ? "expand_less" : "expand_more"
                     label: Translation.tr("Details")
