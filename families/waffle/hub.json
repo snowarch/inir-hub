@@ -1,7 +1,11 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.34.67",
+    "version": "2.34.68",
     "changes": {
+    "2.34.68": [
+      "The online wallpapers window is new: sources at the side, the chosen picture large at the top and a wall of pictures in their own shape",
+      "The battery at the foot of quick settings opens its page, with charge, time and power modes (#119)"
+    ],
     "2.34.67": [
       "Wi-Fi signs in to WPA2/WPA3-Enterprise networks such as eduroam: username, password and, under More options, the EAP settings (#426)",
       "The Wi-Fi page asks for the password of a new network in its own row, and opening it never switches Wi-Fi off"

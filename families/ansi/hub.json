@@ -1,7 +1,11 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "1.0.13",
+  "version": "1.0.14",
   "changes": {
+    "1.0.14": [
+      "The status line shows the empty workspace at the end, so it can be reached (#118)",
+      "A picture in the web gallery whose download was cut is asked for again"
+    ],
     "1.0.13": [
       "Wi-Fi signs in to WPA2/WPA3-Enterprise networks such as eduroam: username, password and, under More options, the EAP settings (#426)",
       "A wrong Wi-Fi password is told in seconds, and the field is there to try again"

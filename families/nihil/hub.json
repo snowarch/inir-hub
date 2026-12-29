@@ -1,7 +1,11 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "1.4.18",
+  "version": "1.4.19",
   "changes": {
+    "1.4.19": [
+      "The online wallpapers window is new: the chosen picture fills one side of the glass and dissolves into it, beside a wall of pictures in their own shape",
+      "The battery line in Control opens its page, with the power modes in sight (#119)"
+    ],
     "1.4.18": [
       "Wi-Fi signs in to WPA2/WPA3-Enterprise networks such as eduroam: username, password and, under More options, the EAP settings (#426)",
       "A wrong Wi-Fi password is told in seconds, and the field is there to try again"
