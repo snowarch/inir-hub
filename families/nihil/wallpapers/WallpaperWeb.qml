@@ -337,8 +337,9 @@ FocusScope {
                     color: NihilStyle.fill
 
                     Image {
+                        id: thumb
                         anchors.fill: parent
-                        CatalogImageSource { id: catalogThumb; remote: String(tile.modelData.preview_url ?? tile.modelData.sample_url ?? "") }
+                        CatalogImageSource { id: catalogThumb; remote: String(tile.modelData.preview_url ?? tile.modelData.sample_url ?? ""); status: thumb.status }
                         source: catalogThumb.resolved
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
