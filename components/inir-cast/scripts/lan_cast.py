@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 from collections import deque
 import glob
+import hmac
 import secrets
 import tempfile
 from probe_displays import detect_lan_ip
@@ -429,7 +430,7 @@ def make_handler(hub: StreamHub, base_status: dict[str, object], viewer_bytes: b
             return
 
         def do_GET(self) -> None:
-            if not self.path.startswith(session) or hub.stopping:
+            if hub.stopping or len(self.path) < len(session) or not hmac.compare_digest(self.path[:len(session)], session):
                 self.send_error(HTTPStatus.NOT_FOUND)
                 return
             path = "/" + self.path[len(session):].split("?", 1)[0]
@@ -515,8 +516,10 @@ class ReusableThreadingHTTPServer(ThreadingHTTPServer):
     daemon_threads = True
 
 
-def bind_server(address: str, preferred_port: int, handler_cls: type[BaseHTTPRequestHandler]) -> ReusableThreadingHTTPServer:
-    for port in ([preferred_port] if preferred_port > 0 else []) + [8765, 8766, 8767, 0]:
+def bind_server(address: str, preferred_port: int, handler_cls: type[BaseHTTPRequestHandler], strict_port: bool = False) -> ReusableThreadingHTTPServer:
+    ports = [preferred_port] if (strict_port and preferred_port > 0) else (([preferred_port] if preferred_port > 0 else []) + [8765, 8766, 8767, 0])
+    last_err: OSError = OSError("Unable to bind LAN cast port")
+    for port in ports:
         try:
             return ReusableThreadingHTTPServer((address, port), handler_cls)
         except OSError as exc:
@@ -527,6 +530,7 @@ def bind_server(address: str, preferred_port: int, handler_cls: type[BaseHTTPReq
 def main() -> int:
     parser = argparse.ArgumentParser(description="iNiR Cast low-latency LAN server")
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--strict-port", action="store_true")
     parser.add_argument("--output", type=str, default="")
     parser.add_argument("--width", type=int, default=1280)
     parser.add_argument("--fps", type=int, default=30)
@@ -545,8 +549,9 @@ def main() -> int:
         return 1
     handler = make_handler(hub, base_status, load_viewer_bytes())
     try:
-        server = bind_server(address, args.port, handler)
+        server = bind_server(address, args.port, handler, strict_port=args.strict_port)
     except RuntimeError as exc:
+        hub.stop()
         emit_status({"state": "error", "error": str(exc)})
         return 1
 
