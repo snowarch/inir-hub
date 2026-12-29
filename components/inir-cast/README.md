@@ -10,11 +10,12 @@ Unified wired projection, LAN Smart TV discovery, and wireless casting/extension
   - **PC screen only (`pcOnly`)**, **Duplicate (`duplicate` via `wl-mirror`)**, **Extend (`extend`)**, and **Second screen only (`secondOnly`)**.
   - Always activates the destination display before turning off an active display so you are never left with zero active screens.
   - Runtime-only switches (`niri msg output`, `umbriel msg output-enable/output-disable`, `hyprctl keyword monitor`) — your compositor configuration files are never modified.
-- **Browser / QR Cast + Wireless Secondary Monitor (Extend):**
-  - Zero-app LAN streaming over HTTP (`private LAN address`) with an instant scannable **QR code** and copyable `http://<LAN-IP>:<port>/<session>/` address.
-  - Minimalist full-screen HTML5 TV viewer (`scripts/viewer.html`) with remote-friendly Fullscreen toggle and auto-reconnect.
+- **Browser / QR Cast + Universal Smart TV 1-Click Push + Wireless Extend:**
+  - Zero-app LAN streaming over HTTP (`private LAN address`) with an instant scannable **QR code**, copyable `http://<LAN-IP>:<port>/<session>/` link, and an ephemeral **6-digit PIN** form at `http://<LAN-IP>:<port>/` (rate-limited, zero stream data exposed before pairing).
+  - **1-click Smart TV drivers (Python stdlib only):** LG **webOS** (SSAP WS `3001`/`3000`), Samsung **Tizen** (WS `8002`/`8001`), universal **UPnP/DLNA** (`AVTransport` SOAP pushing `/<session>/stream.ts` on-demand MPEG-TS), and optional **Chromecast** (`catt` / `go-chromecast`). Pairing keys are stored with `0600` permissions in `~/.config/inir/plugins/inir-cast/`.
+  - Minimalist full-screen HTML5 TV viewer (`scripts/viewer.html`) with exact `avcC` `X-Codec` negotiation, explicit `video.play()`, and automatic 5.5 s MJPEG fallback.
   - **Mirror** or **Extend wirelessly** as a secondary monitor: creates and cleans up headless virtual outputs automatically on **Hyprland** and **Umbriel**, or projects any active `Virtual-*` (`vkms`) output on **Niri**.
-  - Hardware-accelerated zero-copy **VA-API** encoding (`/dev/dri/renderD*` + `wf-recorder`) for ultra-low CPU usage on Intel QuickSync / N100 laptops, with automatic fallback to software `wf-recorder`, `wl-screenrec` + `ffmpeg`, or `grim`.
+  - Hardware-accelerated zero-copy **VA-API** encoding (`/dev/dri/renderD*` + `wf-recorder`) for ultra-low CPU usage on Intel QuickSync / N100 laptops, with automatic fallback to software H.264 or MJPEG.
 - **On-Demand LAN Device Discovery (0 background polling):**
   - Discovers Smart TVs (Samsung Tizen, LG webOS, Roku, Sony, DLNA) via SSDP/UPnP and Chromecast, AirPlay, and VNC receivers via Avahi mDNS when installed.
 - **Optional Wireless Backends (Dynamic Detection):**

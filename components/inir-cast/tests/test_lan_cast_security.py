@@ -44,6 +44,18 @@ def _http_get(host: str, port: int, path: str, read_limit: int = 4096) -> tuple[
         conn.close()
 
 
+def _http_post(host: str, port: int, path: str, body: str) -> tuple[int, dict[str, str], bytes]:
+    conn = http.client.HTTPConnection(host, port, timeout=3.0)
+    try:
+        conn.request("POST", path, body=body.encode("utf-8"), headers={"Content-Type": "application/x-www-form-urlencoded"})
+        resp = conn.getresponse()
+        headers = {k.lower(): v for k, v in resp.getheaders()}
+        data = resp.read(4096)
+        return resp.status, headers, data
+    finally:
+        conn.close()
+
+
 def _assert_port_closed(host: str, port: int) -> None:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
         probe.settimeout(0.5)
@@ -66,6 +78,7 @@ class _TestSession:
         status = {"url": "", "port": 0, "qrPath": "", "encoder": "vaapi", "output": "", "clients": 0}
         handler_cls = lan_cast.make_handler(self.hub, status, lan_cast.load_viewer_bytes())
         self.prefix = str(handler_cls.prefix)
+        self.pin = str(handler_cls.pin)
         self.server = lan_cast.ReusableThreadingHTTPServer(("127.0.0.1", 0), handler_cls)
         self.port = int(self.server.server_address[1])
         self.thread = threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
@@ -83,14 +96,39 @@ class LanCastSecurityTests(unittest.TestCase):
         sess = _TestSession()
         try:
             self.assertRegex(sess.prefix, r"^/[A-Za-z0-9_-]{32,}/$")
-            for bad_path in ("/", "/index.html", "/stream.mp4", "/stream.mjpg", "/wrong-token/", "/wrong-token/stream.mp4"):
+            self.assertRegex(sess.pin, r"^\d{6}$")
+
+            # Root / serves only static PIN form with zero desktop/stream/token leak
+            st_pin, hdr_pin, body_pin = _http_get("127.0.0.1", sess.port, "/")
+            self.assertEqual(st_pin, 200)
+            self.assertEqual(hdr_pin.get("referrer-policy"), "no-referrer")
+            self.assertEqual(hdr_pin.get("x-frame-options"), "DENY")
+            self.assertIn(b"action='/pair'", body_pin)
+            self.assertNotIn(b"<video", body_pin)
+            self.assertNotIn(sess.prefix.encode(), body_pin)
+            self.assertNotIn(sess.pin.encode(), body_pin)
+
+            for bad_path in ("/index.html", "/stream.mp4", "/stream.mjpg", "/stream.ts", "/wrong-token/", "/wrong-token/stream.mp4", "/wrong-token/stream.ts"):
                 status, headers, body = _http_get("127.0.0.1", sess.port, bad_path)
-                self.assertIn(status, (403, 404), f"{bad_path} without valid session prefix must be rejected")
+                self.assertEqual(status, 403, f"{bad_path} without valid session prefix must return 403")
                 self.assertEqual(headers.get("referrer-policy"), "no-referrer")
                 self.assertEqual(headers.get("x-frame-options"), "DENY")
                 self.assertNotIn(b"<video", body)
                 self.assertNotIn(b"ftyp", body)
                 self.assertNotIn(b"TESTJPEG", body)
+
+            # Valid 6-digit PIN redirects to /<token>/
+            st_ok, hdr_ok, _ = _http_post("127.0.0.1", sess.port, "/pair", f"pin={sess.pin}")
+            self.assertEqual(st_ok, 303)
+            self.assertEqual(hdr_ok.get("location"), sess.prefix)
+
+            # Invalid PIN rejected and rate-limited after 5 failures -> 429
+            wrong_pin = "000000" if sess.pin != "000000" else "999999"
+            for _ in range(5):
+                st_bad, _, _ = _http_post("127.0.0.1", sess.port, "/pair", f"pin={wrong_pin}")
+                self.assertEqual(st_bad, 403)
+            st_rl, _, _ = _http_post("127.0.0.1", sess.port, "/pair", f"pin={sess.pin}")
+            self.assertEqual(st_rl, 429)
 
             status_root, headers_root, body_root = _http_get("127.0.0.1", sess.port, sess.prefix, read_limit=16384)
             self.assertEqual(status_root, 200)
@@ -103,26 +141,30 @@ class LanCastSecurityTests(unittest.TestCase):
 
             stopper = threading.Thread(target=_stop_soon, daemon=True)
             stopper.start()
-            status_mp4, _, body_mp4 = _http_get("127.0.0.1", sess.port, sess.prefix + "stream.mp4", read_limit=64)
+            status_mp4, headers_mp4, body_mp4 = _http_get("127.0.0.1", sess.port, sess.prefix + "stream.mp4", read_limit=64)
             stopper.join(timeout=1.0)
             self.assertEqual(status_mp4, 200)
+            self.assertTrue(headers_mp4.get("x-codec", "").startswith("avc1."))
             self.assertIn(b"ftyp", body_mp4)
         finally:
             sess.stop()
 
     def test_case_b_token_invalidated_on_stop_and_restart(self) -> None:
         sess1 = _TestSession()
-        old_prefix = sess1.prefix
+        old_prefix, old_pin = sess1.prefix, sess1.pin
         sess1.stop()
         _assert_port_closed("127.0.0.1", sess1.port)
 
         sess2 = _TestSession()
         try:
             self.assertNotEqual(sess2.prefix, old_prefix)
-            for suffix in ("", "stream.mp4", "stream.mjpg"):
+            for suffix in ("", "stream.mp4", "stream.mjpg", "stream.ts"):
                 status, _, body = _http_get("127.0.0.1", sess2.port, old_prefix + suffix)
-                self.assertIn(status, (403, 404), f"Old prefix must fail on {suffix or '/'} after restart")
+                self.assertEqual(status, 403, f"Old prefix must fail on {suffix or '/'} after restart")
                 self.assertNotIn(b"<video", body)
+            if old_pin != sess2.pin:
+                st_old_pin, _, _ = _http_post("127.0.0.1", sess2.port, "/pair", f"pin={old_pin}")
+                self.assertEqual(st_old_pin, 403)
 
             status_ok, _, _ = _http_get("127.0.0.1", sess2.port, sess2.prefix, read_limit=2048)
             self.assertEqual(status_ok, 200)
@@ -166,8 +208,10 @@ class LanCastSecurityTests(unittest.TestCase):
                 parsed = urllib.parse.urlsplit(url)
                 self.assertRegex(parsed.path, r"^/[A-Za-z0-9_-]{32,}/$")
 
-                st_unauth, _, _ = _http_get(lan_ip, port, "/")
-                self.assertIn(st_unauth, (403, 404))
+                st_unauth, _, _ = _http_get(lan_ip, port, "/stream.mp4")
+                self.assertEqual(st_unauth, 403)
+                st_pin, _, _ = _http_get(lan_ip, port, "/")
+                self.assertEqual(st_pin, 200)
                 st_auth, _, _ = _http_get(lan_ip, port, parsed.path, read_limit=1024)
                 self.assertEqual(st_auth, 200)
 

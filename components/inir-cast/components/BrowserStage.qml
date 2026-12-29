@@ -263,6 +263,79 @@ ColumnLayout {
                 onClicked: CastState.toggleCast("browser")
             }
 
+            // Ephemeral 6-digit PIN chip for any Smart TV browser without 1-click push
+            Rectangle {
+                Layout.fillWidth: true
+                visible: stage.browserLive && CastState.castPin.length > 0
+                implicitHeight: Math.round(30 * stage.d)
+                radius: CastStyle.radiusRow
+                color: CastStyle.surface
+                border.width: 1
+                border.color: CastStyle.isAnsi ? CastStyle.hairlineStrong : CastStyle.border
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: Math.round(10 * stage.d)
+                    anchors.rightMargin: Math.round(10 * stage.d)
+                    spacing: Math.round(8 * stage.d)
+
+                    StyledText {
+                        text: Translation.tr("Session PIN:")
+                        color: CastStyle.subtext
+                        font.family: CastStyle.fontMain
+                        font.pixelSize: CastStyle.typeFootnote
+                    }
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: CastState.castPin
+                        color: CastStyle.textStrong
+                        font.family: CastStyle.fontNumbers
+                        font.pixelSize: CastStyle.typeMeta
+                        font.weight: CastStyle.weight(Font.DemiBold)
+                    }
+
+                    StyledText {
+                        text: CastState.lanIp.length > 0 ? `http://${CastState.lanIp}:${CastState.lanPort}` : ""
+                        color: CastStyle.muted
+                        font.family: CastStyle.fontNumbers
+                        font.pixelSize: CastStyle.typeFootnote
+                    }
+                }
+            }
+
+            // One-click Smart TV push buttons (paired or discovered webOS / Tizen / DLNA / Cast)
+            Flow {
+                Layout.fillWidth: true
+                visible: CastState.pushableTvs.length > 0
+                spacing: Math.round(6 * stage.d)
+
+                Repeater {
+                    model: CastState.pushableTvs
+
+                    CastButton {
+                        required property var modelData
+                        implicitHeight: Math.round(32 * stage.d)
+                        glyph: CastState.openingOnTv ? "sync" : "tv"
+                        text: stage.browserLive
+                            ? Translation.tr("Open on %1").arg(String(modelData.name || modelData.ip))
+                            : Translation.tr("Cast to %1").arg(String(modelData.name || modelData.ip))
+                        enabledBtn: !CastState.transitioning && !CastState.openingOnTv && stage.caps.browser.available && (!CastState.wirelessExtend || stage.extendReady)
+                        onClicked: CastState.castToTv(modelData)
+                    }
+                }
+            }
+
+            StyledText {
+                Layout.fillWidth: true
+                visible: CastState.tvStatus.length > 0 || CastState.tvError.length > 0
+                wrapMode: Text.WordWrap
+                text: CastState.tvError.length > 0 ? CastState.tvError : CastState.tvStatus
+                color: CastState.tvError.length > 0 ? CastStyle.danger : CastStyle.success
+                font.family: CastStyle.fontMain
+                font.pixelSize: CastStyle.typeFootnote
+            }
+
             StyledText {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
