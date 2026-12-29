@@ -12,7 +12,7 @@ Rectangle {
     radius: CastStyle.radiusCard
     color: CastStyle.fill
     border.width: 1
-    border.color: plate.highlighted ? CastStyle.accent : CastStyle.border
+    border.color: plate.highlighted ? CastStyle.accent : (CastStyle.isAnsi ? CastStyle.hairlineStrong : CastStyle.border)
 
     Behavior on color { ColorAnimation { duration: CastStyle.feedbackDuration } }
     Behavior on border.color { ColorAnimation { duration: CastStyle.feedbackDuration } }

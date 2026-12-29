@@ -2,7 +2,7 @@
 
 Use browser casting only on trusted Wi-Fi. HTTP is unencrypted. Anyone with the link or QR code can watch until you stop. Each session has a new private link. VNC is view-only on 127.0.0.1. Use an SSH tunnel for remote viewing. Choosing a discovered device opens the matching controls. Start sharing explicitly.
 
-Unified wired projection, LAN Smart TV discovery, and wireless casting/extension component for **iNiR** across every desktop family (Material, iRiS, NiHiL, Waffle, SiLKNiR, aRaWaTo) and Wayland compositor (**Niri**, **Umbriel**, **Hyprland**).
+Unified wired projection, LAN Smart TV discovery, and wireless casting/extension component for **iNiR** across every desktop family (Material, iRiS, NiHiL, Waffle, ANSi, SiLKNiR, aRaWaTo) and Wayland compositor (**Niri**, **Umbriel**, **Hyprland**).
 
 ## Features
 

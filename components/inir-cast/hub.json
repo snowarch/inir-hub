@@ -1,7 +1,12 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "changes": {
+        "1.0.3": [
+            "Add native ANSi family theming via public FamilyStyle tokens (1px crisp frames, 0px square geometry, monospace typography)",
+            "Harden StreamController lifecycle cleanup (virtCreateProc teardown, Component.onDestruction, stopFallbackTimer guard)",
+            "Use constant-time hmac.compare_digest for LAN session prefix check and add headless security/socket tests"
+        ],
         "1.0.2": ["The browser switches to MJPEG when H.264 capture is unavailable."],
         "1.0.1": [
             "Fix wayvnc crash on virtual outputs (vkms / headless) by disabling GPU capture (-g) on virtual displays and retrying once without -g",

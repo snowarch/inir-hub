@@ -75,10 +75,10 @@ ColumnLayout {
         Rectangle {
             implicitWidth: badgeRow.implicitWidth + Math.round(14 * header.d)
             implicitHeight: Math.round(22 * header.d)
-            radius: height / 2
+            radius: CastStyle.pillRadius(height)
             color: CastState.casting ? CastStyle.tintFill(CastStyle.success) : CastStyle.fill
             border.width: 1
-            border.color: CastState.casting ? CastStyle.tintBorder(CastStyle.success) : CastStyle.border
+            border.color: CastState.casting ? CastStyle.tintBorder(CastStyle.success) : (CastStyle.isAnsi ? CastStyle.hairlineStrong : CastStyle.border)
 
             RowLayout {
                 id: badgeRow
@@ -88,7 +88,7 @@ ColumnLayout {
                 Rectangle {
                     width: Math.round(6 * header.d)
                     height: width
-                    radius: width / 2
+                    radius: CastStyle.pillRadius(width)
                     color: CastState.casting ? CastStyle.success : CastStyle.muted
                 }
 
@@ -140,7 +140,7 @@ ColumnLayout {
         radius: CastStyle.radiusRow
         color: CastStyle.fill
         border.width: 1
-        border.color: CastState.casting ? CastStyle.tintBorder(CastStyle.success) : CastStyle.border
+        border.color: CastState.casting ? CastStyle.tintBorder(CastStyle.success) : (CastStyle.isAnsi ? CastStyle.hairlineStrong : CastStyle.border)
 
         RowLayout {
             anchors.fill: parent

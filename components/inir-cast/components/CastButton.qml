@@ -31,7 +31,7 @@ Rectangle {
     implicitWidth: btn.iconOnly ? Math.round(32 * btn.d) : Math.max(Math.round(56 * btn.d), row.implicitWidth + Math.round(22 * btn.d))
     implicitHeight: Math.round(34 * btn.d)
     Layout.minimumWidth: btn.iconOnly ? Math.round(32 * btn.d) : Math.min(btn.implicitWidth, Math.round(90 * btn.d))
-    radius: btn.iconOnly ? Math.round(height / 2) : CastStyle.radiusRow
+    radius: btn.iconOnly ? CastStyle.pillRadius(height) : CastStyle.radiusRow
     opacity: btn.enabledBtn ? 1.0 : 0.72
     color: !btn.enabledBtn ? CastStyle.fillQuiet
         : btn.dangerTone ? (mouse.containsMouse ? CastStyle.tintFillHover(CastStyle.danger) : CastStyle.tintFill(CastStyle.danger))
@@ -40,10 +40,11 @@ Rectangle {
         : mouse.pressed ? CastStyle.fillActive
         : mouse.containsMouse ? CastStyle.fillHover
         : btn.iconOnly ? "transparent" : CastStyle.surface
-    border.width: (btn.iconOnly && !btn.activeChoice && btn.enabledBtn) ? 0 : 1
+    border.width: (btn.iconOnly && !btn.activeChoice && btn.enabledBtn && !(CastStyle.isAnsi && mouse.containsMouse)) ? 0 : 1
     border.color: !btn.enabledBtn ? CastStyle.border
         : btn.dangerTone ? CastStyle.tintBorder(CastStyle.danger)
         : (btn.primary || btn.activeChoice) ? CastStyle.accent
+        : (CastStyle.isAnsi && mouse.containsMouse) ? CastStyle.hairlineStrong
         : CastStyle.border
     scale: (btn.enabledBtn && mouse.pressed) ? CastStyle.pressScale(0.96) : 1.0
 
