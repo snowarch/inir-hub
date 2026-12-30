@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import Quickshell.Widgets
 import qs.services
 import qs.modules.common
@@ -316,7 +317,7 @@ FocusScope {
             boundsBehavior: Flickable.StopAtBounds
             cellWidth: Math.floor(width / root.columns)
             cellHeight: Math.round(cellWidth * 10 / 16)
-            model: root.images
+            model: ScriptModel { values: root.images; objectProp: "id" }
             reuseItems: true
             onAtYEndChanged: if (grid.atYEnd && grid.count > 0) root.more()
 

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Window
+import Quickshell
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
@@ -173,7 +174,7 @@ Item {
                 keyNavigationEnabled: false
                 highlightFollowsCurrentItem: false
                 cacheBuffer: cellHeight * 2
-                model: root.images
+                model: ScriptModel { values: root.images; objectProp: "id" }
                 onCurrentIndexChanged: { grid.positionViewAtIndex(grid.currentIndex, GridView.Contain); if (grid.count > 0 && grid.currentIndex >= grid.count - grid.across * 2) root.more() }
                 onAtYEndChanged: if (grid.atYEnd && grid.count > 0) root.more()
                 delegate: THand {
