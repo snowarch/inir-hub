@@ -378,6 +378,44 @@ class CalendarBackendTests(unittest.TestCase):
             self.assertEqual(snap["syncErrors"], [])
             self.assertEqual([e["title"] for e in snap["events"]], ["Synced DAV"])
 
+    def test_goa_signin_filters_mesa_vdrm_noise(self) -> None:
+        import goa_bridge
+        noisy_stderr = (
+            "MESA: warning: failed to connect to vdrm backend\n"
+            "MESA: error: failed to connect: No such file or directory\n"
+            "MESA: error: failed to connect to vdrm backend\n"
+            "Sign-in cancelled\n"
+        )
+        self.assertEqual(goa_bridge._clean_stderr(noisy_stderr), "Sign-in cancelled")
+        self.assertEqual(
+            goa_bridge._extract_helper_error('{"ok": false, "error": "Unable to connect to GOA daemon"}\n', noisy_stderr),
+            "Unable to connect to GOA daemon",
+        )
+        self.assertEqual(goa_bridge._extract_helper_error("", noisy_stderr), "Sign-in cancelled")
+        only_mesa = "MESA: warning: failed to connect to vdrm backend\nMESA: error: failed to connect to vdrm backend\n"
+        self.assertEqual(goa_bridge._clean_stderr(only_mesa), "")
+        with mock.patch.dict(os.environ, {"GDK_DISABLE": "gl"}, clear=True):
+            env = goa_bridge._safe_gtk_env({"XDG_CURRENT_DESKTOP": "GNOME"})
+            self.assertEqual(env["GSK_RENDERER"], "cairo")
+            self.assertEqual(env["GDK_DISABLE"], "gl,vulkan")
+            self.assertEqual(env["XDG_CURRENT_DESKTOP"], "GNOME")
+
+    def test_nix_wrapper_gio_modules_discovery(self) -> None:
+        import goa_bridge
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as td:
+            fake_mod = Path(td) / "nix" / "store" / "abc-glib-networking-2.80" / "lib" / "gio" / "modules"
+            fake_mod.mkdir(parents=True)
+            wrapper = Path(td) / "goa-oauth2-handler"
+            wrapper.write_text(
+                f'#!/bin/sh\nexport GIO_EXTRA_MODULES="/nix/store/abc-glib-networking-2.80/lib/gio/modules"\nexec true\n',
+                encoding="utf-8",
+            )
+            with mock.patch.object(goa_bridge, "_discover_gio_modules", return_value=[str(fake_mod)]), \
+                 mock.patch.dict(os.environ, {}, clear=True):
+                env = goa_bridge._safe_gtk_env()
+                self.assertIn(str(fake_mod), env.get("GIO_EXTRA_MODULES", ""))
+
 
 if __name__ == "__main__":
     unittest.main()

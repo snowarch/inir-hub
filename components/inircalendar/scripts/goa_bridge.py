@@ -199,6 +199,124 @@ def _close_proc(proc: subprocess.Popen[str], close_settings: bool = False) -> No
         pass
 
 
+_DRIVER_NOISE_RE = re.compile(
+    r"^(?:MESA:|mesa:|libEGL|libGL|vkCreate|WARNING: lavapipe|Gtk-WARNING|Gdk-WARNING|"
+    r"Gsk-WARNING|Adwaita-WARNING|GLib-GObject-WARNING|Fontconfig|\(.*:\d+\):\s*(?:Gtk|Gdk|Gsk|Adwaita|GLib))",
+    re.IGNORECASE,
+)
+
+
+def _clean_stderr(raw: str) -> str:
+    kept: list[str] = []
+    for line in (raw or "").splitlines():
+        s = line.strip()
+        if not s or _DRIVER_NOISE_RE.match(s):
+            continue
+        kept.append(s)
+    return " ".join(kept).strip()
+
+
+def _extract_helper_error(stdout_text: str, stderr_text: str) -> str:
+    for line in reversed((stdout_text or "").splitlines()):
+        s = line.strip()
+        if not s.startswith("{"):
+            continue
+        try:
+            obj = json.loads(s)
+            if isinstance(obj, dict) and obj.get("error"):
+                return str(obj["error"]).strip()
+        except Exception:
+            pass
+    return _clean_stderr(stderr_text)
+
+
+_NIX_GIO_MOD_RE = re.compile(r"/nix/store/[^\"':;\s]+/lib/gio/modules")
+
+
+def _extract_gio_modules_from_wrapper(path: Path) -> list[str]:
+    try:
+        if not path.is_file() or path.stat().st_size > 65536:
+            return []
+        head = path.read_bytes()
+        if not head.startswith(b"#!"):
+            return []
+        text = head.decode("utf-8", errors="ignore")
+        return [m for m in _NIX_GIO_MOD_RE.findall(text) if Path(m).is_dir()]
+    except OSError:
+        return []
+
+
+def _discover_gio_modules() -> list[str]:
+    found: list[str] = []
+    candidates: list[Path] = []
+    # 1. Inspect Nix wrapper scripts and sibling lib/gio/modules from XDG_DATA_DIRS
+    for base in os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":"):
+        if not base:
+            continue
+        base_path = Path(base)
+        candidates.append(base_path.parent / "lib" / "gio" / "modules")
+        desktop = base_path / "applications" / "org.gnome.OnlineAccounts.OAuth2.desktop"
+        if desktop.is_file():
+            try:
+                for line in desktop.read_text(encoding="utf-8", errors="ignore").splitlines():
+                    if line.startswith("Exec="):
+                        exe = Path(line.split("=", 1)[1].strip().split()[0])
+                        found.extend(_extract_gio_modules_from_wrapper(exe))
+            except OSError:
+                pass
+    for tool in ("gnome-control-center", "goa-daemon"):
+        which = shutil.which(tool)
+        if which:
+            found.extend(_extract_gio_modules_from_wrapper(Path(which)))
+
+    # 2. Check sibling gio/modules beside the resolved libgoa-backend library & system sw tree
+    candidates.append(Path("/run/current-system/sw/lib/gio/modules"))
+    lib_path = find_goa_backend_lib()
+    if lib_path and lib_path.startswith("/"):
+        candidates.append(Path(lib_path).parent / "gio" / "modules")
+
+    for cand in candidates:
+        try:
+            if cand.is_dir():
+                found.append(str(cand))
+        except OSError:
+            pass
+
+    dedup: list[str] = []
+    for item in found:
+        if item and item not in dedup:
+            dedup.append(item)
+    return dedup
+
+
+def _safe_gtk_env(extra: dict[str, str] | None = None) -> dict[str, str]:
+    env = dict(os.environ)
+    # Use software Cairo renderer so GTK4/Libadwaita GOA dialogs never probe Vulkan/vDRM/Mesa GPU backends.
+    env.setdefault("GSK_RENDERER", "cairo")
+    disabled = [x.strip() for x in env.get("GDK_DISABLE", "").split(",") if x.strip()]
+    if "vulkan" not in disabled:
+        disabled.append("vulkan")
+    env["GDK_DISABLE"] = ",".join(disabled)
+
+    # Wire NixOS glib-networking GIO TLS modules & CA bundle when loading libgoa-backend via bare python3.
+    existing_gio = [x.strip() for x in env.get("GIO_EXTRA_MODULES", "").split(":") if x.strip()]
+    for mod_dir in _discover_gio_modules():
+        if mod_dir not in existing_gio:
+            existing_gio.append(mod_dir)
+    if existing_gio:
+        env["GIO_EXTRA_MODULES"] = ":".join(existing_gio)
+
+    if not env.get("SSL_CERT_FILE"):
+        for cert in (env.get("NIX_SSL_CERT_FILE", ""), "/etc/ssl/certs/ca-certificates.crt", "/etc/ssl/certs/ca-bundle.crt"):
+            if cert and Path(cert).is_file():
+                env["SSL_CERT_FILE"] = cert
+                break
+
+    if extra:
+        env.update(extra)
+    return env
+
+
 def _wait_for_account(
     proc: subprocess.Popen[str],
     match: tuple[str, ...],
@@ -226,7 +344,9 @@ def _wait_for_account(
             return added, 0, ""
         code = proc.poll()
         if code is not None:
-            err = (proc.stderr.read() if proc.stderr else "").strip()
+            out = (proc.stdout.read() if proc.stdout else "").strip()
+            raw_err = (proc.stderr.read() if proc.stderr else "").strip()
+            err = _extract_helper_error(out, raw_err)
             time.sleep(0.6)
             added_after = _find_new()
             if added_after:
@@ -250,27 +370,35 @@ def launch_goa_signin(provider: str, wait_sec: int = 180) -> dict[str, Any]:
 
     # 1. Preferred: direct libgoa-backend-1.0 dialog (never opens GNOME Settings!)
     helper = Path(__file__).resolve().parent / "goa_native_signin.py"
+    tls_fallback = False
+    last_err = ""
     if find_goa_backend_lib() and helper.is_file():
         proc = subprocess.Popen(
             [sys.executable, "-B", str(helper), arg, str(wait_sec)],
-            stdout=subprocess.DEVNULL,
+            env=_safe_gtk_env(),
+            stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
         )
         added, code, err = _wait_for_account(proc, match, before_paths, wait_sec, close_settings=False)
         if added:
             return added
-        if code != 2:
+        last_err = err
+        lower_err = (err or "").lower()
+        tls_fallback = ("status 0" in lower_err) or ("tls support is not available" in lower_err)
+        if code != 2 and not tls_fallback:
             raise RuntimeError(err or "Sign-in closed before a new account was added")
 
-    # 2. Fallback: gnome-control-center (auto-closed immediately on completion)
+    # 2. Fallback: gnome-control-center (carries full Nix wrapper / TLS modules, auto-closed on completion)
     if shutil.which("gnome-control-center") is None:
+        if tls_fallback:
+            raise RuntimeError(
+                f"{last_err} — install glib-networking (GIO_EXTRA_MODULES) or use Direct OAuth sign-in"
+            )
         raise RuntimeError("Neither libgoa-backend-1.0 nor gnome-control-center is available")
-    env = dict(os.environ)
-    env["XDG_CURRENT_DESKTOP"] = "GNOME"
     proc = subprocess.Popen(
         ["gnome-control-center", "online-accounts", "add", arg],
-        env=env,
+        env=_safe_gtk_env({"XDG_CURRENT_DESKTOP": "GNOME"}),
         stdout=subprocess.DEVNULL,
         stderr=subprocess.PIPE,
         text=True,

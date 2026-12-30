@@ -1,7 +1,16 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "1.0.5",
+    "version": "1.0.7",
     "changes": {
+        "1.0.7": [
+            "Auto-wire NixOS glib-networking GIO_EXTRA_MODULES and SSL_CERT_FILE for GOA sign-in to fix libsoup TLS status 0",
+            "Fall back to wrapped gnome-control-center when native libgoa sign-in hits a missing TLS backend (status 0)"
+        ],
+        "1.0.6": [
+            "Force Cairo renderer (GSK_RENDERER=cairo, GDK_DISABLE=vulkan) for GOA sign-in dialogs to prevent Mesa vdrm errors",
+            "Read structured JSON errors from goa_native_signin and filter Mesa/GTK stderr noise from user-facing toasts",
+            "Bound and wrap floating toast text cleanly so long error messages never overflow the toast pill"
+        ],
         "1.0.5": [
             "Add native ANSi family support via public FamilyStyle tokens, views/AnsiView.qml, and broken-line AnsiCalFrame",
             "Adapt CalendarStyle, buttons, [x]/[ ] switches, segmented view switcher, day cells, and event bars to ANSi terminal geometry",
