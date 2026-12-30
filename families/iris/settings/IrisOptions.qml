@@ -2206,6 +2206,7 @@ QtObject {
         { section: "keyboard", group: "Keyboard", comp: "input", key: "keyboard.repeat-rate", label: "Repeat speed", description: "How many times a second a held key repeats.", kind: "range", fallback: 25, min: 10, max: 80, unit: " /s", keywords: ["repeat", "rate"] },
         { tune: true, section: "keyboard", group: "Keyboard", comp: "input", key: "keyboard.numlock", label: "Num Lock on at login", kind: "switch", fallback: false },
         { section: "keyboard", group: "Keyboard", comp: "input", key: "mod-key", read: "general.mod_key", label: "Shortcut key", description: "What Mod means in your shortcuts.", kind: "choice", fallback: "Super", choices: [{label:"Super",value:"Super"},{label:"Alt",value:"Alt"},{label:"Ctrl",value:"Ctrl"}], keywords: ["mod", "super", "modifier"] },
+        { section: "keyboard", group: "Keyboard", comp: "input", key: "super-tap", read: "general.super_tap", label: "Super opens the launcher", description: "Pressed and let go on its own.", kind: "switch", fallback: false, keywords: ["super", "launcher", "tap", "windows key", "lanzador", "tecla"] },
 
         // The mouse drawn from above, each part saying what it does with the settings and the binds of each layer.
         { tune: false, section: "keyboard", group: "Mouse", label: "What each button does", kind: "list", bare: true, view: Qt.resolvedUrl("IrisMouseMap.qml"), showIf: () => CompositorConfig.has("input", "mouse.left-handed"), keywords: ["mouse", "buttons", "wheel", "scroll", "click", "binds", "raton", "botones", "rueda", "clic"] },

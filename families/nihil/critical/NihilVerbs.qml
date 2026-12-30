@@ -23,6 +23,7 @@ QtObject {
             toggle: () => NihilState.toggleLauncher(),
             open: () => NihilState.openLauncher(),
             close: () => NihilState.closeOverview(),
+            search: text => NihilState.searchFor(text, "all"),
             clipboardToggle: () => { GlobalStates.clipboardOpen = !GlobalStates.clipboardOpen },
             actionOpen: () => NihilState.openOverview("search")
         },
