@@ -4,7 +4,9 @@
   "changes": {
     "2.33.196": [
       "Dock icons end at their full size when several apps open at once (#124)",
-      "Under niri 26.12, typing in niri's overview searches in the launcher; app rules say what an app asking for attention does and keep the pointer inside a game; Super alone can open the launcher (Settings, Keyboard)"
+      "Under niri 26.12, typing in niri's overview searches in the launcher",
+      "Under niri 26.12, app rules say what an app asking for attention does, and can keep the pointer inside a game",
+      "Under niri 26.12, Super alone can open the launcher (Settings, Keyboard)"
     ],
     "2.33.195": [
       "Typing reaches the wallpaper search when the picker opens over a panel or Settings (iNiR#427)"

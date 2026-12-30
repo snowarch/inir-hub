@@ -3,7 +3,9 @@
   "version": "1.0.16",
   "changes": {
     "1.0.16": [
-      "Under niri 26.12, typing in niri's overview searches in the launcher; app rules say what an app asking for attention does and keep the pointer inside a game; Super alone can open the launcher (Settings, Keyboard)",
+      "Under niri 26.12, typing in niri's overview searches in the launcher",
+      "Under niri 26.12, app rules say what an app asking for attention does, and can keep the pointer inside a game",
+      "Under niri 26.12, Super alone can open the launcher (Settings, Keyboard)",
       "The online wallpapers stay where they were when more arrive (iNiR#432)"
     ],
     "1.0.15": [
