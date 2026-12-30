@@ -36,14 +36,14 @@ AbstractBackgroundWidget {
     resizeMinHeight: 90
 
     // ── Look ─────────────────────────────────────────────────
-    readonly property string look: {
+    readonly property string statsStyle: {
         if (root.widgetSharedDesign === "instrument" || root.widgetSharedDesign === "readout")
             return "instrument"
         const wanted = String(root._readConfigKey("style") ?? "grid")
         return ["grid", "instrument", "weeks", "month", "today"].indexOf(wanted) >= 0 ? wanted : "grid"
     }
     // iNstrument is borderless by contract; every other look sits on the shared plate.
-    readonly property bool instrument: root.look === "instrument"
+    readonly property bool instrument: root.statsStyle === "instrument"
     widgetSurfaceEnabled: !root.instrument
     readonly property bool showTotals: Boolean(root._readConfigKey("showTotals") ?? true)
 
@@ -74,7 +74,7 @@ AbstractBackgroundWidget {
 
     implicitWidth: {
         const cell = Math.round(10 * root.scaleFactor)
-        switch (root.look) {
+        switch (root.statsStyle) {
         case "instrument":
             return Math.round(280 * root.scaleFactor)
         case "weeks":
@@ -174,10 +174,10 @@ AbstractBackgroundWidget {
             Layout.topMargin: root.blockGap
             Layout.preferredHeight: root.drawn && item ? item.implicitHeight : 0
             visible: root.drawn
-            sourceComponent: root.look === "instrument" ? instrumentLook
-                : root.look === "weeks" ? weeksLook
-                : root.look === "month" ? monthLook
-                : root.look === "today" ? todayLook
+            sourceComponent: root.statsStyle === "instrument" ? instrumentLook
+                : root.statsStyle === "weeks" ? weeksLook
+                : root.statsStyle === "month" ? monthLook
+                : root.statsStyle === "today" ? todayLook
                 : gridLook
         }
 
@@ -208,7 +208,7 @@ AbstractBackgroundWidget {
             WidgetQuickSection {
                 title: Translation.tr("Look")
                 WidgetQuickChoices {
-                    current: root.look
+                    current: root.statsStyle
                     model: [
                         { label: Translation.tr("Squares"), icon: "grid_on", value: "grid" },
                         { label: Translation.tr("Instrument"), icon: "avg_pace", value: "instrument" },

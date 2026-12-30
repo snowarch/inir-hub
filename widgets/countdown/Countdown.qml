@@ -92,7 +92,7 @@ AbstractBackgroundWidget {
     readonly property real s: root.sized ? root.k : root.scaleFactor
     function px(v: real): int { return Math.round(v * root.s) }
     // Small and large stand the shape over the words, centred; medium sets them side by side.
-    readonly property bool stacked: root.sized && (root.isSmall || root.isLarge)
+    readonly property bool upright: root.sized && (root.isSmall || root.isLarge)
     readonly property int pad: root.px(root.isSmall ? 14 : 16)
     readonly property int shapeSize: root.px(!root.sized ? 100 : root.isSmall ? 92 : root.isLarge ? 176 : 120)
     readonly property int instrumentMargin: root.px(14)
@@ -119,8 +119,8 @@ AbstractBackgroundWidget {
 
             Item {
                 id: shapeBox
-                x: root.stacked ? Math.round((face.width - width) / 2) : root.pad + (root.sized ? root.px(4) : 0)
-                y: root.stacked ? root.px(root.isSmall ? 14 : 28) : Math.round((face.height - height) / 2)
+                x: root.upright ? Math.round((face.width - width) / 2) : root.pad + (root.sized ? root.px(4) : 0)
+                y: root.upright ? root.px(root.isSmall ? 14 : 28) : Math.round((face.height - height) / 2)
                 width: root.shapeSize
                 height: root.shapeSize
 
@@ -162,18 +162,18 @@ AbstractBackgroundWidget {
 
             ColumnLayout {
                 id: info
-                readonly property int align: root.stacked ? Text.AlignHCenter : Text.AlignLeft
-                x: root.stacked ? root.pad : shapeBox.x + shapeBox.width + root.px(root.sized ? 20 : 16)
-                y: root.stacked ? shapeBox.y + shapeBox.height + root.px(root.isSmall ? 8 : 18)
+                readonly property int align: root.upright ? Text.AlignHCenter : Text.AlignLeft
+                x: root.upright ? root.pad : shapeBox.x + shapeBox.width + root.px(root.sized ? 20 : 16)
+                y: root.upright ? shapeBox.y + shapeBox.height + root.px(root.isSmall ? 8 : 18)
                     : Math.round((face.height - height) / 2)
                 width: face.width - x - root.pad
                 spacing: root.px(2)
 
                 // Eyebrow: the accent glyph and what it counts down to.
                 RowLayout {
-                    Layout.fillWidth: !root.stacked
+                    Layout.fillWidth: !root.upright
                     Layout.maximumWidth: info.width
-                    Layout.alignment: root.stacked ? Qt.AlignHCenter : Qt.AlignLeft
+                    Layout.alignment: root.upright ? Qt.AlignHCenter : Qt.AlignLeft
                     spacing: root.px(6)
                     MaterialSymbol {
                         text: "hourglass_bottom"
@@ -182,7 +182,7 @@ AbstractBackgroundWidget {
                         color: root.widgetAccent3Visible
                     }
                     StyledText {
-                        Layout.fillWidth: !root.stacked
+                        Layout.fillWidth: !root.upright
                         Layout.maximumWidth: info.width - root.px(Appearance.font.pixelSize.small + 6)
                         text: root.label
                         elide: Text.ElideRight

@@ -1,7 +1,7 @@
 {
     "name": "Countdown",
     "icon": "hourglass_bottom",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "author": "snowarch",
     "description": "Days left until a date you care about. On the desktop in three sizes: the figure in a Material shape you pick with a wavy bar for the wait, or under iRiS its iRiS and Prism cards with the wait as a ruler whose tick for today is lit. Also a card in Material's sidebars, a line on the iRiS Island and a card in Waffle's Widgets panel.",
     "category": "time",
