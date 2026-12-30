@@ -4,7 +4,7 @@
     "name": "iNiR Cast",
     "summary": "Project your screen to wired monitors, Smart TV browsers via QR, or Wi-Fi",
     "icon": "cast",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "minInir": "3.2.1",
     "provides": "modules/inir-cast",
     "parts": {

@@ -24,6 +24,8 @@ TOOLS = (
     "wayvnc",
     "grim",
     "wl-copy",
+    "catt",
+    "go-chromecast",
 )
 
 
@@ -186,6 +188,48 @@ def detect_vaapi(has_ffmpeg: bool) -> tuple[bool, str]:
     return False, device
 
 
+def detect_wifi_p2p() -> bool | None:
+    if not shutil.which("iw"):
+        return None
+    rc, out, _ = _run_capture(["iw", "list"], timeout=1.5)
+    if rc != 0:
+        return None
+    in_modes, has_client, has_go, saw_section = False, False, False, False
+    for line in out.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("Supported interface modes:"):
+            in_modes, saw_section = True, True
+            continue
+        if in_modes:
+            if stripped.startswith("*"):
+                mode = stripped.lstrip("*").strip().lower()
+                if mode == "p2p-client":
+                    has_client = True
+                elif mode == "p2p-go":
+                    has_go = True
+            else:
+                in_modes = False
+    return (has_client and has_go) if saw_section else False
+
+
+def detect_paired_tvs() -> list[dict[str, object]]:
+    from tv_drivers import list_paired_keys
+    out: list[dict[str, object]] = []
+    for proto, ip in list_paired_keys():
+        if not private_lan(ip):
+            continue
+        brand = "LG" if proto == "webos" else ("Samsung" if proto == "tizen" else "")
+        out.append({
+            "ip": ip,
+            "name": f"{brand} TV ({ip})" if brand else ip,
+            "brand": brand,
+            "protocol": proto,
+            "location": "",
+            "paired": True,
+        })
+    return out
+
+
 def main() -> int:
     tools = {name: bool(shutil.which(name)) for name in TOOLS}
     compositor = detect_compositor()
@@ -193,6 +237,8 @@ def main() -> int:
     mirrors_raw = query_mirrors()
     lan_ip = detect_lan_ip()
     vaapi_ready, vaapi_device = detect_vaapi(tools["ffmpeg"])
+    wifi_p2p = detect_wifi_p2p()
+    paired_tvs = detect_paired_tvs()
 
     payload = {
         "compositor": compositor,
@@ -202,6 +248,8 @@ def main() -> int:
         "lanIp": lan_ip,
         "vaapiReady": vaapi_ready,
         "vaapiDevice": vaapi_device,
+        "wifiP2p": wifi_p2p,
+        "pairedTvs": paired_tvs,
         "tools": tools,
     }
     sys.stdout.write(json.dumps(payload, separators=(",", ":")) + "\n")

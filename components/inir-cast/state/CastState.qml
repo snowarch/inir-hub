@@ -49,7 +49,27 @@ Singleton {
     property string lanIp: ""
     property bool vaapiReady: false
     property string vaapiDevice: ""
+    property var wifiP2p: null
+    property var pairedTvs: []
     property var tools: ({})
+    property var _pendingTvTarget: null
+    property string tvStatus: ""
+    property string tvError: ""
+    readonly property bool openingOnTv: tvPushProc.running
+    readonly property var pushableTvs: {
+        const list = []
+        const seen = {}
+        const allowed = ["webos", "tizen", "dlna", "cast"]
+        const sources = (root.discoveredDevices || []).concat(root.pairedTvs || [])
+        for (let i = 0; i < sources.length; i++) {
+            const d = sources[i]
+            if (!d || !d.ip || seen[d.ip] || !allowed.includes(String(d.protocol || "")))
+                continue
+            seen[d.ip] = true
+            list.push(d)
+        }
+        return list
+    }
 
     // On-demand LAN device discovery state (0 background polling when closed)
     property var discoveredDevices: []
@@ -60,7 +80,7 @@ Singleton {
     readonly property var capabilities: Plan.evaluateCapabilities(
         root.compositor,
         root.tools,
-        { vaapiReady: root.vaapiReady, lanIp: root.lanIp },
+        { vaapiReady: root.vaapiReady, lanIp: root.lanIp, wifiP2p: root.wifiP2p },
         root.outputs
     )
     readonly property var primaryOutput: Plan.selectPrimary(root.outputs)
@@ -82,6 +102,7 @@ Singleton {
     readonly property bool transitioning: stream.transitioning
     readonly property string activeBackend: stream.activeBackend
     readonly property string castUrl: stream.castUrl
+    readonly property string castPin: stream.castPin
     readonly property string qrPath: stream.qrPath
     readonly property int qrStamp: stream.qrStamp
     readonly property string activeEncoder: stream.activeEncoder
@@ -167,6 +188,38 @@ Singleton {
             return
         }
         root.selectChannel("browser")
+    }
+
+    function castToTv(dev: var): void {
+        if (!dev || !dev.ip || !dev.protocol)
+            return
+        root.tvError = ""
+        root.tvStatus = ""
+        if (root.casting && root.activeBackend === "browser" && root.castUrl.length > 0) {
+            root._launchTvPush(dev, root.castUrl)
+            return
+        }
+        root._pendingTvTarget = dev
+        root.startCast("browser")
+    }
+
+    function _launchTvPush(dev: var, url: string): void {
+        const ip = String(dev.ip ?? "").trim()
+        const proto = String(dev.protocol ?? "").trim()
+        if (ip.length === 0 || proto.length === 0 || url.length === 0)
+            return
+        if (tvPushProc.running)
+            tvPushProc.running = false
+        root.tvError = ""
+        root.tvStatus = Translation.tr("Sending to %1…").arg(String(dev.name || ip))
+        const cmd = ["python3", "-B", root.scriptPath("scripts/tv_push.py"), "--protocol", proto, "--ip", ip, "--url", url]
+        const loc = String(dev.location ?? "").trim()
+        if (loc.length > 0) {
+            cmd.push("--location")
+            cmd.push(loc)
+        }
+        tvPushProc.command = cmd
+        tvPushProc.running = true
     }
 
     function compositorLabel(): string {
@@ -289,7 +342,9 @@ Singleton {
 
         if (chosen === "miracast") {
             if (!root.capabilities.miracast.available) {
-                root.errorMessage = Translation.tr("Install gnome-network-displays to use Miracast")
+                root.errorMessage = root.capabilities.miracast.reason === "noWifiP2p"
+                    ? Translation.tr("Your Wi-Fi adapter does not support Wi-Fi Direct (P2P-client/P2P-GO). Use Browser / QR instead.")
+                    : Translation.tr("Install gnome-network-displays to use Miracast")
                 if (!root.open) root.show()
                 return
             }
@@ -309,6 +364,11 @@ Singleton {
     }
 
     function stopCast(): void {
+        root._pendingTvTarget = null
+        root.tvStatus = ""
+        root.tvError = ""
+        if (tvPushProc.running)
+            tvPushProc.running = false
         stream.stopStream()
     }
 
@@ -350,6 +410,14 @@ Singleton {
         root._copyText(root.vkmsCommandText)
         root.vkmsCopied = true
         vkmsCopiedResetTimer.restart()
+    }
+
+    onCastUrlChanged: {
+        if (root._pendingTvTarget && root.castUrl.length > 0 && root.activeBackend === "browser") {
+            const target = root._pendingTvTarget
+            root._pendingTvTarget = null
+            root._launchTvPush(target, root.castUrl)
+        }
     }
 
     onOpenChanged: {
@@ -440,6 +508,8 @@ Singleton {
                     root.lanIp = String(data.lanIp ?? "")
                     root.vaapiReady = Boolean(data.vaapiReady)
                     root.vaapiDevice = String(data.vaapiDevice ?? "")
+                    root.wifiP2p = (data.wifiP2p === true || data.wifiP2p === false) ? data.wifiP2p : null
+                    root.pairedTvs = Array.isArray(data.pairedTvs) ? data.pairedTvs : []
                     root.mirrors = Plan.parseMirrorProcesses(String(data.mirrorsText ?? ""))
                     const activeComp = root.compositor
                     if (data.outputs !== null && data.outputs !== undefined) {
@@ -458,6 +528,27 @@ Singleton {
                 root.probeError = String(probeErr.text ?? "").trim().split("\n")[0] || `exit ${exitCode}`
             }
             root._continueWiredApply()
+        }
+    }
+
+    Process {
+        id: tvPushProc
+        stdout: SplitParser {
+            onRead: data => {
+                const line = String(data ?? "").trim()
+                if (line === "PROMPT")
+                    root.tvStatus = Translation.tr("Accept the connection on your TV…")
+                else if (line === "OPENED")
+                    root.tvStatus = Translation.tr("Opened on TV")
+            }
+        }
+        stderr: StdioCollector { id: tvPushErr }
+        onExited: exitCode => {
+            if (exitCode !== 0) {
+                const msg = String(tvPushErr.text ?? "").trim().split("\n")[0]
+                root.tvError = msg.length > 0 ? msg : Translation.tr("Could not open on TV")
+                root.tvStatus = ""
+            }
         }
     }
 

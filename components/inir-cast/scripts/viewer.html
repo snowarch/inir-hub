@@ -72,8 +72,31 @@
   var btn = document.getElementById("fsBtn");
   var hideTimer = null;
   var chaseTimer = null;
+  var playTimer = null;
   var activeAbort = null;
-  var MIME = 'video/mp4; codecs="avc1.42E01E"';
+
+  function pickMime(serverCodec) {
+    var candidates = [];
+    if (serverCodec) candidates.push('video/mp4; codecs="' + serverCodec + '"');
+    candidates.push('video/mp4; codecs="avc1.42E01F"');
+    candidates.push('video/mp4; codecs="avc1.42E01E"');
+    for (var i = 0; i < candidates.length; i++) {
+      if (MediaSource.isTypeSupported(candidates[i])) return candidates[i];
+    }
+    return "";
+  }
+
+  function clearPlayTimer() {
+    if (playTimer) { clearTimeout(playTimer); playTimer = null; }
+  }
+
+  function tryPlay() {
+    if (!video.paused) return;
+    try {
+      var p = video.play();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
 
   function wakeHud() {
     document.body.classList.remove("idle");
@@ -100,6 +123,7 @@
   }
 
   function startMjpegFallback() {
+    clearPlayTimer();
     if (chaseTimer) { clearInterval(chaseTimer); chaseTimer = null; }
     video.classList.remove("active");
     img.classList.add("active");
@@ -117,7 +141,7 @@
   }
 
   function startMseStream() {
-    if (!("MediaSource" in window) || !MediaSource.isTypeSupported(MIME) || !window.fetch) {
+    if (!("MediaSource" in window) || !pickMime("") || !window.fetch) {
       startMjpegFallback();
       return;
     }
@@ -125,12 +149,26 @@
     img.classList.remove("active");
     video.classList.add("active");
 
-    var ms = new MediaSource();
+    var ms = null;
     var sb = null;
     var queue = [];
     var ended = false;
-    var objectUrl = URL.createObjectURL(ms);
-    video.src = objectUrl;
+    var playing = false;
+    var objectUrl = "";
+
+    function teardownMse() {
+      ended = true;
+      clearPlayTimer();
+      if (chaseTimer) { clearInterval(chaseTimer); chaseTimer = null; }
+      if (activeAbort) { try { activeAbort.abort(); } catch (e) {} activeAbort = null; }
+      if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = ""; }
+    }
+
+    function fallbackNow() {
+      if (ended) return;
+      teardownMse();
+      startMjpegFallback();
+    }
 
     function chaseLiveEdge() {
       if (!video.buffered || video.buffered.length === 0) return;
@@ -161,35 +199,58 @@
       }
     }
 
-    ms.addEventListener("sourceopen", function () {
-      try {
-        sb = ms.addSourceBuffer(MIME);
-        sb.mode = "segments";
-      } catch (e) {
-        URL.revokeObjectURL(objectUrl);
-        startMjpegFallback();
-        return;
-      }
+    video.onplaying = function () {
+      playing = true;
+      clearPlayTimer();
+      var dims = (video.videoWidth && video.videoHeight) ? (" · " + video.videoWidth + "×" + video.videoHeight) : "";
+      setStatus(true, "iNiR Cast · Live · H.264" + dims);
+    };
+    video.onloadeddata = tryPlay;
+    video.oncanplay = tryPlay;
+    video.onerror = fallbackNow;
 
-      sb.addEventListener("updateend", function () {
-        chaseLiveEdge();
-        pumpQueue();
-      });
+    clearPlayTimer();
+    playTimer = setTimeout(function () {
+      if (!playing && !ended) fallbackNow();
+    }, 5500);
 
-      if (chaseTimer) clearInterval(chaseTimer);
-      chaseTimer = setInterval(chaseLiveEdge, 250);
+    activeAbort = new AbortController();
+    fetch("stream.mp4?t=" + Date.now(), { cache: "no-store", signal: activeAbort.signal })
+      .then(function (resp) {
+        if (ended) return;
+        if (resp.status === 503 || !resp.ok || !resp.body) {
+          fallbackNow();
+          return;
+        }
+        var mime = pickMime(resp.headers.get("X-Codec"));
+        if (!mime) {
+          fallbackNow();
+          return;
+        }
+        var reader = resp.body.getReader();
+        ms = new MediaSource();
+        objectUrl = URL.createObjectURL(ms);
+        video.src = objectUrl;
 
-      activeAbort = new AbortController();
-      fetch("stream.mp4?t=" + Date.now(), { cache: "no-store", signal: activeAbort.signal })
-        .then(function (resp) {
-          if (resp.status === 503) {
-            ended = true;
-            URL.revokeObjectURL(objectUrl);
-            startMjpegFallback();
+        ms.addEventListener("sourceopen", function () {
+          if (ended) return;
+          try {
+            sb = ms.addSourceBuffer(mime);
+            sb.mode = "segments";
+          } catch (e) {
+            fallbackNow();
             return;
           }
-          if (!resp.ok || !resp.body) throw new Error("mp4 unavailable");
-          var reader = resp.body.getReader();
+
+          sb.addEventListener("updateend", function () {
+            chaseLiveEdge();
+            if (!playing && video.buffered && video.buffered.length > 0) tryPlay();
+            pumpQueue();
+          });
+
+          if (chaseTimer) clearInterval(chaseTimer);
+          chaseTimer = setInterval(chaseLiveEdge, 250);
+
           function readLoop() {
             return reader.read().then(function (res) {
               if (res.done || ended) throw new Error("stream ended");
@@ -200,29 +261,20 @@
               return readLoop();
             });
           }
-          return readLoop();
-        })
-        .catch(function () {
-          if (ended) return;
-          ended = true;
-          if (chaseTimer) { clearInterval(chaseTimer); chaseTimer = null; }
-          URL.revokeObjectURL(objectUrl);
-          setStatus(false, "iNiR Cast · Reconnecting…");
-          setTimeout(startMseStream, 1000);
+          readLoop().catch(function () {
+            if (ended) return;
+            teardownMse();
+            setStatus(false, "iNiR Cast · Reconnecting…");
+            setTimeout(startMseStream, 1000);
+          });
         });
-    });
-
-    video.onplaying = function () {
-      var dims = (video.videoWidth && video.videoHeight) ? (" · " + video.videoWidth + "×" + video.videoHeight) : "";
-      setStatus(true, "iNiR Cast · Live · H.264" + dims);
-    };
-
-    video.onerror = function () {
-      if (activeAbort) activeAbort.abort();
-      ended = true;
-      URL.revokeObjectURL(objectUrl);
-      startMjpegFallback();
-    };
+      })
+      .catch(function () {
+        if (ended) return;
+        teardownMse();
+        setStatus(false, "iNiR Cast · Reconnecting…");
+        setTimeout(startMseStream, 1000);
+      });
   }
 
   btn.addEventListener("click", toggleFullscreen);

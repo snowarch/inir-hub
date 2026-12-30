@@ -65,9 +65,11 @@ Item {
                 y: Math.round(8 * host.d)
                 width: parent.width - Math.round(20 * host.d)
                 wrapMode: Text.WordWrap
-                text: host.caps.miracast.available
-                    ? Translation.tr("Requirement: NetworkManager + a Wi-Fi card supporting P2P (Wi-Fi Direct).")
-                    : Translation.tr("Optional package gnome-network-displays is not installed on this system.")
+                text: host.caps.miracast.reason === "noWifiP2p"
+                    ? Translation.tr("Your Wi-Fi adapter does not support Wi-Fi Direct (P2P-client/P2P-GO), so Miracast cannot discover TVs. Use Browser / QR instead.")
+                    : host.caps.miracast.available
+                        ? Translation.tr("Requirement: NetworkManager + a Wi-Fi card supporting P2P (Wi-Fi Direct).")
+                        : Translation.tr("Optional package gnome-network-displays is not installed on this system.")
                 color: host.caps.miracast.available ? CastStyle.subtext : CastStyle.danger
                 font.family: CastStyle.fontMain
                 font.pixelSize: CastStyle.typeFootnote
@@ -75,6 +77,7 @@ Item {
         }
 
         CastButton {
+            visible: host.caps.miracast.p2pSupported !== false
             Layout.fillWidth: true
             implicitHeight: Math.round(38 * host.d)
             glyph: host.miracastLive ? "stop_circle" : "cast"
@@ -83,6 +86,16 @@ Item {
             dangerTone: host.miracastLive
             enabledBtn: host.caps.miracast.available
             onClicked: CastState.toggleCast("miracast")
+        }
+
+        CastButton {
+            visible: host.caps.miracast.reason === "noWifiP2p"
+            Layout.fillWidth: true
+            implicitHeight: Math.round(38 * host.d)
+            glyph: "qr_code_2"
+            text: Translation.tr("Use Browser / QR instead")
+            primary: true
+            onClicked: CastState.selectChannel("browser")
         }
     }
 

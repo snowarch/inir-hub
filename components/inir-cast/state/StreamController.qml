@@ -20,6 +20,7 @@ Item {
     property bool transitioning: false
     property var _pendingRestart: null
     property string castUrl: ""
+    property string castPin: ""
     property string qrPath: ""
     property int qrStamp: 0
     property string activeEncoder: ""
@@ -67,7 +68,7 @@ Item {
         ctrl._queue = ctrl._queue.slice(1)
         ctrl._currentStep = nextStep
 
-        if (nextStep.action === "enable" || nextStep.action === "disable" || nextStep.action === "stopMirrors") {
+        if (nextStep.action === "enable" || nextStep.action === "disable" || nextStep.action === "stopMirrors" || nextStep.action === "setMode") {
             if (!nextStep.command || nextStep.command.length === 0) {
                 stepDelayTimer.interval = 0
                 stepDelayTimer.restart()
@@ -317,6 +318,7 @@ Item {
         ctrl._cleanupVirtualOutput()
         ctrl.activeBackend = ""
         ctrl.castUrl = ""
+        ctrl.castPin = ""
         ctrl.qrPath = ""
         ctrl.activeEncoder = ""
         ctrl.activeCaptureOutput = ""
@@ -422,7 +424,7 @@ Item {
         stderr: StdioCollector { id: wiredStepErr }
         onExited: exitCode => {
             const step = ctrl._currentStep
-            if (exitCode !== 0 && step && step.action !== "stopMirrors") {
+            if (exitCode !== 0 && step && step.action !== "stopMirrors" && step.action !== "setMode") {
                 const line = String(wiredStepErr.text ?? "").trim().split("\n")[0].trim()
                 ctrl._queue = []
                 ctrl._currentStep = null
@@ -468,6 +470,7 @@ Item {
                     if (info.state === "error") {
                         ctrl.castError = String(info.error ?? "streamFailed")
                         ctrl.castUrl = ""
+                        ctrl.castPin = ""
                         ctrl.qrPath = ""
                         ctrl.activeEncoder = ""
                         ctrl.connectedClients = 0
@@ -475,6 +478,8 @@ Item {
                     }
                     if (typeof info.url === "string" && info.url.length > 0)
                         ctrl.castUrl = info.url
+                    if (typeof info.pin === "string" && info.pin.length > 0)
+                        ctrl.castPin = info.pin
                     if (typeof info.qrPath === "string") {
                         ctrl.qrPath = info.qrPath
                         ctrl.qrStamp += 1
@@ -491,6 +496,7 @@ Item {
             if (ctrl.activeBackend === "browser") {
                 ctrl.activeBackend = ""
                 ctrl.castUrl = ""
+                ctrl.castPin = ""
                 ctrl.qrPath = ""
                 ctrl.activeEncoder = ""
                 ctrl.activeCaptureOutput = ""
