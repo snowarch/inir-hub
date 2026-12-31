@@ -1,0 +1,17 @@
+VoiceWaveform 1.0 VoiceWaveform.qml
+MemoWaveScrubber 1.0 MemoWaveScrubber.qml
+RoutineEditor 1.0 RoutineEditor.qml
+RoutineActionPicker 1.0 RoutineActionPicker.qml
+RoutineCard 1.0 RoutineCard.qml
+SettingsModelsTab 1.0 SettingsModelsTab.qml
+VoiceButton 1.0 VoiceButton.qml
+VoiceSwitch 1.0 VoiceSwitch.qml
+VoiceSettingRow 1.0 VoiceSettingRow.qml
+VoiceHudPill 1.0 VoiceHudPill.qml
+AnsiVoiceFrame 1.0 AnsiVoiceFrame.qml
+BarIndicatorPill 1.0 BarIndicatorPill.qml
+VoicePlate 1.0 VoicePlate.qml
+VoiceSquircle 1.0 VoiceSquircle.qml
+VoiceIconButton 1.0 VoiceIconButton.qml
+VoiceSidebarRail 1.0 VoiceSidebarRail.qml
+VoiceBody 1.0 VoiceBody.qml

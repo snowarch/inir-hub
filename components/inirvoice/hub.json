@@ -1,0 +1,44 @@
+{
+    "$schema": "../../schema/hub.schema.json",
+    "version": "1.0.0",
+    "changes": {
+        "1.0.0": [
+            "Global Wayland dictation pill, Voice Memos Studio, Visual Voice Routines Builder, and neural TTS",
+            "Native 5-family surfaces: Material (ii), iRiS, Waffle, NiHiL, and ANSi TUI",
+            "Voice Memos Studio: seekable 48-peak waveform, speed control, tags, pins, auto-transcribe, and OGG/MP3/WAV export",
+            "Visual Voice Routines: multi-step routines combining detected PC apps, web/video/BG audio, native iNiR actions, and TTS",
+            "Hybrid STT: offline Q5/Full Whisper with 6-connection parallel downloader plus Groq, Gemini, and OpenAI",
+            "Smart Bluetooth A2DP-safe mic routing, bilingual EN/ES UI, 10-language voice commands, and standalone window mode"
+        ]
+    },
+    "summary": "Global dictation, voice memos, visual voice routines and neural TTS",
+    "description": "Complete native voice studio for iNiR across all five shell families (Material, iRiS, Waffle, NiHiL, and ANSi): animated bottom-pill global Wayland dictation (wtype/ydotool/clipboard + VAD auto-stop + Bluetooth A2DP-safe mic routing), interactive waveform Voice Memos Studio with auto-transcribe and OGG/MP3/WAV export, Visual Multi-Step Voice Routines Builder (auto-detected installed apps, web/video/background audio, native iNiR DND/Pomodoro/Game Mode/Theme actions), 10-language voice commands, neural TTS (Edge-TTS, Piper, espeak-ng), and hybrid offline Q5 Whisper + Groq/Gemini/OpenAI STT.",
+    "authors": [
+        "LATAR-web"
+    ],
+    "license": "MIT",
+    "tags": [
+        "voice",
+        "dictation",
+        "whisper",
+        "tts",
+        "memos",
+        "routines"
+    ],
+    "permissions": [
+        "process",
+        "files",
+        "network"
+    ],
+    "hosts": [
+        "huggingface.co",
+        "api.groq.com",
+        "api.openai.com",
+        "generativelanguage.googleapis.com",
+        "pypi.org",
+        "files.pythonhosted.org"
+    ],
+    "minInir": "3.1.0",
+    "provides": "modules/inirvoice",
+    "preview": "preview.webp"
+}
