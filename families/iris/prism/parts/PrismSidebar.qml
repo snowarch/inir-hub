@@ -10,9 +10,8 @@ import qs.modules.iris.prism.core
 import qs.modules.iris.prism.model
 import qs.modules.iris.prism.controls
 
-// The sidebar is a map before it is a list: every chapter on one line that says what it holds, the chapter you are in
-// open on its pages, the page you are on lit, and that page's outline under it. A long list of forty pages read as a
-// wall; eleven chapters are read at a glance, and the one you need opens where it stands.
+// The sidebar is a map before it is a list: a line per chapter, the one you are in open on its pages by name, and under
+// the page you are on its parts. One grid for every name, one colour and one mark at a time: nothing else is drawn.
 Item {
     id: root
     // A pinned row opens its page with the row lit.
@@ -32,7 +31,6 @@ Item {
     property bool peeking: false
     readonly property bool full: !root.compact || root.peeking
     FontMetrics { id: titles; font.family: PrismTheme.fontMain; font.pixelSize: PrismTheme.row; font.weight: Font.DemiBold }
-    FontMetrics { id: captions; font.family: PrismTheme.fontMain; font.pixelSize: PrismTheme.small }
     // Leave room for the disclosure even at rest. Longer translations can borrow a little of the page.
     readonly property real fullWidth: {
         const font = titles.font
@@ -56,16 +54,6 @@ Item {
             slide.stop()
             flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height, chapter.y - PrismTheme.dp(12)))
         }
-    }
-    // Where something differs from iNiR's: every page holding a change, and under the open page each group holding one.
-    // Read from PrismModel.changes, which settles once a burst of writes ends; a row this machine hides is no place to go.
-    readonly property var changedAt: {
-        const out = ({})
-        for (const row of PrismModel.changes) {
-            out[row.page] = true
-            out[row.page + "|" + row.section] = true
-        }
-        return out
     }
     // A chapter stands open when the person opened it, or while it holds the page on screen and they have not shut it.
     function chapterOpen(caption: string, here: bool): bool {
@@ -167,9 +155,7 @@ Item {
             }
         }
         Item { width: 1; height: PrismTheme.dp(10) }
-        // Home is the person's: their picture and name open it. Its picture stands where the chapters' marks stand, its
-        // name where their names start, so Home reads as the first line of the map, not a card over it. The picture is
-        // its own light: open, Home wears the wash and its name the voice, with no bar over the face.
+        // Home is the person's: their picture and name open it, on the same grid as the chapters under it.
         Item {
             id: you
             readonly property bool current: !PrismState.searching && PrismState.page === "general"
@@ -177,7 +163,9 @@ Item {
             height: PrismTheme.dp(44)
             PrismFade {
                 anchors.fill: parent
-                tone: youArea.pressed ? PrismTheme.fillPress : you.current ? PrismTheme.washNear(PrismTheme.navHue)
+                radius: PrismTheme.dp(8)
+                far: 1
+                tone: youArea.pressed ? PrismTheme.fillPress : you.current ? PrismTheme.wash(PrismTheme.navHue)
                     : youArea.containsMouse ? PrismTheme.fillHover : Qt.alpha(PrismTheme.fillHover, 0)
                 border.width: youArea.activeFocus ? 1 : 0
                 border.color: PrismTheme.navVoice
@@ -196,7 +184,7 @@ Item {
                 PrismText {
                     width: parent.width
                     text: face.name.length > 0 ? face.name : Translation.tr("Home")
-                    color: you.current ? PrismTheme.navVoice : PrismTheme.ink
+                    color: PrismTheme.ink
                     font.pixelSize: PrismTheme.row
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
@@ -284,9 +272,7 @@ Item {
                         id: pinLine
                         required property var modelData
                         width: pinned.width
-                        inset: root.step
-                        glyph: modelData.glyph
-                        tone: PrismModel.hueOf(String(modelData.page ?? ""))
+                        step: root.step
                         text: Translation.tr(modelData.label)
                         trailing: "close"
                         onFocused: { revealLater.stop(); root.reveal(pinLine, 0) }
@@ -295,67 +281,6 @@ Item {
                     }
                 }
                 Item { width: 1; height: PrismTheme.dp(6) }
-            }
-
-            // The map's own line: what it is, and one press to open every chapter or fold them back.
-            Item {
-                width: column.width
-                height: PrismTheme.dp(30)
-                PrismText {
-                    x: PrismTheme.dp(9)
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: Translation.tr("Sections")
-                    color: PrismTheme.ink2
-                    font.pixelSize: PrismTheme.small
-                    font.weight: Font.DemiBold
-                }
-                Item {
-                    id: everyToggle
-                    objectName: "everyPage"
-                    readonly property string said: PrismState.everyPage ? Translation.tr("Fold to sections") : Translation.tr("Show every page")
-                    anchors.right: parent.right
-                    width: PrismTheme.dp(30)
-                    height: parent.height
-                    PrismFade {
-                        anchors.centerIn: parent
-                        width: PrismTheme.dp(26)
-                        height: width
-                        radius: width / 2
-                        far: 1
-                        tone: everyArea.pressed ? PrismTheme.fillPress : everyArea.containsMouse ? PrismTheme.fillHover : Qt.alpha(PrismTheme.fillHover, 0)
-                        border.width: everyArea.activeFocus ? 1 : 0
-                        border.color: PrismTheme.navVoice
-                    }
-                    PrismGlyph {
-                        anchors.centerIn: parent
-                        text: PrismState.everyPage ? "unfold_less" : "unfold_more"
-                        iconSize: PrismTheme.dp(17)
-                        color: everyArea.containsMouse || everyArea.activeFocus ? PrismTheme.ink : PrismTheme.ink2
-                    }
-                    MouseArea {
-                        id: everyArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        Accessible.role: Accessible.Button
-                        Accessible.name: everyToggle.said
-                        Accessible.onPressAction: everyArea.flip()
-                        activeFocusOnTab: true
-                        Keys.onReturnPressed: everyArea.flip()
-                        Keys.onSpacePressed: everyArea.flip()
-                        onClicked: everyArea.flip()
-                        // Either way the chapters start again from the rule: what was opened or shut by hand is let go.
-                        function flip(): void {
-                            PrismState.unfolded = ({})
-                            PrismState.everyPage = !PrismState.everyPage
-                        }
-                    }
-                    StyledToolTip {
-                        text: everyToggle.said
-                        position: "right"
-                        extraVisibleCondition: everyArea.containsMouse
-                    }
-                }
             }
 
             Repeater {
@@ -374,68 +299,46 @@ Item {
                     // A chapter that is one page of its own name (Community Hub) is that page's line, nothing to open.
                     readonly property bool leaf: group.pages.length === 1 && group.pages[0].name === group.modelData
                     readonly property bool open: !group.leaf && root.chapterOpen(group.modelData, group.here)
-                    readonly property bool changed: group.pages.some(page => root.changedAt[page.pageId] === true)
                     function flip(): void { PrismState.fold(group.modelData, !group.open) }
                     width: column.width
                     visible: group.pages.length > 0
-
-                    // Chapters part by a fading line, from under their names: one list, never boxes.
-                    Item {
-                        visible: group.index > 0
-                        width: group.width
-                        height: PrismTheme.dp(9)
-                        IrisHairline {
-                            x: root.step
-                            y: PrismTheme.dp(4)
-                            width: parent.width - x
-                        }
-                    }
 
                     PrismNavItem {
                         id: leafLine
                         visible: group.leaf
                         width: group.width
+                        step: root.step
+                        implicitHeight: PrismTheme.dp(32)
                         glyph: group.pages[0]?.glyph ?? "circle"
                         tone: group.tone
                         text: Translation.tr(group.modelData)
                         current: group.here
-                        changed: group.changed
                         onCurrentChanged: if (leafLine.current) { root.opened = leafPlace; revealLater.restart() }
                         onFocused: { revealLater.stop(); root.reveal(leafLine, 0) }
                         onClicked: root.visit(String(group.pages[0]?.pageId ?? ""))
                         QtObject { id: leafPlace; readonly property Item line: leafLine }
                     }
 
-                    // The chapter's own line: its mark, its name, and while it is folded what it holds, so the map is
-                    // read without opening it. The chapter you are in wears its tone.
+                    // The chapter's own line. Folded over the page you are on, it is the place you are.
                     Item {
                         id: chapterLine
                         visible: !group.leaf
                         readonly property bool engaged: chapterArea.containsMouse || chapterArea.activeFocus
-                        // Folded over the page you are on, the chapter's line is the place you are.
                         readonly property bool holds: group.here && !group.open
                         width: group.width
-                        height: group.open ? PrismTheme.dp(34) : PrismTheme.dp(34) + summary.height
-                        Behavior on height {
-                            enabled: PrismTheme.motion
-                            NumberAnimation { duration: PrismTheme.ms(200); easing.type: Easing.OutCubic }
-                        }
+                        height: PrismTheme.dp(32)
                         PrismFade {
                             anchors.fill: parent
-                            tone: chapterArea.pressed ? PrismTheme.fillPress : chapterLine.holds ? PrismTheme.washNear(group.tone)
+                            radius: PrismTheme.dp(8)
+                            far: 1
+                            tone: chapterArea.pressed ? PrismTheme.fillPress : chapterLine.holds ? PrismTheme.wash(group.tone)
                                 : chapterLine.engaged ? PrismTheme.fillHover : Qt.alpha(PrismTheme.fillHover, 0)
                             border.width: chapterArea.activeFocus ? 1 : 0
                             border.color: group.voice
                         }
-                        PrismLitEdge {
-                            height: parent.height
-                            tone: group.voice
-                            shown: chapterLine.holds
-                        }
                         PrismGlyph {
-                            id: chapterMark
                             x: PrismTheme.dp(9)
-                            y: PrismTheme.dp(17) - height / 2
+                            anchors.verticalCenter: parent.verticalCenter
                             width: PrismTheme.dp(20)
                             horizontalAlignment: Text.AlignHCenter
                             text: PrismModel.chapterGlyph(group.chapter)
@@ -445,63 +348,19 @@ Item {
                             Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
                         }
                         PrismText {
-                            id: chapterName
                             x: root.step
-                            y: PrismTheme.dp(17) - height / 2
-                            // The fold's arrow shows where it is pointed or open; at rest a changed dot takes its place, in
-                            // the pages' dot column, and the name keeps the room.
-                            width: parent.width - x - PrismTheme.dp(chapterLine.engaged || group.open ? 32 : group.changed ? 24 : 8)
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - x - PrismTheme.dp(chapterLine.engaged ? 32 : 10)
                             text: Translation.tr(group.modelData)
-                            color: group.here ? group.voice : PrismTheme.ink
+                            color: PrismTheme.ink
                             font.pixelSize: PrismTheme.row
-                            font.weight: Font.DemiBold
+                            font.weight: group.here ? Font.DemiBold : Font.Medium
                             elide: Text.ElideRight
-                            Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
-                        }
-                        // Folded: its pages by name, the one you are on first among them in the chapter's voice.
-                        PrismText {
-                            id: summary
-                            x: root.step
-                            y: chapterName.y + chapterName.height
-                            width: parent.width - x - PrismTheme.dp(12)
-                            // One line's height, set from the type: a height read from the text itself loops with its elide.
-                            height: group.open ? 0 : Math.ceil(PrismTheme.small * 1.4) + PrismTheme.dp(6)
-                            verticalAlignment: Text.AlignTop
-                            opacity: group.open ? 0 : 1
-                            Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
-                            textFormat: Text.PlainText
-                            text: {
-                                const font = captions.font
-                                const on = page => group.here && page.pageId === PrismState.page
-                                const names = group.pages.filter(on).concat(group.pages.filter(page => !on(page)))
-                                    .map(page => Translation.tr(page.name))
-                                // End at a page boundary. A single very long name can still elide.
-                                for (let n = names.length; n > 1; --n) {
-                                    const line = names.slice(0, n).join(" · ")
-                                    if (captions.advanceWidth(line) <= summary.width - 2) return line
-                                }
-                                return names[0] ?? ""
-                            }
-                            color: chapterLine.holds ? group.voice : PrismTheme.ink2
-                            font.pixelSize: PrismTheme.small
-                            elide: Text.ElideRight
-                            maximumLineCount: 1
-                        }
-                        Rectangle {
-                            anchors.right: parent.right
-                            anchors.rightMargin: PrismTheme.dp(12)
-                            y: PrismTheme.dp(17) - height / 2
-                            width: PrismTheme.dp(5)
-                            height: width
-                            radius: width / 2
-                            visible: group.changed && !group.open && !chapterLine.engaged
-                            color: chapterLine.holds ? PrismTheme.ink : PrismTheme.ink2
                         }
                         PrismGlyph {
-                            id: fold
                             anchors.right: parent.right
                             anchors.rightMargin: PrismTheme.dp(8)
-                            y: PrismTheme.dp(17) - height / 2
+                            anchors.verticalCenter: parent.verticalCenter
                             text: "keyboard_arrow_down"
                             iconSize: PrismTheme.dp(18)
                             rotation: group.open ? 180 : 0
@@ -509,8 +368,8 @@ Item {
                                 enabled: PrismTheme.motion
                                 NumberAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic }
                             }
-                            color: chapterLine.engaged ? PrismTheme.ink : PrismTheme.ink2
-                            opacity: chapterLine.engaged || group.open ? 1 : 0
+                            color: PrismTheme.ink2
+                            opacity: chapterLine.engaged ? 1 : 0
                             Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(140); easing.type: Easing.OutCubic } }
                         }
                         MouseArea {
@@ -532,7 +391,7 @@ Item {
                         }
                     }
 
-                    // The chapter's pages, under a thread in its tone that runs down from its mark.
+                    // The chapter's pages, on the same line as its name.
                     Item {
                         id: body
                         visible: !group.leaf && body.height > 0
@@ -543,17 +402,11 @@ Item {
                             enabled: PrismTheme.motion
                             NumberAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic }
                         }
-                        Rectangle {
-                            x: PrismTheme.dp(19)
-                            width: 1
-                            height: Math.max(0, pageList.implicitHeight - PrismTheme.dp(18))
-                            color: PrismTheme.thread(group.tone)
-                            opacity: group.here ? 1 : 0.6
-                        }
                         Column {
                             id: pageList
                             width: body.width
-                            bottomPadding: PrismTheme.dp(4)
+                            topPadding: PrismTheme.dp(1)
+                            bottomPadding: PrismTheme.dp(8)
                             Repeater {
                                 model: group.leaf ? [] : group.pages
                                 delegate: Column {
@@ -567,32 +420,23 @@ Item {
                                     PrismNavItem {
                                         id: navLine
                                         width: place.width
-                                        inset: root.step
-                                        glyph: place.modelData.glyph
+                                        step: root.step
                                         tone: group.tone
                                         text: Translation.tr(place.modelData.name)
                                         current: place.current
-                                        changed: root.changedAt[place.modelData.pageId] === true
                                         off: PrismModel.isOff(place.modelData.pageId)
                                         onFocused: { revealLater.stop(); root.reveal(navLine, 0) }
                                         onClicked: root.visit(place.modelData.pageId)
                                     }
-                                    // The open page's outline: its groups, the ones on screen marked.
+                                    // The open page's parts, a step in and a size down; the one being read is in ink.
                                     Item {
                                         id: parts
                                         readonly property bool open: place.current && group.open && root.subsections.length > 1
-                                        readonly property real at: root.step + PrismTheme.dp(10)
+                                        readonly property real at: root.step + PrismTheme.dp(4)
                                         width: place.width
                                         height: parts.open ? partList.implicitHeight : 0
                                         clip: true
                                         Behavior on height { NumberAnimation { duration: PrismTheme.ms(220); easing.type: Easing.OutCubic } }
-                                        Rectangle {
-                                            x: parts.at
-                                            y: PrismTheme.dp(4)
-                                            width: 1
-                                            height: Math.max(0, partList.implicitHeight - PrismTheme.dp(12))
-                                            color: PrismTheme.thread(group.tone)
-                                        }
                                         Column {
                                             id: partList
                                             width: parts.width
@@ -603,53 +447,32 @@ Item {
                                                 delegate: Item {
                                                     id: part
                                                     required property string modelData
-                                                    readonly property bool here: root.reading.includes(part.modelData)
-                                                    readonly property bool changed: root.changedAt[PrismState.page + "|" + part.modelData] === true
+                                                    readonly property bool here: root.reading[0] === part.modelData
                                                     width: partList.width
-                                                    // The page's outline reads as a quieter step under its page: a tighter row than a page's own.
                                                     height: Math.max(PrismTheme.dp(25), partName.implicitHeight + PrismTheme.dp(8))
                                                     PrismFade {
-                                                        x: parts.at + PrismTheme.dp(13)
+                                                        x: parts.at
                                                         width: parent.width - x
                                                         height: parent.height
                                                         radius: PrismTheme.dp(8)
+                                                        far: 1
                                                         tone: partArea.pressed ? PrismTheme.fillPress : partArea.containsMouse ? PrismTheme.fillHover : Qt.alpha(PrismTheme.fillHover, 0)
                                                         border.width: partArea.activeFocus ? 1 : 0
                                                         border.color: PrismTheme.navVoice
                                                     }
-                                                    Rectangle {
-                                                        x: parts.at - PrismTheme.dp(1)
-                                                        anchors.verticalCenter: parent.verticalCenter
-                                                        width: PrismTheme.dp(3)
-                                                        height: PrismTheme.dp(14)
-                                                        radius: width / 2
-                                                        color: group.voice
-                                                        opacity: part.here ? 1 : 0
-                                                        Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
-                                                    }
                                                     PrismText {
                                                         id: partName
-                                                        x: parts.at + PrismTheme.dp(22)
-                                                        width: parent.width - x - (part.changed ? PrismTheme.dp(24) : PrismTheme.dp(8))
+                                                        x: parts.at + PrismTheme.dp(10)
+                                                        width: parent.width - x - PrismTheme.dp(8)
                                                         anchors.verticalCenter: parent.verticalCenter
                                                         text: Translation.tr(part.modelData)
-                                                        color: part.here ? group.voice : partArea.containsMouse || partArea.activeFocus ? PrismTheme.ink : PrismTheme.ink2
-                                                        font.pixelSize: PrismTheme.body
-                                                        font.weight: part.here ? Font.DemiBold : Font.Normal
+                                                        color: part.here || partArea.containsMouse || partArea.activeFocus ? PrismTheme.ink : PrismTheme.ink2
+                                                        font.pixelSize: PrismTheme.small
+                                                        font.weight: Font.Medium
                                                         Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
                                                         wrapMode: Text.WordWrap
                                                         maximumLineCount: 2
                                                         elide: Text.ElideRight
-                                                    }
-                                                    Rectangle {
-                                                        anchors.right: parent.right
-                                                        anchors.rightMargin: PrismTheme.dp(12)
-                                                        anchors.verticalCenter: parent.verticalCenter
-                                                        width: PrismTheme.dp(5)
-                                                        height: width
-                                                        radius: width / 2
-                                                        visible: part.changed
-                                                        color: part.here || partArea.containsMouse ? PrismTheme.ink : PrismTheme.ink2
                                                     }
                                                     MouseArea {
                                                         id: partArea
@@ -677,17 +500,20 @@ Item {
                 }
             }
 
-            // What the dots say, once, where the map ends.
-            PrismText {
-                visible: Object.keys(root.changedAt).length > 0
+            // Every chapter open at once, or folded back to the rule: what was opened or shut by hand is let go.
+            Item { width: 1; height: PrismTheme.dp(8) }
+            PrismNavItem {
+                id: everyLine
+                objectName: "everyPage"
                 width: column.width
-                topPadding: PrismTheme.dp(18)
-                leftPadding: PrismTheme.dp(9)
-                rightPadding: PrismTheme.dp(10)
-                text: "•  " + Translation.tr("Changed from iNiR's defaults")
-                color: PrismTheme.ink2
-                font.pixelSize: PrismTheme.small
-                wrapMode: Text.WordWrap
+                step: root.step
+                quiet: true
+                text: PrismState.everyPage ? Translation.tr("Fold to sections") : Translation.tr("Show every page")
+                onFocused: { revealLater.stop(); root.reveal(everyLine, 0) }
+                onClicked: {
+                    PrismState.unfolded = ({})
+                    PrismState.everyPage = !PrismState.everyPage
+                }
             }
         }
     }
@@ -723,7 +549,6 @@ Item {
             property color tone: PrismTheme.accent
             readonly property color voice: PrismTheme.inkOf(mark.tone)
             property bool here: false
-            property bool changed: false
             signal pressed()
             objectName: "mark " + mark.name
             width: thin.width
@@ -732,16 +557,11 @@ Item {
                 x: PrismTheme.dp(8)
                 width: parent.width - 2 * x
                 height: parent.height
-                tone: markArea.pressed ? PrismTheme.fillPress : mark.here ? PrismTheme.washNear(mark.tone)
+                far: 1
+                tone: markArea.pressed ? PrismTheme.fillPress : mark.here ? PrismTheme.wash(mark.tone)
                     : markArea.containsMouse ? PrismTheme.fillHover : Qt.alpha(PrismTheme.fillHover, 0)
                 border.width: markArea.activeFocus ? 1 : 0
                 border.color: mark.voice
-            }
-            PrismLitEdge {
-                x: PrismTheme.dp(5)
-                height: parent.height
-                tone: mark.voice
-                shown: mark.here
             }
             PrismGlyph {
                 anchors.centerIn: parent
@@ -749,15 +569,6 @@ Item {
                 iconSize: PrismTheme.dp(20)
                 filled: mark.here
                 color: mark.here ? mark.voice : markArea.containsMouse || markArea.activeFocus ? PrismTheme.ink : PrismTheme.ink2
-            }
-            Rectangle {
-                x: parent.width / 2 + PrismTheme.dp(9)
-                y: PrismTheme.dp(9)
-                width: PrismTheme.dp(5)
-                height: width
-                radius: width / 2
-                visible: mark.changed
-                color: PrismTheme.ink2
             }
             MouseArea {
                 id: markArea
@@ -857,7 +668,6 @@ Item {
                         name: Translation.tr(thinGroup.modelData)
                         tone: PrismModel.chapterTone(String(thinGroup.pages[0]?.chapter ?? ""))
                         here: !PrismState.searching && thinGroup.pages.some(page => page.pageId === PrismState.page)
-                        changed: thinGroup.pages.some(page => root.changedAt[page.pageId] === true)
                         onPressed: thinGroup.leaf ? PrismState.go(String(thinGroup.pages[0].pageId)) : root.peekAt(thinGroup.modelData)
                     }
                 }
