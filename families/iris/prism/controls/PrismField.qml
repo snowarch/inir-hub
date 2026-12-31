@@ -35,7 +35,7 @@ Item {
         input.forceActiveFocus(Qt.ShortcutFocusReason)
     }
 
-    // Prism's spectrum is light caught at the well's lower edge, not an outline around the words.
+    // Prism's spectrum is light caught at the well's lower edge, not an outline around the words; at rest there is none.
     // It also identifies focus with Glyph off: this belongs to the control's material, not the picture effect.
     PrismWell {
         id: pill
@@ -52,7 +52,7 @@ Item {
         anchors.bottom: parent.bottom
         width: (parent.width - parent.height) * (input.activeFocus ? 1 : area.containsMouse ? 0.72 : 0.35)
         height: Math.max(1, PrismTheme.dp(2))
-        opacity: input.activeFocus ? 0.95 : area.containsMouse ? 0.45 : root.searchMode ? 0.22 : 0
+        opacity: input.activeFocus ? 0.95 : area.containsMouse ? 0.45 : 0
         Behavior on width { NumberAnimation { duration: PrismTheme.ms(200); easing.type: Easing.OutCubic } }
         Behavior on opacity { NumberAnimation { duration: PrismTheme.ms(160); easing.type: Easing.OutCubic } }
         gradient: Gradient {
