@@ -35,5 +35,6 @@ WidgetLook {
     function titleFamily(widget: var): string { return Lattice.font }
     function plateByDefault(widget: var): bool { return !widget.bare || Boolean(widget.familyFaced) }
     function plated(widget: var): bool { return widget.showBackground }
+    function readsRegion(widget: var): bool { return widget.showBackground === false || !(widget.backgroundOpacity > 0) }
     function blurAvailable(widget: var): bool { return false }
 }

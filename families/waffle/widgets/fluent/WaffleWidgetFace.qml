@@ -27,7 +27,7 @@ Item {
     readonly property real contentHeight: Math.max(0, height - padding * 2)
     readonly property real radius: Math.min(width / 2, height / 2, widget.cornerRadiusOverride >= 0 ? widget.cornerRadiusOverride : dp(Lattice.radiusPanel / Lattice.scale))
     readonly property bool moving: widget.powerActive && widget.visible && widget.motionActive
-    readonly property bool clear: plateless || widget.showBackground === false
+    readonly property bool clear: plateless || widget.showBackground === false || strength <= 0 // a plate at 0 % is no plate
     readonly property bool darkText: widget.colorMode === "dark" ? true
         : widget.colorMode === "light" ? false : clear ? widget.inkOnLight : !Lattice.dark
     readonly property real strength: Lattice.clamp(Number(widget.backgroundOpacity) || 0, 0, 1)
