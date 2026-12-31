@@ -1,7 +1,10 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "2.33.197",
+  "version": "2.33.198",
   "changes": {
+    "2.33.198": [
+      "The lock reads the wallpaper: its words stay legible on a bright picture"
+    ],
     "2.33.197": [
       "The shell is on screen sooner after login: iRiS loads a third less code before it shows (iNiR#433)",
       "Settings has a calmer sidebar: one list on the page, quiet marks, nothing coloured at rest",

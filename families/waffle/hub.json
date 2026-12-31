@@ -1,7 +1,10 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.34.71",
+    "version": "2.34.72",
     "changes": {
+    "2.34.72": [
+      "The lock and widgets with no plate stay legible on a bright wallpaper, in light and dark"
+    ],
     "2.34.71": [
       "Settings opens as a window of the shell itself: sooner, and with no second copy of iNiR in memory",
       "Hovering near the edge of a list no longer scrolls it by itself"
