@@ -868,6 +868,8 @@ Item {
             readonly property string userName: SystemInfo.username
             readonly property string hint: root.context.unlockInProgress ? Translation.tr("Unlocking…")
                 : root.context.showFailure ? Voice.wrongPassword(Translation.tr("Incorrect password"))
+                : root.context.targetAction === LockUi.LockContext.ActionEnum.Poweroff ? Translation.tr("Enter your password to shut down")
+                : root.context.targetAction === LockUi.LockContext.ActionEnum.Reboot ? Translation.tr("Enter your password to restart")
                 : root.context.fingerprintsConfigured ? Translation.tr("Touch the fingerprint reader or enter your password")
                 : ""
             function toggleKeyboard(): void { root.oskVisible = !root.oskVisible }
@@ -1005,21 +1007,21 @@ Item {
                     }
                 }
 
+                // Unlocks what is typed; with nothing typed it is the way to the session screen.
                 Rectangle {
                     id: submitButton
+                    readonly property bool submits: root.context.currentText.length > 0 || root.context.unlockInProgress
                     anchors.right: parent.right
                     anchors.rightMargin: 6 * root.d
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.round(32 * root.d)
                     height: width
                     radius: IrisStyle.capsule(width)
-                    color: submitArea.containsMouse ? IrisStyle.onMediaFillHover : IrisStyle.onMediaFill
-                    opacity: root.context.currentText.length > 0 || root.context.unlockInProgress ? 1 : 0
-                    visible: submitButton.opacity > 0
-                    Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                    color: submitArea.containsMouse ? IrisStyle.onMediaFillHover : capsule.lined && !submitButton.submits ? "transparent" : IrisStyle.onMediaFill
+                    Behavior on color { enabled: !Recolour.moving; ColorAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                     MaterialSymbol {
                         anchors.centerIn: parent
-                        text: root.context.unlockInProgress ? "more_horiz" : "arrow_forward"
+                        text: root.context.unlockInProgress ? "more_horiz" : submitButton.submits ? "arrow_forward" : "power_settings_new"
                         iconSize: Math.round(18 * root.d)
                         color: IrisStyle.onMedia
                     }
@@ -1030,8 +1032,8 @@ Item {
                         enabled: !root.editing
                         cursorShape: Qt.PointingHandCursor
                         Accessible.role: Accessible.Button
-                        Accessible.name: Translation.tr("Unlock")
-                        onClicked: root.submitted()
+                        Accessible.name: submitButton.submits ? Translation.tr("Unlock") : Translation.tr("Session")
+                        onClicked: submitButton.submits ? root.submitted() : GlobalStates.sessionOpen = true
                     }
                 }
             }

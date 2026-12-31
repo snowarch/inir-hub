@@ -8,11 +8,14 @@ import Quickshell
 import qs
 import qs.services
 import qs.modules.common
+import qs.modules.common.functions
 import qs.modules.common.widgets
 import qs.modules.common.glyph
+import qs.modules.shared.lock
 import qs.modules.iris.style
 import qs.modules.iris.components
 import qs.modules.iris.background
+import qs.modules.iris.session
 
 Item {
     id: root
@@ -95,6 +98,10 @@ Item {
     readonly property bool playsVideo: root.animates && root.videoWallpaper
     readonly property bool playsGif: root.animates && root.gifWallpaper
 
+    // iRiS's session screen, shown inside the lock: a layer window never draws over it.
+    readonly property bool sessionShown: GlobalStates.sessionOpen && !root.editing && !root.leaving
+    onSessionShownChanged: if (!root.sessionShown) root.focusPassword()
+
     function wakeIfNeeded(): bool {
         if (!Brightness.asleep) return false
         Brightness.restoreAfterWake()
@@ -102,8 +109,19 @@ Item {
     }
 
     function focusPassword(): void {
-        if (root.editing) return
+        if (root.editing || root.sessionShown) return
         Qt.callLater(() => (root.designed ? designLock.item?.input : stage.input)?.forceActiveFocus())
+    }
+
+    function runSessionAction(action: string): void {
+        GlobalStates.sessionOpen = false
+        if (action === "suspend") Session.suspend()
+        else if (action === "hibernate") Session.hibernate()
+        else {
+            const target = action === "poweroff" ? LockContext.ActionEnum.Poweroff : LockContext.ActionEnum.Reboot
+            if (Config.options?.lock?.security?.requirePasswordToPower ?? true) root.context.targetAction = target
+            else root.context.unlocked(target)
+        }
     }
 
     function submit(): void {
@@ -124,6 +142,7 @@ Item {
         }
         if (event.key === Qt.Key_Escape && !root.editing) {
             root.context.clearText()
+            root.context.resetTargetAction()
             event.accepted = true
             return
         }
@@ -414,5 +433,21 @@ Item {
             target: designLock.item
             function onSubmitted(): void { root.submit() }
         }
+    }
+
+    Loader {
+        id: sessionOverlay
+        anchors.fill: parent
+        z: 20
+        active: root.sessionShown
+        sourceComponent: IrisSessionStage {
+            screen: root.QsWindow.window?.screen ?? null
+            locked: true
+            open: root.sessionShown
+            shown: root.sessionShown
+            unseen: 0
+            onActionChosen: action => root.runSessionAction(action)
+        }
+        onLoaded: Qt.callLater(() => { if (item) item.forceActiveFocus() })
     }
 }

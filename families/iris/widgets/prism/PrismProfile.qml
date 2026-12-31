@@ -75,14 +75,17 @@ PrismFolder {
     // ── the foot: the three keys ──
     Row {
         id: keys
-        readonly property real keyWidth: (root.innerWidth - 2 * keys.spacing) / 3
-        readonly property bool roomy: lockKey.wordedWidth <= keys.keyWidth && settingsKey.wordedWidth <= keys.keyWidth && sessionKey.wordedWidth <= keys.keyWidth
+        // On the lock only the session is within reach.
+        readonly property bool onLock: DesktopWidgetLayout.isLockScope(root.widget.outputName)
+        readonly property real keyWidth: keys.onLock ? root.innerWidth : (root.innerWidth - 2 * keys.spacing) / 3
+        readonly property bool roomy: keys.onLock || lockKey.wordedWidth <= keys.keyWidth && settingsKey.wordedWidth <= keys.keyWidth && sessionKey.wordedWidth <= keys.keyWidth
         x: root.inset
         y: Math.round(root.large ? root.footBottom - root.dp(12) - height : root.footTop + (root.footHeight - height) / 2 - root.dp(2))
         spacing: root.dp(8)
         FaceAction {
             id: lockKey
             face: root
+            visible: !keys.onLock
             width: keys.keyWidth
             height: root.pick(32, 34, 40)
             worded: keys.roomy
@@ -93,6 +96,7 @@ PrismFolder {
         FaceAction {
             id: settingsKey
             face: root
+            visible: !keys.onLock
             width: keys.keyWidth
             height: lockKey.height
             worded: keys.roomy

@@ -25,15 +25,19 @@ IrisWidgetFace {
     readonly property string shellName: String(Quickshell.env("SHELL") ?? "").split("/").pop() || "sh"
     readonly property string desktopName: IrisFaceData.capitalized(String(SystemInfo.desktopEnvironment || "Wayland").split(":")[0].toLowerCase())
 
+    // On the lock only the session is within reach.
+    readonly property bool onLock: DesktopWidgetLayout.isLockScope(root.widget.outputName)
+
     // Lock, Settings and the session as one row of capsules across the face, like a contact's call keys. Each key is as
     // wide as its word; when the three words don't fit (German's "Einstellungen"), all three are glyphs, never one alone.
     component Actions: RowLayout {
         id: actions
         spacing: root.dp(8)
-        readonly property bool roomy: lockKey.wordedWidth + settingsKey.wordedWidth + sessionKey.wordedWidth + 2 * actions.spacing <= actions.width
+        readonly property bool roomy: root.onLock || lockKey.wordedWidth + settingsKey.wordedWidth + sessionKey.wordedWidth + 2 * actions.spacing <= actions.width
         FaceAction {
             id: lockKey
             face: root
+            visible: !root.onLock
             Layout.fillWidth: true
             Layout.preferredWidth: actions.roomy ? lockKey.wordedWidth : 1
             Layout.preferredHeight: root.dp(34)
@@ -45,6 +49,7 @@ IrisWidgetFace {
         FaceAction {
             id: settingsKey
             face: root
+            visible: !root.onLock
             Layout.fillWidth: true
             Layout.preferredWidth: actions.roomy ? settingsKey.wordedWidth : 1
             Layout.preferredHeight: root.dp(34)

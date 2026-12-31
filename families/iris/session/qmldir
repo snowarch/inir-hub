@@ -1,2 +1,3 @@
 module qs.modules.iris.session
 IrisSessionScreen 1.0 IrisSessionScreen.qml
+IrisSessionStage 1.0 IrisSessionStage.qml
