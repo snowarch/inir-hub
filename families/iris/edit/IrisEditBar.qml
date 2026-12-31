@@ -175,10 +175,10 @@ Item {
         if (id.length === 0) return []
         const own = IrisPieces.isApp(IrisState.editSelection) ? []
             : IrisOptions.behaviour.filter(spec => spec.piece === root.selectionKind)
-                .map(spec => Object.assign({}, spec, { group: spec.group ?? root.labelFor(id) }))
+                .map(spec => IrisOptions.derive(spec, { group: spec.group ?? root.labelFor(id) }))
         if (root.barSelection.length) return own.filter(spec => !String(spec.path ?? "").endsWith(".enable")
             && !String(spec.path ?? "").endsWith(".place") && spec.kind !== "zone")
-            .map(spec => spec.kind === "icon" ? Object.assign({}, spec, { visibleWhen: "" }) : spec)
+            .map(spec => spec.kind === "icon" ? IrisOptions.derive(spec, { visibleWhen: "" }) : spec)
         return own.length > 0 ? own : IrisOptions.studio.filter(spec => spec.target === "pieces")
     }
     HoverHandler { id: pointer; enabled: root.present }

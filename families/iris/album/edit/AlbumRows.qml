@@ -46,8 +46,8 @@ ColumnLayout {
     readonly property var lines: {
         Config.revision
         const shown = root.specs.filter(spec => spec.batchKey || (root.localRow(spec) ? spec.showIf(root.outputName) : IrisOptions.shown(spec)))
-        return shown.map((spec, i) => Object.assign({ modelKey: String(spec.path ?? spec.label),
-            last: i === shown.length - 1 }, spec))
+        return shown.map((spec, i) => IrisOptions.derive(spec, { modelKey: String(spec.modelKey ?? spec.path ?? spec.label),
+            last: i === shown.length - 1 }))
     }
     readonly property var drawn: ["switch", "choice", "range", "text", "action"]
     Layout.fillWidth: true

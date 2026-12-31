@@ -24,10 +24,11 @@ Item {
 
     readonly property var names: root.choices.map(choice => Translation.tr(choice.label))
     readonly property real slotPad: PrismTheme.dp(root.bare ? 9 : 13)
+    // Measured only while they may stand side by side.
+    readonly property var widths: root.choices.length > root.most ? [] : root.names.map(name => metrics.font && metrics.advanceWidth(name) + root.slotPad * 2)
     readonly property real wanted: {
         let sum = 0
-        const _ = metrics.font
-        for (const name of root.names) sum += metrics.advanceWidth(name) + root.slotPad * 2
+        for (const width of root.widths) sum += width
         return root.bare ? sum - 2 * root.slotPad : sum + PrismTheme.dp(6)
     }
     readonly property bool folded: root.choices.length > root.most || root.wanted > root.room
@@ -69,7 +70,7 @@ Item {
         // On a page of words the first and the last name stand on the row's edges: their air falls outside it.
         anchors.leftMargin: root.bare ? -root.slotPad : PrismTheme.dp(3)
         anchors.rightMargin: anchors.leftMargin
-        readonly property var widths: root.names.map(name => metrics.font && metrics.advanceWidth(name) + root.slotPad * 2)
+        readonly property var widths: root.widths
         readonly property var starts: { let at = 0; return widths.map(w => { const s = at; at += w; return s }) }
         readonly property real scaleX: widths.length > 0 ? width / widths.reduce((a, b) => a + b, 0) : 1
         Rectangle {

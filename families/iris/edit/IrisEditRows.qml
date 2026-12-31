@@ -30,7 +30,7 @@ ColumnLayout {
                 const occurrence = out.filter(group => group.title === title).length
                 out.push({ title: title, modelKey: title + ":" + occurrence, rows: [] })
             }
-            out[out.length - 1].rows.push(Object.assign({ modelKey: String(spec.path ?? spec.label) }, spec))
+            out[out.length - 1].rows.push(IrisOptions.derive(spec, { modelKey: String(spec.modelKey ?? spec.path ?? spec.label) }))
         }
         for (const group of out) root.lay(group)
         return out

@@ -270,7 +270,11 @@ QtObject {
     }
     // What Home can hold, looked up per row: scanning the list for every row of every page cost Prism's sidebar 180 ms
     // on each write (11-07).
-    readonly property var homeValues: root.homeSpecs.reduce((all, spec) => { all[spec.path ?? spec.id] = true; return all }, ({}))
+    readonly property var homeValues: {
+        const all = {}
+        for (const spec of root.homeSpecs) all[spec.path ?? spec.id] = true
+        return all
+    }
     function pinValue(spec: var): string {
         const value = String(spec.id ?? spec.path ?? "")
         return value.length > 0 && root.homeValues[value] === true ? value : ""
@@ -1288,24 +1292,21 @@ QtObject {
     // A row copied with its getters kept. Object.assign read every getter (a Design's choices, its name) inside the
     // registry's own binding, so the registry rebuilt, and Prism remade each of its rows, whenever one of those values
     // moved: 3 s frozen on a Design switch. The getters now run where the row is drawn.
-    // Plain values are assigned (defineProperty on every key of ~1900 rows cost ~50 ms of the first open); only a
-    // getter, or a value over one, is defined.
+    // The copy stands on the row it comes from (its prototype) and holds only what differs: copying every key of
+    // ~1900 rows, twice, was a third of what opening Settings costs. So a derived row is read by name, never enumerated:
+    // to change one, derive it again.
     function derive(base: var, extra: var): var {
-        const out = {}
-        let accessors = null
-        for (const source of [base, extra]) {
-            for (const key of Object.getOwnPropertyNames(source)) {
-                const d = Object.getOwnPropertyDescriptor(source, key)
-                const accessor = d.get !== undefined || d.set !== undefined
-                if (accessor || (accessors !== null && accessors.has(key))) {
-                    d.configurable = true
-                    d.enumerable = true
-                    Object.defineProperty(out, key, d)
-                    if (accessor) { if (accessors === null) accessors = new Set(); accessors.add(key) } else accessors.delete(key)
-                } else out[key] = d.value
-            }
+        const out = Object.create(base)
+        for (const key of Object.keys(extra)) {
+            if (key in base) Object.defineProperty(out, key, { value: extra[key], writable: true, configurable: true, enumerable: true })
+            else out[key] = extra[key]
         }
         return out
+    }
+    // A row in its section: its own, or the one its subject belongs to, written on it once.
+    function sectioned(spec: var): var {
+        if (spec.section === undefined) spec.section = root.sectionOf(spec)
+        return root.placed(spec)
     }
     readonly property var studioCatalog: {
         const rows = root.studioRows.slice()
@@ -2736,10 +2737,10 @@ QtObject {
         rows.push(root.homeEdit)
         const look = []
         for (const spec of root.studioCatalog) {
-            if (spec.mirror) { look.push(root.placed(root.derive({ section: root.sectionOf(spec) }, spec))); continue }
+            if (spec.mirror) { look.push(root.sectioned(spec)); continue }
             if (spec.path !== undefined && known.has(spec.path)) continue
             if (spec.path !== undefined) known.add(spec.path)
-            look.push(root.placed(root.derive({ section: root.sectionOf(spec) }, spec)))
+            look.push(root.sectioned(spec))
         }
         const bySection = Object.create(null)
         for (const spec of rows.concat(look)) {
@@ -2769,7 +2770,8 @@ QtObject {
             const what = String(spec.path ?? (spec.comp !== undefined ? spec.comp + ":" + spec.key : spec.label ?? spec.kind))
             const key = "settings:" + spec.section + "/" + String(spec.group ?? "") + "/" + what + (spec.mirror ? ":mirror" : "")
             seen[key] = (seen[key] ?? 0) + 1
-            return root.derive(spec, { modelKey: seen[key] > 1 ? key + "#" + seen[key] : key })
+            spec.modelKey = seen[key] > 1 ? key + "#" + seen[key] : key
+            return spec
         })
     }
     readonly property var settingsRows: root.settingsRegistry.rows
@@ -2778,7 +2780,7 @@ QtObject {
         for (const id of Array.from(Config.options?.iris?.appearance?.settingsHome ?? root.homeDefault)) {
             const spec = root.dailySwitches.find(entry => entry.id === id) ?? root.settingsRegistry.byPath.get(id)
             if (spec) mirrors.push(root.derive(spec, { section: "general", group: "Every day", mirror: true,
-                origin: { section: String(spec.section ?? root.placed(root.derive({ section: root.sectionOf(spec) }, spec)).section), group: String(spec.group ?? "") }, tune: false, description: undefined, cards: undefined, tiles: undefined, visibleWhen: undefined, target: undefined }))
+                origin: { section: String(spec.section ?? root.sectioned(spec).section), group: String(spec.group ?? "") }, tune: false, description: undefined, cards: undefined, tiles: undefined, visibleWhen: undefined, target: undefined }))
         }
         const rows = root.settingsRows
         const at = root.settingsRegistry.homeIndex
