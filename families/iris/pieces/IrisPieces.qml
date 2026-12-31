@@ -227,7 +227,7 @@ QtObject {
         if (id === "shellUpdate") return ShellUpdates.showUpdate || ShellUpdates.isUpdating
         if (id === "vpn") return Vpn.available
         if (id === "watching") return AnimeWatch.available
-        if (id === "keyboard") return CompositorService.isNiri && NiriService.keyboardLayoutNames.length > 0
+        if (id === "keyboard") return NiriService.keyboardLayoutNames.length > 0
         return root.extraIds.includes(id)
     }
     // What a piece needs from outside iNiR, as one line for the moment its

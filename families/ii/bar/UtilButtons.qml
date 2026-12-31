@@ -169,10 +169,9 @@ Item {
             }
         }
 
-        // Keyboard layout switch (Niri only)
+        // Keyboard layout switch
         Loader {
             active: (Config.options?.material?.bar?.utilButtons?.showKeyboardLayoutSwitch ?? false)
-                    && CompositorService.isNiri
                     && NiriService.hasMultipleKeyboardLayouts
             visible: active
             sourceComponent: CircleUtilButton {
