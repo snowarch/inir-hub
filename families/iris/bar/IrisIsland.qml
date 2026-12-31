@@ -226,7 +226,7 @@ Item {
         ? (TimerService.pomodoroLongBreak ? Translation.tr("Long break")
             : TimerService.pomodoroBreak ? Translation.tr("Break") : Translation.tr("Focus"))
         : root.timerKind === "countdown" ? Translation.tr("Timer") : Translation.tr("Stopwatch")
-    readonly property string timerGlyph: root.timerKind === "pomodoro" && TimerService.pomodoroBreak ? "coffee"
+    readonly property string timerGlyph: root.timerKind === "pomodoro" ? (TimerService.pomodoroBreak ? "coffee" : "self_improvement")
         : root.timerKind === "stopwatch" ? "timer" : "hourglass_top"
 
     // Jobs newest first by when they began (not by update, or two running jobs would swap every tick).
@@ -272,6 +272,33 @@ Item {
     // Where a tap on the Island goes: what it shows, who is using the mic or screen, else the desktop page.
     readonly property string tapPage: IrisStyle.cluster
         ? (root.islandActivity.length > 0 || root.privacyLive ? "activity" : "desktop") : root.pageFor(root.primary)
+    // What an activity says at rest, for the row, the upright column and their mark.
+    function activityName(kind: string): string {
+        return kind === "record" ? Translation.tr("Recording") : kind === "timer" ? (root.timerPaused ? Translation.tr("Paused") : root.timerLabel)
+            : kind === "task" ? String(root.task?.title ?? "") : kind === "mic" ? root.micApp
+            : kind === "camera" ? String((Privacy.cameraApps ?? [])[0] ?? Translation.tr("Camera")) : ""
+    }
+    function activityFigure(kind: string): string {
+        return kind === "record" ? root.clockText(RecorderStatus.elapsedSeconds) : kind === "timer" ? root.clockText(root.timerSeconds)
+            : kind === "task" ? (Number(root.task?.progress ?? -1) >= 0 ? root.percentOf(root.task) + "%" : root.elapsedOf(root.task))
+            : kind === "mic" || kind === "camera" && root.micLive ? root.micElapsed : ""
+    }
+    function activityGlyph(kind: string): string {
+        return kind === "timer" ? root.timerGlyph : kind === "task" ? String(root.task?.glyph ?? "bolt") : kind === "camera" ? "videocam"
+            : /discord|zoom|teams|meet|skype|telegram|whatsapp|signal|slack|call/i.test(root.micApp) ? "call" : "mic"
+    }
+    function activityTint(kind: string): color {
+        return kind === "record" ? IrisStyle.danger : kind === "timer" ? root.hueOf("orange") : kind === "task" ? root.taskTint : IrisStyle.identity.green
+    }
+    // Which activity the Island carries: a new one says its name for a moment, then keeps to its mark and figure.
+    readonly property string activityKey: !["record", "timer", "task", "mic", "camera"].includes(root.compactMode) ? ""
+        : root.compactMode === "task" ? "task " + String(root.task?.id ?? "") : root.compactMode + (root.compactMode === "timer" ? " " + root.timerLabel : "")
+    property bool activitySpeaks: false
+    onActivityKeyChanged: {
+        root.activitySpeaks = root.activityKey.length > 0
+        if (root.activitySpeaks) activityWord.restart()
+    }
+    Timer { id: activityWord; interval: 4000; onTriggered: root.activitySpeaks = false }
     readonly property bool hasSystemActivity: root.recording || root.timerKind.length > 0 || root.task !== null || root.privacyLive
 
     // A job without a percentage shows how long it has run; this ticks only while one does.
@@ -2446,266 +2473,63 @@ Item {
                 PrivacyMarks { Layout.alignment: Qt.AlignVCenter; spelled: true }
             }
 
-            CompactRow {
-                id: recordRow
-                mode: "record"
-                RecordDot { Layout.alignment: Qt.AlignVCenter; color: root.nothingLook ? IrisStyle.signal : IrisStyle.danger }
-                IrisLabel {
-                    visible: root.nothingLook
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignVCenter
-                    text: Translation.tr("Rec")
-                    color: IrisStyle.text
-                }
+            // A live activity at rest, whatever it is: its mark, its one figure, and the time where it always is. Its name
+            // is said when it begins and folds away.
+            component ActivityRow: CompactRow {
+                id: activityRow
+                ActivityMark { Layout.alignment: Qt.AlignVCenter; island: root; mode: activityRow.mode }
                 IrisText {
-                    visible: !root.nothingLook
-                    Layout.fillWidth: true
+                    visible: !root.nothingLook && opacity > 0
+                    opacity: root.activitySpeaks ? 1 : 0
+                    Layout.maximumWidth: Math.round(150 * root.d)
                     Layout.alignment: Qt.AlignVCenter
-                    text: Translation.tr("Recording")
-                    color: IrisStyle.textSecondary
+                    text: root.activityName(activityRow.mode)
                     font.pixelSize: IrisStyle.typeLabel
-                    font.weight: IrisStyle.weight(Font.Medium)
+                    font.weight: IrisStyle.weight(Font.DemiBold)
                     elide: Text.ElideRight
-                }
-                // While something runs, its figure is what the row says (DI49j): the word steps back.
-                IrisDotText {
-                    visible: root.nothingLook
-                    Layout.alignment: Qt.AlignVCenter
-                    text: root.clockText(RecorderStatus.elapsedSeconds)
-                    pixelSize: root.figureSize
-                    color: IrisStyle.text
-                }
-                IrisVisualizer {
-                    visible: !root.nothingLook && RecorderStatus.effectiveAudioMode !== "none"
-                    Layout.alignment: Qt.AlignVCenter
-                    running: visible && root.compactMode === "record" && !root.visualExpanded
-                    tint: IrisStyle.danger
-                    barHeight: 14 * root.d
+                    Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(180); easing.type: IrisStyle.feedbackEasing } }
                 }
                 IrisNumber {
                     visible: !root.nothingLook
                     Layout.alignment: Qt.AlignVCenter
-                    text: root.clockText(RecorderStatus.elapsedSeconds)
-                    color: IrisStyle.danger
-                    pixelSize: IrisStyle.typeHeadline * root.clockScale
+                    text: root.activityFigure(activityRow.mode)
+                    countDown: activityRow.mode === "timer" && root.timerKind !== "stopwatch"
+                    color: activityRow.mode === "timer" && root.timerPaused ? IrisStyle.textSecondary : root.activityTint(activityRow.mode)
+                    pixelSize: IrisStyle.typeBody * root.clockScale
                     weight: IrisStyle.figureWeight
-                }
-                PrivacyMarks { Layout.alignment: Qt.AlignVCenter; spelled: false }
-            }
-
-            CompactRow {
-                id: timerRow
-                mode: "timer"
-                readonly property bool compactCountdown: root.timerKind === "countdown" && root.appleActivities
-                // A running timer is live: its dot is the signal. Paused, the dot gives way to the pause bars.
-                // Apple's timer: a ring that empties as the time runs, the pause bars inside it once paused.
-                Item {
-                    visible: !root.nothingLook
-                    Layout.alignment: Qt.AlignVCenter
-                    implicitWidth: Math.round(22 * root.d)
-                    implicitHeight: implicitWidth
-                    ProgressRing {
-                        anchors.fill: parent
-                        stroke: Math.max(2.5, 3 * root.d)
-                        tint: root.timerPaused ? IrisStyle.textSecondary : root.hueOf("orange")
-                        progress: root.timerKind === "stopwatch" ? 1 : Math.max(0, 1 - root.timerProgress)
-                        Behavior on progress { NumberAnimation { duration: IrisStyle.duration(900); easing.type: Easing.Linear } }
-                    }
-                    Glyph {
-                        anchors.centerIn: parent
-                        visible: root.timerPaused || root.timerKind === "stopwatch"
-                        text: root.timerPaused ? "pause" : root.timerGlyph
-                        iconSize: 11 * root.d
-                        color: root.timerPaused ? IrisStyle.textSecondary : root.hueOf("orange")
-                    }
-                }
-                Item {
-                    visible: root.nothingLook
-                    Layout.alignment: Qt.AlignVCenter
-                    implicitWidth: Math.round(16 * root.d)
-                    implicitHeight: implicitWidth
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: Math.round(7 * root.d)
-                        height: width
-                        radius: width / 2
-                        color: IrisStyle.signal
-                        opacity: root.timerPaused ? 0 : 1
-                        scale: root.timerPaused ? 0.4 : 1
-                        Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
-                        Behavior on scale { NumberAnimation { duration: IrisStyle.duration(200); easing.type: Easing.OutCubic } }
-                    }
-                    Glyph {
-                        anchors.centerIn: parent
-                        text: "pause"
-                        iconSize: 16 * root.d
-                        color: IrisStyle.textSecondary
-                        opacity: root.timerPaused ? 1 : 0
-                        Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
-                    }
                 }
                 IrisLabel {
                     visible: root.nothingLook
-                    Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
-                    text: root.timerPaused ? Translation.tr("Paused") : root.timerLabel
+                    Layout.maximumWidth: Math.round(150 * root.d)
+                    text: root.activityName(activityRow.mode)
                     color: IrisStyle.text
-                }
-                IrisText {
-                    visible: !root.nothingLook && !timerRow.compactCountdown
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignVCenter
-                    text: root.timerPaused ? Translation.tr("Paused") : root.timerLabel
-                    color: IrisStyle.textSecondary
-                    font.pixelSize: IrisStyle.typeLabel
-                    font.weight: IrisStyle.weight(Font.Medium)
-                    elide: Text.ElideRight
                 }
                 IrisDotText {
                     visible: root.nothingLook
                     Layout.alignment: Qt.AlignVCenter
-                    text: root.clockText(root.timerSeconds)
-                    direction: root.timerKind === "stopwatch" ? 1 : -1
+                    text: root.activityFigure(activityRow.mode)
+                    direction: activityRow.mode === "timer" && root.timerKind !== "stopwatch" ? -1 : 1
                     pixelSize: root.figureSize
-                    color: root.timerPaused ? IrisStyle.textSecondary : IrisStyle.text
+                    color: activityRow.mode === "timer" && root.timerPaused ? IrisStyle.textSecondary : IrisStyle.text
                 }
-                IrisNumber {
-                    visible: !root.nothingLook
+                Item { Layout.fillWidth: true; Layout.minimumWidth: Math.round(4 * root.d) }
+                // Not where the bar already tells the time.
+                IrisClock {
+                    visible: !root.nothingLook && !(root.zoned && barZones.hasTime)
                     Layout.alignment: Qt.AlignVCenter
-                    text: root.clockText(root.timerSeconds)
-                    countDown: root.timerKind !== "stopwatch"
-                    color: root.timerPaused ? IrisStyle.textSecondary : root.hueOf("orange")
-                    pixelSize: IrisStyle.typeHeadline * root.clockScale
-                    weight: IrisStyle.figureWeight
-                }
-                PrivacyMarks { Layout.alignment: Qt.AlignVCenter; spelled: false }
-            }
-
-            CompactRow {
-                id: taskRow
-                mode: "task"
-                readonly property real progress: Number(root.task?.progress ?? -1)
-                Glyph {
-                    Layout.alignment: Qt.AlignVCenter
-                    text: String(root.task?.glyph ?? "bolt")
-                    iconSize: 17 * root.d
-                    color: root.taskTint
-                }
-                IrisText {
-                    Layout.fillWidth: true
-                    Layout.maximumWidth: Math.round(170 * root.d)
-                    Layout.alignment: Qt.AlignVCenter
-                    text: String(root.task?.title ?? "")
-                    // Under Apple the figure is what the row says and the name steps back.
-                    color: !root.nothingLook && taskRow.progress >= 0 ? IrisStyle.textSecondary : IrisStyle.text
-                    font.pixelSize: IrisStyle.typeLabel
-                    font.weight: IrisStyle.weight(!root.nothingLook && taskRow.progress >= 0 ? Font.Medium : Font.DemiBold)
-                    elide: Text.ElideRight
-                }
-                IrisDotStrip {
-                    visible: root.nothingLook && taskRow.progress >= 0
-                    Layout.alignment: Qt.AlignVCenter
-                    Layout.preferredWidth: root.stripWidth(6)
-                    count: 6
-                    value: Math.max(0, taskRow.progress)
-                }
-                // The percentage when the job knows it, how long it has run when it does not.
-                IrisDotText {
-                    visible: root.nothingLook
-                    Layout.alignment: Qt.AlignVCenter
-                    text: taskRow.progress >= 0 ? root.percentOf(root.task) : root.elapsedOf(root.task)
+                    family: IrisStyle.figureFace(pixelSize)
+                    minorFamily: family
                     pixelSize: root.figureSize
-                    color: IrisStyle.text
+                    separatorColor: root.clockAccent
                 }
-                IrisNumber {
-                    visible: !root.nothingLook
-                    Layout.alignment: Qt.AlignVCenter
-                    text: taskRow.progress >= 0 ? root.percentOf(root.task) + "%" : root.elapsedOf(root.task)
-                    color: root.taskTint
-                    pixelSize: IrisStyle.typeHeadline * root.clockScale
-                    weight: IrisStyle.figureWeight
-                }
-                // How far it is, as Apple's AirDrop ring beside the figure.
-                ProgressRing {
-                    visible: !root.nothingLook && taskRow.progress >= 0
-                    Layout.alignment: Qt.AlignVCenter
-                    Layout.preferredWidth: Math.round(20 * root.d)
-                    Layout.preferredHeight: Layout.preferredWidth
-                    stroke: Math.max(2.5, 3 * root.d)
-                    tint: root.taskTint
-                    progress: Math.max(0, taskRow.progress)
-                    Behavior on progress { NumberAnimation { duration: IrisStyle.duration(320); easing.type: Easing.OutCubic } }
-                }
-                PrivacyMarks { Layout.alignment: Qt.AlignVCenter; spelled: false }
+                PrivacyMarks { Layout.alignment: Qt.AlignVCenter; spelled: false; represented: ["mic", "camera"].includes(activityRow.mode) ? activityRow.mode : "" }
             }
-
-            // A call: the green handset and how long it has run at the start, the sound moving in green at the end.
-            CompactRow {
-                id: micRow
-                mode: "mic"
-                Glyph {
-                    Layout.alignment: Qt.AlignVCenter
-                    text: /discord|zoom|teams|meet|skype|telegram|whatsapp|signal|slack|call/i.test(root.micApp) ? "call" : "mic"
-                    iconSize: 17 * root.d
-                    color: IrisStyle.identity.green
-                }
-                Tabular {
-                    Layout.alignment: Qt.AlignVCenter
-                    text: root.micElapsed
-                    color: IrisStyle.identity.green
-                    font.pixelSize: IrisStyle.typeBody * root.clockScale
-                    font.weight: IrisStyle.weight(Font.DemiBold)
-                }
-                IrisText {
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignVCenter
-                    text: root.micApp
-                    color: IrisStyle.textSecondary
-                    font.pixelSize: IrisStyle.typeLabel
-                    font.weight: IrisStyle.weight(Font.Medium)
-                    elide: Text.ElideRight
-                }
-                IrisVisualizer {
-                    Layout.alignment: Qt.AlignVCenter
-                    running: visible && root.compactMode === "mic" && !root.visualExpanded
-                    tint: IrisStyle.identity.green
-                    barHeight: 15 * root.d
-                }
-                PrivacyMarks { Layout.alignment: Qt.AlignVCenter; spelled: false; represented: "mic" }
-            }
-
-            // The camera on: FaceTime's green tile with the camera, the app, how long it has been on.
-            CompactRow {
-                id: cameraRow
-                mode: "camera"
-                Rectangle {
-                    Layout.alignment: Qt.AlignVCenter
-                    Layout.preferredWidth: root.compactHeight - Math.round(14 * root.d)
-                    Layout.preferredHeight: Layout.preferredWidth
-                    radius: Math.round(width * 0.28)
-                    color: IrisStyle.identity.green
-                    Glyph { anchors.centerIn: parent; text: "videocam"; iconSize: 16 * root.d; color: IrisStyle.onTintFor(IrisStyle.identity.green) }
-                }
-                IrisText {
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignVCenter
-                    text: String((Privacy.cameraApps ?? [])[0] ?? Translation.tr("Camera"))
-                    color: IrisStyle.textSecondary
-                    font.pixelSize: IrisStyle.typeLabel
-                    font.weight: IrisStyle.weight(Font.Medium)
-                    elide: Text.ElideRight
-                }
-                Tabular {
-                    visible: root.micLive
-                    Layout.alignment: Qt.AlignVCenter
-                    text: root.micElapsed
-                    color: IrisStyle.identity.green
-                    font.pixelSize: IrisStyle.typeBody * root.clockScale
-                    font.weight: IrisStyle.weight(Font.DemiBold)
-                }
-                RecordDot { Layout.alignment: Qt.AlignVCenter; color: IrisStyle.identity.green }
-                PrivacyMarks { Layout.alignment: Qt.AlignVCenter; spelled: false; represented: "camera" }
-            }
+            ActivityRow { id: recordRow; mode: "record" }
+            ActivityRow { id: timerRow; mode: "timer" }
+            ActivityRow { id: taskRow; mode: "task" }
+            ActivityRow { id: micRow; mode: "mic" }
+            ActivityRow { id: cameraRow; mode: "camera" }
 
             CompactRow {
                 id: clockRow
@@ -3527,9 +3351,10 @@ Item {
             anchors.horizontalCenterOffset: root.vertical && !extension.anchoredShape ? (chassis.leftInset - chassis.rightInset) / 2
                 : 0
             width: Math.max(0, root.expandedWidth - root.padding * 2)
-            // Incubated: the chassis spring still waits for Loader.Ready, so nothing moves before the page exists.
+            // The pointer arriving builds it between frames. Asked for outright it is built at once: nothing moves before
+            // the page exists, and a slice of each frame, behind whatever else was loading, took three times as long.
             active: root.expanded || details.opacity > 0.004 || details.warm
-            asynchronous: true
+            asynchronous: !root.expanded
             property bool warm: false
             Timer { id: pageWarmth; interval: 8000; onTriggered: details.warm = false }
             Connections {

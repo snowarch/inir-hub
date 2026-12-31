@@ -111,7 +111,7 @@ Item {
         ? 1 - TimerService.pomodoroSecondsLeft / Math.max(1, TimerService.pomodoroLapDuration)
         : root.timerKind === "countdown"
             ? 1 - TimerService.countdownSecondsLeft / Math.max(1, TimerService.countdownDuration) : 0
-    readonly property string timerGlyph: root.timerKind === "pomodoro" && TimerService.pomodoroBreak ? "coffee"
+    readonly property string timerGlyph: root.timerKind === "pomodoro" ? (TimerService.pomodoroBreak ? "coffee" : "self_improvement")
         : root.timerKind === "stopwatch" ? "timer" : "hourglass_top"
 
     readonly property var trayItems: SystemTray.items.values.filter(item => item && item.id

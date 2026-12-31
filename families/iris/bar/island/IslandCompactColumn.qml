@@ -20,8 +20,8 @@ Item {
 
     readonly property real d: IrisStyle.density
     readonly property real figure: IrisStyle.typeMeta
-    readonly property Item current: ({ idle: clockStack, clock: clockStack, media: mediaStack, record: recordStack,
-        timer: timerStack, task: taskStack, edit: editStack })[column.mode] ?? clockStack
+    readonly property Item current: ({ idle: clockStack, clock: clockStack, media: mediaStack, record: activityStack,
+        timer: activityStack, task: activityStack, mic: activityStack, camera: activityStack, edit: editStack })[column.mode] ?? clockStack
     implicitWidth: column.thickness
     implicitHeight: column.current.implicitHeight + (column.island.zoned ? Math.round(16 * column.d) : 0)
 
@@ -114,45 +114,13 @@ Item {
         }
     }
 
+    // A live activity: its mark, its figure, then the time where it always is.
     Stack {
-        id: recordStack
-        modes: "record"
-        RecordDot { anchors.horizontalCenter: parent.horizontalCenter; color: column.island.nothingLook ? IrisStyle.signal : IrisStyle.danger }
-        Figure {
-            text: column.island.clockText(RecorderStatus.elapsedSeconds)
-            color: column.island.nothingLook ? IrisStyle.text : IrisStyle.danger
-        }
-        PrivacyMarks { anchors.horizontalCenter: parent.horizontalCenter; spelled: false; quietToo: true }
-    }
-
-    Stack {
-        id: timerStack
-        modes: "timer"
-        Glyph {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: column.island.timerPaused ? "pause" : column.island.timerGlyph
-            iconSize: 17 * column.d
-            color: column.island.timerPaused ? IrisStyle.textSecondary : column.island.nothingLook ? IrisStyle.text : IrisStyle.secondaryAccent
-        }
-        Figure {
-            text: column.island.clockText(column.island.timerSeconds)
-            countDown: column.island.timerKind !== "stopwatch"
-            color: column.island.timerPaused ? IrisStyle.subtext : column.island.nothingLook ? IrisStyle.text : IrisStyle.secondaryAccent
-        }
-        PrivacyMarks { anchors.horizontalCenter: parent.horizontalCenter; spelled: false; quietToo: true }
-    }
-
-    Stack {
-        id: taskStack
-        modes: "task"
-        Glyph {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: String(column.island.task?.glyph ?? "bolt")
-            iconSize: 17 * column.d
-            color: column.island.taskTint
-        }
+        id: activityStack
+        modes: "record timer task mic camera"
+        ActivityMark { anchors.horizontalCenter: parent.horizontalCenter; island: column.island; mode: activityStack.shown ? column.mode : "" }
         IrisDotStrip {
-            visible: column.island.nothingLook
+            visible: column.island.nothingLook && column.mode === "task"
             anchors.horizontalCenter: parent.horizontalCenter
             vertical: true
             count: 6
@@ -161,12 +129,19 @@ Item {
             indeterminate: Number(column.island.task?.progress ?? -1) < 0
         }
         Figure {
-            text: Number(column.island.task?.progress ?? -1) >= 0
-                ? column.island.percentOf(column.island.task) + (column.island.nothingLook ? "" : "%")
-                : column.island.elapsedOf(column.island.task)
-            color: column.island.nothingLook ? IrisStyle.text : column.island.taskTint
+            visible: text.length > 0
+            text: activityStack.shown ? column.island.activityFigure(column.mode) : ""
+            countDown: column.mode === "timer" && column.island.timerKind !== "stopwatch"
+            color: column.mode === "timer" && column.island.timerPaused ? IrisStyle.textSecondary
+                : column.island.nothingLook ? IrisStyle.text : column.island.activityTint(column.mode)
         }
-        PrivacyMarks { anchors.horizontalCenter: parent.horizontalCenter; spelled: false; quietToo: true }
+        IslandStackedClock {
+            anchors.horizontalCenter: parent.horizontalCenter
+            pixelSize: IrisStyle.typeLabel * column.clockScale
+            accent: column.clockAccent
+            showDay: false
+        }
+        PrivacyMarks { anchors.horizontalCenter: parent.horizontalCenter; spelled: false; quietToo: true; represented: ["mic", "camera"].includes(column.mode) ? column.mode : "" }
     }
 
     Stack {
