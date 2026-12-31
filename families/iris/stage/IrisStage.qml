@@ -1459,7 +1459,7 @@ Item {
                 text: "remove"
                 fill: 1
                 iconSize: Math.round(12 * root.d)
-                color: IrisStyle.onTint
+                color: IrisStyle.markInk(IrisStyle.danger)
             }
             HoverHandler { id: homeHover }
             MouseArea {

@@ -59,11 +59,16 @@ Item {
     readonly property string design: root.bareShell || root.bare || ["", "app", "trayApp", "media", "visualizer", "anime", "watching", "wallpaper"].includes(root.kind)
         ? "glass" : String(Config.options?.iris?.bubbles?.design ?? "glass")
     readonly property bool tinted: root.design === "tint"
+    readonly property bool outlined: root.design === "outline"
+    // Where the disc or ring stands: inside the piece's own edge, or, in a body it shares, almost filling its cell.
+    readonly property real designInset: root.plated ? root.plateInset + 1.5 * root.d : 3 * root.d
     readonly property color kindTint: IrisPieces.tintOf(root.kind)
-    readonly property color ink: root.tinted ? IrisStyle.onTint : root.lightBackdrop ? IrisStyle.inkOnLight : root.darkBackdrop ? IrisStyle.inkOnDark : IrisStyle.text
-    readonly property color inkMuted: root.tinted ? ColorUtils.applyAlpha(IrisStyle.onTint, 0.78) : root.lightBackdrop ? IrisStyle.inkOnLightMuted : root.darkBackdrop ? ColorUtils.applyAlpha(IrisStyle.inkOnDark, 0.76) : IrisStyle.muted // iris-literal: white tones on a tinted disc
-    readonly property color inkFaint: root.tinted ? ColorUtils.applyAlpha(IrisStyle.onTint, 0.55) : root.lightBackdrop ? IrisStyle.inkOnLightFaint : root.darkBackdrop ? ColorUtils.applyAlpha(IrisStyle.inkOnDark, 0.56) : IrisStyle.textTertiary // iris-literal: white tones on a tinted disc
-    readonly property color inkSoft: root.tinted ? ColorUtils.applyAlpha(IrisStyle.onTint, 0.88) : root.lightBackdrop ? IrisStyle.inkOnLightSoft : root.darkBackdrop ? ColorUtils.applyAlpha(IrisStyle.inkOnDark, 0.88) : IrisStyle.subtext // iris-literal: white tones on a tinted disc
+    // White on a pale tint, as a palette from a dark scheme gives, was unreadable: the tint decides its ink.
+    readonly property color tintInk: IrisStyle.markInk(root.kindTint)
+    readonly property color ink: root.tinted ? root.tintInk : root.lightBackdrop ? IrisStyle.inkOnLight : root.darkBackdrop ? IrisStyle.inkOnDark : IrisStyle.text
+    readonly property color inkMuted: root.tinted ? ColorUtils.applyAlpha(root.tintInk, 0.78) : root.lightBackdrop ? IrisStyle.inkOnLightMuted : root.darkBackdrop ? ColorUtils.applyAlpha(IrisStyle.inkOnDark, 0.76) : IrisStyle.muted // iris-literal: white tones on a tinted disc
+    readonly property color inkFaint: root.tinted ? ColorUtils.applyAlpha(root.tintInk, 0.55) : root.lightBackdrop ? IrisStyle.inkOnLightFaint : root.darkBackdrop ? ColorUtils.applyAlpha(IrisStyle.inkOnDark, 0.56) : IrisStyle.textTertiary // iris-literal: white tones on a tinted disc
+    readonly property color inkSoft: root.tinted ? ColorUtils.applyAlpha(root.tintInk, 0.88) : root.lightBackdrop ? IrisStyle.inkOnLightSoft : root.darkBackdrop ? ColorUtils.applyAlpha(IrisStyle.inkOnDark, 0.88) : IrisStyle.subtext // iris-literal: white tones on a tinted disc
     function legible(seed: color, contrast: real): color {
         if (root.tinted) return root.ink
         return root.bare ? IrisStyle.markOn(seed, root.backdrop, root.lightBackdrop, contrast) : seed
@@ -126,8 +131,8 @@ Item {
     readonly property bool compactCell: Math.min(root.width, root.height) < 30 * root.d
     readonly property real vitalsLoad: root.kind === "vitals" ? Math.max(0, Math.min(1, ResourceUsage.cpuUsage)) : 0
     readonly property color vitalsState: root.vitalsLoad > 0.85 ? root.dangerInk : root.vitalsLoad > 0.6 ? root.highlight : root.faceAccent
-    readonly property real stackGlyph: (root.compactCell ? 11 : 13) * root.d
-    readonly property real figureSize: root.compactCell ? IrisStyle.typeCaption : IrisStyle.typeMeta
+    readonly property real stackGlyph: (root.compactCell || root.outlined ? 11 : 13) * root.d
+    readonly property real figureSize: root.compactCell || root.outlined ? IrisStyle.typeCaption : IrisStyle.typeMeta
     readonly property real platedInset: 3 * root.d * root.absorb
 
     component Glyph: MaterialSymbol {
@@ -258,12 +263,14 @@ Item {
     }
 
     Rectangle {
-        visible: root.design !== "glass"
+        // The clock is round in every shape, and its bezel is already the ring.
+        visible: root.design !== "glass" && !(root.outlined && root.kind === "clock" && !root.overrideMark)
         anchors.fill: parent
-        anchors.margins: 3 * root.d + root.platedInset
-        radius: Math.min(width / 2, Math.max(0, IrisStyle.pieceRadius(root.width) - anchors.margins))
+        anchors.margins: root.designInset
+        radius: root.kind === "clock" && !root.overrideMark ? Math.min(width, height) / 2
+            : Math.min(Math.min(width, height) / 2, Math.max(0, IrisStyle.pieceRadius(Math.min(root.width, root.height)) - anchors.margins))
         color: root.tinted ? root.kindTint : "transparent"
-        border.width: root.design === "outline" ? Math.max(1.5, Math.round(1.5 * root.d)) : 0
+        border.width: root.outlined ? Math.max(1.5, Math.round(1.5 * root.d)) : 0
         border.color: ColorUtils.applyAlpha(root.kindTint, 0.9) // iris-literal: the kind's ring, a touch under full
     }
 
@@ -342,7 +349,7 @@ Item {
                     text: IrisPieces.glyphOf(root.kind, "")
                     fill: parent.on ? 1 : 0
                     iconSize: 18 * root.d
-                    color: parent.on || root.tinted ? IrisStyle.onTint : root.design === "outline" ? root.kindTint : root.ink
+                    color: parent.on || root.tinted ? root.tintInk : root.outlined ? root.kindTint : root.ink
                 }
             }
         }
@@ -704,7 +711,7 @@ Item {
                     id: clockFace
                     visible: root.kind === "clock"
                     anchors.fill: parent
-                    anchors.margins: 3 * root.d + root.platedInset
+                    anchors.margins: root.design === "glass" ? 3 * root.d + root.platedInset : root.designInset
                     readonly property var now: root.kind === "clock" ? DateTime.clock.date : new Date(0)
                     readonly property real minutes: clockFace.now.getMinutes() + clockFace.now.getSeconds() / 60
                     readonly property real hours: (clockFace.now.getHours() % 12) + clockFace.minutes / 60
@@ -719,7 +726,7 @@ Item {
                         anchors.fill: parent
                         preferredRendererType: Shape.CurveRenderer
                         ShapePath {
-                            strokeColor: root.ink
+                            strokeColor: root.tinted ? "transparent" : root.outlined ? root.kindTint : root.ink
                             strokeWidth: clockFace.bezel
                             fillColor: "transparent"
                             PathAngleArc {
@@ -828,7 +835,7 @@ Item {
                         text: IrisPieces.glyphOf("focus", "")
                         fill: Notifications.silent ? 1 : 0
                         iconSize: 17 * root.d
-                        color: Notifications.silent ? IrisStyle.onTint : root.ink
+                        color: Notifications.silent ? IrisStyle.markInk(IrisStyle.identity.indigo) : root.ink
                     }
                 }
             }

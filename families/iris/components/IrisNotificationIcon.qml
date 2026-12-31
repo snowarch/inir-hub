@@ -132,8 +132,8 @@ Item {
                 anchors.horizontalCenterOffset: Math.round(tile.width * 0.02)
                 markHeight: Math.round(tile.width * 0.3)
                 level: root.semantic.battery
-                tint: IrisStyle.onTint
-                frame: IrisStyle.onTint
+                tint: IrisStyle.markInk(tile.base)
+                frame: IrisStyle.markInk(tile.base)
             }
             MaterialSymbol {
                 visible: !tile.insignia && !tile.battery
@@ -141,7 +141,7 @@ Item {
                 text: root.critical ? "priority_high" : root.semantic.glyph
                 fill: 1
                 iconSize: Math.round(parent.width * 0.56)
-                color: IrisStyle.onTint
+                color: IrisStyle.markInk(tile.base)
             }
         }
     }

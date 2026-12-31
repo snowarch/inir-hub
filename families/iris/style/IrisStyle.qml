@@ -1452,6 +1452,11 @@ QtObject {
         return ColorUtils.contrastRatio(root.onTint, tint) >= ColorUtils.contrastRatio(root.inkOnPale, tint) ? root.onTint : root.inkOnPale
     }
 
+    // A mark on its tint: white, as the system draws it, for as long as it reads; a pale palette turns it near-black.
+    function markInk(tint: color): color {
+        return ColorUtils.contrastRatio(root.onTint, tint) >= 3 ? root.onTint : root.inkOnPale
+    }
+
     // Content on a light backdrop (a widget over a bright wallpaper): the Island's ink turned over.
     // Near-black ink, frost instead of veil, and each accent's own hue taken deep enough to read.
     readonly property color inkOnLight: Qt.color(root.washiLight?.text ?? "#1d1d1f")

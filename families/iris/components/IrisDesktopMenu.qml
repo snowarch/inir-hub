@@ -700,7 +700,7 @@ Loader {
                                             readonly property bool squircled: menuItem.tinted && !IrisStyle.plainMarks
                                             fill: squircled ? 1 : 0
                                             iconSize: squircled ? Math.round(root.glyphSize * 0.82) : root.glyphSize
-                                            color: menuItem.plate ? IrisStyle.selectionInk : squircled ? IrisStyle.onTint
+                                            color: menuItem.plate ? IrisStyle.selectionInk : squircled ? IrisStyle.markInk(menuItem.tint)
                                                 : menuItem.danger ? IrisStyle.danger : menuItem.lit ? IrisStyle.text : IrisStyle.subtext
                                         }
                                         IconImage {

@@ -131,7 +131,7 @@ Loader {
                         fill: IrisStyle.iconFill(IrisStyle.lineMarks ? 0 : 1)
                         glyphWeight: IrisStyle.iconWeight
                         iconSize: Math.round((IrisStyle.plainMarks ? 18 : 15) * root.d)
-                        color: !IrisStyle.plainMarks ? IrisStyle.onTint : IrisStyle.iconColour === "mono" ? IrisStyle.secondaryOf(section.ink) : IrisStyle.iconHue(section.tint)
+                        color: !IrisStyle.plainMarks ? IrisStyle.markInk(IrisStyle.iconHue(section.tint)) : IrisStyle.iconColour === "mono" ? IrisStyle.secondaryOf(section.ink) : IrisStyle.iconHue(section.tint)
                     }
                 }
                 IrisText {
@@ -766,7 +766,7 @@ Loader {
                                 IrisText {
                                     anchors.centerIn: parent
                                     text: String(stripDay.date.getDate())
-                                    color: !stripDay.today ? IrisStyle.text : root.flat ? IrisTone.solidInk : IrisStyle.onTint
+                                    color: !stripDay.today ? IrisStyle.text : root.flat ? IrisTone.solidInk : IrisStyle.markInk(IrisStyle.iconHue(IrisStyle.identity.red))
                                     font.family: IrisStyle.fontNumbers
                                     font.pixelSize: IrisStyle.typeLabel
                                     font.weight: stripDay.today ? IrisStyle.weight(Font.Bold) : IrisStyle.weight(Font.Medium)

@@ -402,7 +402,7 @@ Item {
                 text: tile.on ? "remove" : "add"
                 fill: 1
                 iconSize: Math.round(11 * root.d)
-                color: tileArea.containsMouse ? IrisStyle.onTint : IrisStyle.text
+                color: tileArea.containsMouse ? IrisStyle.markInk(tile.on ? IrisStyle.danger : IrisStyle.accent) : IrisStyle.text
             }
         }
         IrisText {

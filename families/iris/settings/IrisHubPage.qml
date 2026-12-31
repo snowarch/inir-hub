@@ -171,7 +171,7 @@ Flickable {
                     text: "storefront"
                     fill: 1
                     iconSize: Math.round(22 * root.d)
-                    color: IrisStyle.onTint
+                    color: IrisStyle.markInk(IrisStyle.identity.pink)
                 }
             }
             ColumnLayout {

@@ -97,7 +97,7 @@ ColumnLayout {
                             text: page.facts.glyph
                             fill: 1
                             iconSize: Math.round(14 * root.d)
-                            color: IrisStyle.onTint
+                            color: IrisStyle.markInk(page.facts.tint)
                         }
                     }
                     IrisText {

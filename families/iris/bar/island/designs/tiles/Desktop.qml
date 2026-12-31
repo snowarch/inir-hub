@@ -164,7 +164,7 @@ GridLayout {
                             text: toggle.modelData.glyph
                             iconSize: Math.round(18 * page.d)
                             fill: toggle.modelData.on ? 1 : 0
-                            color: toggle.modelData.on ? IrisStyle.onTint : IrisStyle.text
+                            color: toggle.modelData.on ? IrisStyle.markInk(IrisStyle.accent) : IrisStyle.text
                         }
                         HoverHandler { id: tap; cursorShape: Qt.PointingHandCursor }
                         TapHandler {

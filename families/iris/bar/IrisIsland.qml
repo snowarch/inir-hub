@@ -3108,7 +3108,7 @@ Item {
                     text: "bedtime"
                     fill: 1
                     iconSize: Math.round(12 * root.d)
-                    color: root.nothingLook ? IrisStyle.surfaceOpaque : IrisStyle.onTint
+                    color: root.nothingLook ? IrisStyle.surfaceOpaque : IrisStyle.markInk(root.hueOf("indigo"))
                 }
                 MouseArea {
                     id: quietPress
