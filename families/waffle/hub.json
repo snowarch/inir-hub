@@ -1,7 +1,11 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.34.70",
+    "version": "2.34.71",
     "changes": {
+    "2.34.71": [
+      "Settings opens as a window of the shell itself: sooner, and with no second copy of iNiR in memory",
+      "Hovering near the edge of a list no longer scrolls it by itself"
+    ],
     "2.34.70": [
       "Clicking a window's preview on the taskbar brings that window forward (iNiR#428)",
       "Under niri 26.12, typing in niri's overview searches in Start",

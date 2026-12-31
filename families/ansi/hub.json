@@ -1,7 +1,11 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "1.0.16",
+  "version": "1.0.17",
   "changes": {
+    "1.0.17": [
+      "Settings opens as a window of the shell itself: sooner, and with no second copy of iNiR in memory",
+      "Hovering near the edge of a list no longer scrolls it by itself"
+    ],
     "1.0.16": [
       "Under niri 26.12, typing in niri's overview searches in the launcher",
       "Under niri 26.12, app rules say what an app asking for attention does, and can keep the pointer inside a game",

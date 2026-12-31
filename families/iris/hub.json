@@ -1,7 +1,15 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "2.33.196",
+  "version": "2.33.197",
   "changes": {
+    "2.33.197": [
+      "The shell is on screen sooner after login: iRiS loads a third less code before it shows (iNiR#433)",
+      "Settings has a calmer sidebar: one list on the page, quiet marks, nothing coloured at rest",
+      "Settings opens faster",
+      "The Island's activities keep the clock in sight and say one thing each",
+      "Bubbles stay inside their body in every Design, and Tinted and Outline read well",
+      "Hovering near the edge of a list no longer scrolls it by itself"
+    ],
     "2.33.196": [
       "Dock icons end at their full size when several apps open at once (#124)",
       "Under niri 26.12, typing in niri's overview searches in the launcher",

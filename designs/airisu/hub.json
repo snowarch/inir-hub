@@ -1,7 +1,8 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "changes": {
+      "1.0.5": ["A recording, a timer or a task keeps the clock on the Island and says its name once"],
       "1.0.4": ["Show the chance of rain next to the temperature on the island."],
         "1.0.3": [
             "A new preview, made from a clean desktop"
