@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import qs
 import qs.services
 import qs.modules.common
 import qs.modules.common.functions
@@ -22,7 +23,7 @@ WSettingsPage {
 
     function openLiveEditor(): void {
         ShellExec.ipc("shellLayout", "open")
-        Qt.quit()
+        GlobalStates.closeSettings()
     }
 
     WSettingsCard {
@@ -48,7 +49,7 @@ WSettingsPage {
             buttonText: Translation.tr("Open editor")
             onButtonClicked: {
                 ShellExec.ipc("background", "setEditMode", "true")
-                Qt.quit()
+                GlobalStates.closeSettings()
             }
         }
     }

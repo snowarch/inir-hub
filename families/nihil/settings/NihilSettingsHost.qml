@@ -52,6 +52,8 @@ Scope {
 
             // A page asked for by name or number; taken once, so a plain opening later comes back where it was left.
             function follow(): void {
+                // Folding away, its window opens on the page asked for.
+                if (!root.overlay) return
                 const key = GlobalStates.settingsOverlayRequestedKey
                 const page = GlobalStates.settingsOverlayRequestedPage
                 if (key.length === 0 && page < 0) return
@@ -99,11 +101,7 @@ Scope {
                     windowed: false
                     focus: true
                     onCloseRequested: GlobalStates.settingsOverlayOpen = false
-                    onWindowRequested: key => {
-                        Quickshell.execDetached(["env", "QS_SETTINGS_PAGE=" + key, Quickshell.shellPath("scripts/inir"), "settings-window"])
-                        GlobalStates.setSettingsOverlay(false)
-                        GlobalStates.settingsOverlayOpen = false
-                    }
+                    onWindowRequested: key => GlobalStates.moveSettings(false, key)
                 }
             }
         }

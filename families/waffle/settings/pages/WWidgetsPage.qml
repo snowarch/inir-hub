@@ -55,7 +55,7 @@ WSettingsPage {
             colForeground: Looks.colors.accentFg
             onClicked: {
                 ShellExec.ipc("waffleDesktop", "arrange")
-                Qt.quit()
+                GlobalStates.closeSettings()
             }
         }
     }

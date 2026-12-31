@@ -1,6 +1,6 @@
 module qs.modules.ansi.settings
 AboutView 1.0 AboutView.qml
-AnsiSettingsApp 1.0 AnsiSettingsApp.qml
+AnsiSettingsWindow 1.0 AnsiSettingsWindow.qml
 AnsiSettingsHost 1.0 AnsiSettingsHost.qml
 AnsiSettingsView 1.0 AnsiSettingsView.qml
 BarArrangement 1.0 BarArrangement.qml

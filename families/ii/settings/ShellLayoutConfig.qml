@@ -29,7 +29,7 @@ ContentPage {
     function toggleLiveEditor(): void {
         if (root.standaloneSettings) {
             ShellExec.ipc("shellLayout", "open")
-            Qt.quit()
+            GlobalStates.closeSettings()
             return
         }
         if (ShellEditSession.active) {
@@ -37,7 +37,7 @@ ContentPage {
             return
         }
         ShellEditSession.enter("")
-        GlobalStates.settingsOverlayOpen = false
+        GlobalStates.closeSettings()
     }
 
     function stateFor(surfaceId: string): var {

@@ -1143,7 +1143,7 @@ ContentPage {
                     const action = enabled ? "openOverlayAt" : "openWindowAt"
                     ShellExec.ipc("settings", action, [String(modulesPage.settingsPageIndex)])
                     if (enabled && !GlobalStates.settingsOverlayOpen)
-                        Qt.quit()
+                        GlobalStates.closeSettings()
                 }
                 StyledToolTip {
                     text: Translation.tr("Settings opens over the desktop, so each change shows on the bar, panels and wallpaper as you make it. Off opens it as a window.")

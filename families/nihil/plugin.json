@@ -27,7 +27,7 @@
     "control.scrubber": "style/NSlider.qml",
     "control.segmented": "style/NSegmented.qml",
     "lockSurface": "lock/NihilLockSurface.qml",
-    "settingsApp": "settings/NihilSettingsApp.qml",
+    "settingsWindow": "settings/NihilSettingsWindow.qml",
     "settingsHost": "settings/NihilSettingsHost.qml",
     "editStage": "edit/NihilEditStage.qml",
     "widgetLook": "widgets/NihilWidgetLook.qml",

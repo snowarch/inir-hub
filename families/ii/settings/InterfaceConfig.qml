@@ -72,7 +72,7 @@ ContentPage {
     }
 
     function openFloatingTools(): void {
-        GlobalStates.settingsOverlayOpen = false
+        GlobalStates.closeSettings()
         GlobalStates.overlayOpen = true
     }
 

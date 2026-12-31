@@ -46,7 +46,7 @@ HubConfig 1.0 HubConfig.qml
 InterfaceConfig 1.0 InterfaceConfig.qml
 IrisConfig 1.0 IrisConfig.qml
 MascotConfig 1.0 MascotConfig.qml
-MaterialSettingsApp 1.0 MaterialSettingsApp.qml
+MaterialSettingsWindow 1.0 MaterialSettingsWindow.qml
 ModulesConfig 1.0 ModulesConfig.qml
 MonitorVisibilityConfig 1.0 MonitorVisibilityConfig.qml
 NiriConfig 1.0 NiriConfig.qml

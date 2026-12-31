@@ -213,7 +213,7 @@ Scope {
                     focus: true
                     active: root.settingsOpen
                     onCloseRequested: GlobalStates.settingsOverlayOpen = false
-                    onWindowRequested: page => CF.ShellExec.ipc("settings", "openWindowAt", [String(page)])
+                    onWindowRequested: page => GlobalStates.moveSettings(false, page)
                     onCurrentPageChanged: GlobalStates.settingsOverlayCurrentPage = chrome.currentPage
                     Component.onCompleted: {
                         root.chrome = chrome

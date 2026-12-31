@@ -54,7 +54,7 @@
     "widget.sizeGrip": "edit/MaterialSizeGrip.qml",
     "widgetLook": "widgets/MaterialWidgetLook.qml",
     "widgetPlate": "widgets/MaterialWidgetPlate.qml",
-    "settingsApp": "settings/MaterialSettingsApp.qml",
+    "settingsWindow": "settings/MaterialSettingsWindow.qml",
     "settingsHost": "settings/SettingsHost.qml",
     "config": "MaterialConfigSchema.qml",
     "layout": "MaterialLayout.qml",

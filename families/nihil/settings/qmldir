@@ -1,5 +1,5 @@
 module qs.modules.nihil.settings
-NihilSettingsApp 1.0 NihilSettingsApp.qml
+NihilSettingsWindow 1.0 NihilSettingsWindow.qml
 OptionsPage 1.0 OptionsPage.qml
 SettingRow 1.0 SettingRow.qml
 RowSheet 1.0 RowSheet.qml

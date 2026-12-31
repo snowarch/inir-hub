@@ -1,18 +1,12 @@
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import QtQuick.Window
-import Quickshell
 import qs.services
 import qs.modules.common
-import qs.modules.common.functions as CF
 import qs.modules.waffle.looks
 import qs.modules.waffle.settings
 
-ApplicationWindow {
+SettingsWindow {
     id: root
-    
-    property bool uiReady: Config.ready
+
     property string pendingStartSection: ""
     
     property var pages: [
@@ -269,12 +263,10 @@ ApplicationWindow {
 
     onCurrentPageChanged: root._persistCurrentPage()
     
-    visible: true
-    onClosing: Qt.quit()
     title: "Settings — iNiR"
 
     function tryOpenPendingSection(): void {
-        if (!root.pendingStartSection || !root.uiReady)
+        if (!root.pendingStartSection)
             return
 
         const targetLabel = root.pendingStartSection
@@ -287,111 +279,39 @@ ApplicationWindow {
         })
     }
     
-    Component.onCompleted: {
-        Quickshell.watchFiles = false
-        Config.readWriteDelay = 0
-        const startEnv = Quickshell.env("QS_SETTINGS_PAGE") ?? "";
-        const startPage = parseInt(startEnv);
-        if (!isNaN(startPage)) root._requestedStartPage = startPage;
-        else if (startEnv.length > 0) root._requestedStartPage = root.pages.findIndex(page => page.key === startEnv);
-
-        const startSection = Quickshell.env("QS_SETTINGS_SECTION");
-        if (startSection)
-            root.pendingStartSection = startSection;
-
-        root.initializeNavigation()
+    // Before the pages are up, where to start; afterwards, a page to open.
+    onAsked: (page, section) => {
+        const number = parseInt(page)
+        const index = !isNaN(number) ? number : root.pages.findIndex(entry => entry.key === page)
+        root.pendingStartSection = section
+        if (!root._navigationInitialized) { root._requestedStartPage = index; return }
+        if (index >= 0) settingsContent.openPage(index)
+        root.tryOpenPendingSection()
     }
-
+    Component.onCompleted: root.initializeNavigation()
     Connections {
         target: Persistent
         function onReadyChanged() { root.initializeNavigation() }
     }
 
-    Connections {
-        target: Hub
-        ignoreUnknownSignals: true
-        function onNavigationRequested(): void {
-            const index = root.pages.findIndex(page => page.key === "hub")
-            root._requestedStartPage = index
-            if (root._navigationInitialized)
-                settingsContent.openPage(index)
-        }
-    }
-    
-    Connections {
-        target: Config
-        function onReadyChanged() {
-            if (Config.ready) ThemeService.applyCurrentTheme()
-            root.tryOpenPendingSection()
-        }
-    }
-    
     minimumWidth: 700
     minimumHeight: 450
     width: 1280
     height: 820
-    color: root.uiReady ? Looks.settings.canvas : "transparent"
-    
-    Item {
-        anchors.fill: parent
-        visible: !root.uiReady
-        
-        ColumnLayout {
-            anchors.centerIn: parent
-            spacing: 16
-            
-            FluentIcon {
-                Layout.alignment: Qt.AlignHCenter
-                icon: "settings"
-                implicitSize: 32
-                color: Looks.colors.accent
-                opacity: loadingPulse.running ? 1 : 0.6
-                
-                SequentialAnimation on opacity {
-                    id: loadingPulse
-                    running: !root.uiReady
-                    loops: Animation.Infinite
-                    NumberAnimation { to: 0.3; duration: 800; easing.type: Easing.InOutQuad }
-                    NumberAnimation { to: 0.9; duration: 800; easing.type: Easing.InOutQuad }
-                }
-                
-                RotationAnimation on rotation {
-                    running: !root.uiReady
-                    from: 0; to: 360
-                    duration: 3000
-                    loops: Animation.Infinite
-                }
-            }
-            
-            WText {
-                Layout.alignment: Qt.AlignHCenter
-                text: Translation.tr("Loading...")
-                font.pixelSize: Looks.settings.body
-                color: Looks.colors.subfg
-            }
-        }
-    }
+    color: Looks.settings.canvas
     
     WSettingsContent {
         id: settingsContent
         anchors.fill: parent
-        visible: root.uiReady
-        opacity: visible ? 1 : 0
-        
         pages: root.pages
         categories: root.categories
         currentPage: root.currentPage
-        loadEnabled: root.uiReady && root._navigationInitialized
+        loadEnabled: root._navigationInitialized
         onCurrentPageChanged: {
             if (navigationReady && root.currentPage !== currentPage)
                 root.currentPage = currentPage
         }
         onCloseRequested: root.close()
-        Component.onCompleted: root.tryOpenPendingSection()
-        
-        Behavior on opacity {
-            NumberAnimation { duration: 150; easing.type: Easing.OutQuad }
-        }
     }
     
     Shortcut {

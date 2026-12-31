@@ -11,7 +11,7 @@ import "Options.js" as Options
 import "root:modules/common/functions/Find.js" as Find
 
 // Settings as a program of the terminal: the pages down the side, one list of rows, and a line at the foot that explains
-// the row in hand. The same view is its own window (AnsiSettingsApp) and the one over the desktop (AnsiSettingsHost).
+// the row in hand. The same view is its own window (AnsiSettingsWindow) and the one over the desktop (AnsiSettingsHost).
 FocusScope {
     id: root
 

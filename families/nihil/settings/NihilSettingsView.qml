@@ -18,7 +18,7 @@ import "../state/NihilProfiles.js" as Profiles
 
 // NiHiL's Settings, built like the dashboard: the search and the pages down the side, the page beside them, all on one
 // sheet: rows and what is chosen are told apart by light and hairlines, never by boxes.
-// Every row comes from NihilOptions.js. The same view is its own window (NihilSettingsApp) and the overlay over the
+// Every row comes from NihilOptions.js. The same view is its own window (NihilSettingsWindow) and the overlay over the
 // desktop (NihilSettingsHost); `windowed` tells which, and the head's buttons ask the holder to switch or close.
 Item {
     id: root

@@ -25,7 +25,7 @@
     "control.segmented": "looks/LSegmented.qml",
     "regionToolbar": "regionSelector/WOptionsToolbar.qml",
     "familyTransition": "WaffleFamilyTransition.qml",
-    "settingsApp": "settings/WaffleSettingsApp.qml",
+    "settingsWindow": "settings/WaffleSettingsWindow.qml",
     "config": "WaffleConfigSchema.qml",
     "layout": "WaffleLayout.qml",
     "welcome": "welcome/WaffleWelcome.qml",

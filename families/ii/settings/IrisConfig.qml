@@ -591,7 +591,7 @@ ContentPage {
                                 enabled: root.familyActive && (sideSection.options.enable ?? true)
                                 text: Translation.tr("Open and customize")
                                 onClicked: {
-                                    GlobalStates.settingsOverlayOpen = false
+                                    GlobalStates.closeSettings()
                                     if (sideSection.modelData === "left") GlobalStates.openSidebarLeft("")
                                     else GlobalStates.openSidebarRight("")
                                 }

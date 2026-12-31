@@ -61,7 +61,7 @@ function system(path, label, kind, fallback, more) {
     return row
 }
 
-// One thing to do instead of a value: `act` names it for Settings (see NihilSettingsApp.act).
+// One thing to do instead of a value: `act` names it for Settings (see NihilSettingsWindow.act).
 function action(act, label, note, button) {
     return { type: "action", act: act, label: label, note: note || "", button: button }
 }

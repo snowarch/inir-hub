@@ -46,7 +46,7 @@ ContentPage {
                 materialIcon: "dashboard_customize"
                 mainText: Translation.tr("Edit on screen")
                 onClicked: {
-                    GlobalStates.settingsOverlayOpen = false
+                    GlobalStates.closeSettings()
                     ShellExec.ipc("shellLayout", "open")
                 }
             }
