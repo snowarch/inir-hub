@@ -572,6 +572,12 @@ IrisSearchModel {
                             ? 2 * Math.round(8 * stage.d) + (root.resultLimit + 2) * Math.round(40 * stage.d) : results.contentHeight
                         Layout.fillHeight: true
                         Layout.minimumHeight: Math.min(results.implicitHeight, Math.round(96 * stage.d))
+                        property bool pointing: false
+                        function point(index: int): void {
+                            results.pointing = true
+                            root.selectedIndex = index
+                            results.pointing = false
+                        }
                         function reveal(index: int): void {
                             const target = results.rowMetrics.rows[index]
                             if (!target) return
@@ -595,7 +601,8 @@ IrisSearchModel {
                         }
                         Connections {
                             target: root
-                            function onSelectedIndexChanged(): void { results.reveal(root.selectedIndex) }
+                            // The keys bring their row into view; the pointer only marks the one it is over.
+                            function onSelectedIndexChanged(): void { if (!results.pointing) results.reveal(root.selectedIndex) }
                         }
                         Connections {
                             target: LauncherSearch
@@ -744,8 +751,7 @@ IrisSearchModel {
                                         Accessible.role: Accessible.Button
                                         Accessible.name: String(result.modelData?.name ?? "")
                                         onPositionChanged: event => {
-                                            if (root.armPointerSelection(row, event) && !result.selected)
-                                                root.selectedIndex = result.resultIndex
+                                            if (root.armPointerSelection(row, event) && !result.selected) results.point(result.resultIndex)
                                         }
                                         onClicked: {
                                             root.pointerSelectionArmed = true

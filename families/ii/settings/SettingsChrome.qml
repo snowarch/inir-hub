@@ -1159,7 +1159,7 @@ Item {
                     currentIndex: root.selectedResult
                     boundsBehavior: Flickable.StopAtBounds
                     ScrollBar.vertical: StyledScrollBar {}
-                    onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
+                    ListCursor { id: cursor; view: resultsList; duration: Appearance.animationsEnabled ? 100 : 0 }
 
                     delegate: RippleButton {
                         id: result
@@ -1179,7 +1179,7 @@ Item {
                         colBackgroundToggledHover: Appearance.colors.colSecondaryContainer
                         colRipple: SettingsMaterialPreset.tilePressColor
                         onClicked: root.openSearchResult(result.modelData)
-                        onHoveredChanged: if (hovered) root.selectedResult = result.index
+                        onHoveredChanged: if (hovered) cursor.point(() => root.selectedResult = result.index)
 
                         contentItem: RowLayout {
                             spacing: 16

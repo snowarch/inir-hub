@@ -26,7 +26,7 @@ THand {
     width: root.list?.width ?? 0
     height: Tui.ch
     acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-    onMoved: root.list.currentIndex = root.index
+    onMoved: root.list.pointAt ? root.list.pointAt(root.index) : root.list.currentIndex = root.index
     onClicked: mouse => {
         root.list.currentIndex = root.index
         if (mouse.button === Qt.MiddleButton) root.list.middle(root.index)

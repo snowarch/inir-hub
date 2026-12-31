@@ -37,7 +37,10 @@ ListView {
     keyNavigationEnabled: false
     pixelAligned: true
     currentIndex: 0
-    onCurrentIndexChanged: root.positionViewAtIndex(root.currentIndex, ListView.Contain)
+    // The keys bring their row into view; the pointer only marks the one it is over.
+    property bool pointing: false
+    function pointAt(at: int): void { root.pointing = true; root.currentIndex = at; root.pointing = false }
+    onCurrentIndexChanged: if (!root.pointing) root.positionViewAtIndex(root.currentIndex, ListView.Contain)
     onHeightChanged: { root.positionViewAtBeginning(); root.positionViewAtIndex(root.currentIndex, ListView.Contain) }
     onCountChanged: if (root.currentIndex >= root.count) root.currentIndex = Math.max(0, root.count - 1)
     function step(by: int): void {

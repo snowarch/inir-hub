@@ -34,12 +34,11 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         bottomMargin: Math.round(40 * root.d)
         currentIndex: root.search.selectedIndex
-        highlightFollowsCurrentItem: false
         keyNavigationEnabled: false
         cacheBuffer: Math.round(200 * root.d)
         IrisScrollFeel {}
+        ListCursor { id: cursor; view: list; duration: 0 }
         onContentYChanged: if (contentY + height > contentHeight - 160 * root.d) root.search.loadMoreClipboard()
-        onCurrentIndexChanged: list.positionViewAtIndex(list.currentIndex, ListView.Contain)
         model: ScriptModel { objectProp: "rowKey"; values: root.live ? root.search.keyedResults : [] }
         delegate: Item {
             id: cell
@@ -78,6 +77,7 @@ Item {
                 lead: cell.lead
                 chosen: root.search.selectedIndex === cell.at
                 onTaken: root.take(cell.at)
+                onPointed: cursor.point(() => root.search.selectedIndex = cell.at)
                 onDropped: { Cliphist.deleteEntry(String(cell.modelData.rawValue ?? "")); root.search.selectedIndex = Math.max(0, Math.min(root.search.selectedIndex, root.search.visibleResults.length - 2)) }
             }
         }

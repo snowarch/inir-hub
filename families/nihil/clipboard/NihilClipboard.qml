@@ -6,6 +6,7 @@ import qs
 import qs.services
 import qs.services.deferred
 import qs.modules.common
+import qs.modules.common.widgets
 import qs.modules.nihil.style
 import qs.modules.nihil.state
 
@@ -136,8 +137,7 @@ FocusScope {
                 spacing: NihilStyle.s(2)
                 boundsBehavior: Flickable.StopAtBounds
                 model: root.rows
-                highlightFollowsCurrentItem: false
-                onCurrentIndexChanged: list.positionViewAtIndex(list.currentIndex, ListView.Contain)
+                ListCursor { id: cursor; view: list; duration: 0 }
 
                 delegate: ClipRow {
                     id: clip
@@ -147,7 +147,7 @@ FocusScope {
                     row: clip.modelData
                     marked: list.currentIndex === clip.index
                     onUsed: root.use(clip.modelData)
-                    onContainsMouseChanged: if (clip.containsMouse) list.currentIndex = clip.index
+                    onContainsMouseChanged: if (clip.containsMouse) cursor.point(() => list.currentIndex = clip.index)
                 }
             }
 

@@ -534,6 +534,7 @@ Item {
             currentIndex: -1
             boundsBehavior: Flickable.StopAtBounds
             ScrollBar.vertical: WScrollBar {}
+            ListCursor { id: cursor; view: searchResultsList; duration: Looks.transition.enabled ? 100 : 0 }
 
             delegate: Rectangle {
                 id: resultDelegate
@@ -555,7 +556,7 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onEntered: searchResultsList.currentIndex = resultDelegate.index
+                    onPositionChanged: if (!resultDelegate.current) cursor.point(() => searchResultsList.currentIndex = resultDelegate.index)
                     onClicked: root.openSearchResult(resultDelegate.modelData)
                 }
                 RowLayout {

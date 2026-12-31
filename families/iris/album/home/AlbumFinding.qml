@@ -21,6 +21,7 @@ Item {
     readonly property bool clipImage: root.clip && Cliphist.entryIsImage(String(root.entry?.rawValue ?? ""))
     readonly property bool sum: root.entry?.type === Translation.tr("Math")
     readonly property bool switches: typeof root.entry?.isOn === "function"
+    signal pointed()
     signal taken()
     signal dropped()
 
@@ -105,7 +106,7 @@ Item {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         // A row that slid under a still pointer is not a choice.
-        onPositionChanged: event => { if (root.search.armPointerSelection(hand, event)) root.search.selectedIndex = root.entry.resultIndex }
+        onPositionChanged: event => { if (root.search.armPointerSelection(hand, event)) root.pointed() }
         onClicked: root.taken()
     }
     Row {

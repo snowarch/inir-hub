@@ -310,14 +310,12 @@ Item {
                             Keys.onUpPressed: event => {
                                 if (clipboardList.currentIndex > 0) {
                                     clipboardList.currentIndex--
-                                    clipboardList.positionViewAtIndex(clipboardList.currentIndex, ListView.Contain)
                                 }
                                 event.accepted = true
                             }
                             Keys.onDownPressed: event => {
                                 if (clipboardList.currentIndex < clipboardList.count - 1) {
                                     clipboardList.currentIndex++
-                                    clipboardList.positionViewAtIndex(clipboardList.currentIndex, ListView.Contain)
                                 }
                                 event.accepted = true
                             }
@@ -365,12 +363,16 @@ Item {
                     anchors.margins: Lattice.space5
                     clip: true
                     spacing: Lattice.space3
-                    highlightMoveDuration: Lattice.quick
                     currentIndex: 0
+                    ListCursor { id: cursor; view: clipboardList; duration: Lattice.quick }
 
                     model: filteredClipboardModel
 
                     highlight: Rectangle {
+                        y: clipboardList.currentItem?.y ?? 0
+                        width: clipboardList.width
+                        height: clipboardList.currentItem?.height ?? 0
+                        Behavior on y { NumberAnimation { duration: Lattice.quick; easing.type: Easing.OutCubic } }
                         color: "transparent"
                         radius: Lattice.radiusControl
                         border.width: 2
@@ -407,7 +409,7 @@ Item {
                         }
 
                         onHoveredChanged: {
-                            if (hovered) clipboardList.currentIndex = index
+                            if (hovered) cursor.point(() => clipboardList.currentIndex = index)
                         }
                     }
 
