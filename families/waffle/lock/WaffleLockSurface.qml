@@ -35,6 +35,7 @@ MouseArea {
     // Windows 11 Lock Screen Design Tokens (from Looks.qml)
     // the lock always sits on a photo under a veil: white reads on every wallpaper in light and dark
     readonly property color textColor: "#FFFFFF"
+    readonly property WaffleLockColors tones: WaffleLockColors {}
     readonly property color textShadowColor: Looks.colors.shadow
     readonly property real clockFontSize: Lattice.s(120)
     readonly property real dateFontSize: Lattice.s(26)
@@ -57,7 +58,7 @@ MouseArea {
     }
     
     // Smoke material (Windows 11 - dimming overlay)
-    readonly property color smokeColor: ColorUtils.transparentize(Looks.colors.bg0Opaque, 0.5)
+    readonly property color smokeColor: ColorUtils.transparentize(root.tones.bg0Opaque, 0.5)
     
     // Media player reference
     readonly property MprisPlayer activePlayer: MprisController.activePlayer
@@ -65,7 +66,7 @@ MouseArea {
     // Safe fallback background color (prevents issues on errors)
     Rectangle {
         anchors.fill: parent
-        color: Looks.colors.bg0
+        color: root.tones.bg0
         z: -1
     }
 
@@ -229,15 +230,10 @@ MouseArea {
         }
     }
 
-    // A soft veil under the white text: it stays readable on a pale wallpaper, dimmed or not
-    Rectangle {
+    WaffleLockVeil {
         anchors.fill: parent
         z: 0
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.24) }
-            GradientStop { position: 0.45; color: Qt.rgba(0, 0, 0, 0.14) }
-            GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.34) }
-        }
+        wallpaper: root._wallpaperPath
     }
 
     // ===== LOCK VIEW (Clock) =====
@@ -380,7 +376,7 @@ MouseArea {
                         iconSize: 16
                         color: {
                             const pct = UPower.displayDevice?.percentage ?? 0
-                            return pct <= 15 ? Looks.colors.danger : root.textColor
+                            return pct <= 15 ? root.tones.danger : root.textColor
                         }
 
                         layer.enabled: root.effectsSafe
@@ -617,7 +613,7 @@ MouseArea {
                             visible: Weather.showVisibleCity
                             font.pixelSize: Looks.font.pixelSize.small
                             font.family: Looks.font.family.ui
-                            color: Looks.colors.subfg
+                            color: root.tones.subfg
                             layer.enabled: root.effectsSafe
                             layer.effect: DropShadow {
                                 horizontalOffset: 0
@@ -653,8 +649,8 @@ MouseArea {
                         NumberAnimation { duration: Looks.transition.duration.medium; easing.type: Easing.OutCubic }
                     }
                     radius: Looks.radius.xLarge
-                    color: ColorUtils.transparentize(Looks.colors.bg1Base, 0.15)
-                    border.color: ColorUtils.transparentize(Looks.colors.bg1Border, 0.5)
+                    color: ColorUtils.transparentize(root.tones.bg1Base, 0.15)
+                    border.color: ColorUtils.transparentize(root.tones.bg1Border, 0.5)
                     border.width: 1
                     
                     readonly property MprisPlayer player: root.activePlayer
@@ -681,7 +677,7 @@ MouseArea {
                         activeScale: 1.12
                         falloff: 3
                         activeColor: root.textColor
-                        textColor: Looks.colors.subfg
+                        textColor: root.tones.subfg
                         indicatorColor: Looks.colors.accent
                     }
 
@@ -707,7 +703,7 @@ MouseArea {
                             Layout.preferredHeight: 48
                             Layout.alignment: Qt.AlignVCenter
                             radius: Looks.radius.medium
-                            color: Looks.colors.bg2Base
+                            color: root.tones.bg2Base
                             
                             layer.enabled: root.effectsSafe
                             layer.effect: DropShadow {
@@ -732,7 +728,7 @@ MouseArea {
                                 anchors.centerIn: parent
                                 icon: "music-note-2"
                                 implicitSize: 24
-                                color: Looks.colors.subfg
+                                color: root.tones.subfg
                                 visible: !MediaArtwork.ready || !mediaArtImage.painted
                             }
                         }
@@ -758,7 +754,7 @@ MouseArea {
                                 text: MprisController.artistOf(mediaWidget.player) ?? ""
                                 font.pixelSize: Looks.font.pixelSize.normal
                                 font.family: Looks.font.family.ui
-                                color: Looks.colors.subfg
+                                color: root.tones.subfg
                                 elide: Text.ElideRight
                                 visible: text.length > 0
                             }
@@ -871,9 +867,9 @@ MouseArea {
                                 height: wGroupContent.implicitHeight + 14
                                 radius: Looks.radius.large
                                 color: wGroupMouse.containsMouse
-                                    ? ColorUtils.transparentize(Looks.colors.bg1Hover, 0.06)
-                                    : ColorUtils.transparentize(Looks.colors.bg1Base, 0.06)
-                                border.color: ColorUtils.transparentize(Looks.colors.bg1Border, 0.5)
+                                    ? ColorUtils.transparentize(root.tones.bg1Hover, 0.06)
+                                    : ColorUtils.transparentize(root.tones.bg1Base, 0.06)
+                                border.color: ColorUtils.transparentize(root.tones.bg1Border, 0.5)
                                 border.width: 1
 
                                 Behavior on color {
@@ -988,7 +984,7 @@ MouseArea {
                                                 font.pixelSize: Looks.font.pixelSize.tiny
                                                 font.weight: Looks.font.weight.regular
                                                 font.family: Looks.font.family.ui
-                                                color: Looks.colors.subfg
+                                                color: root.tones.subfg
                                                 elide: Text.ElideRight
                                                 visible: text.length > 0
                                             }
@@ -998,7 +994,7 @@ MouseArea {
                                                 visible: wGroupDelegate.groupCount > 1
                                                 icon: wGroupDelegate.expanded ? "chevron-up" : "chevron-down"
                                                 implicitSize: 12
-                                                color: Looks.colors.subfg
+                                                color: root.tones.subfg
                                             }
                                         }
 
@@ -1021,7 +1017,7 @@ MouseArea {
                                             text: wGroupDelegate.latestNotif?.body ?? ""
                                             font.pixelSize: Looks.font.pixelSize.tiny
                                             font.family: Looks.font.family.ui
-                                            color: Looks.colors.subfg
+                                            color: root.tones.subfg
                                             elide: Text.ElideRight
                                             maximumLineCount: 2
                                             wrapMode: Text.WordWrap
@@ -1047,8 +1043,8 @@ MouseArea {
                                         width: parent.width
                                         height: wExpandedContent.implicitHeight + 10
                                         radius: Looks.radius.medium
-                                        color: ColorUtils.transparentize(Looks.colors.bg1Base, 0.1)
-                                        border.color: ColorUtils.transparentize(Looks.colors.bg1Border, 0.6)
+                                        color: ColorUtils.transparentize(root.tones.bg1Base, 0.1)
+                                        border.color: ColorUtils.transparentize(root.tones.bg1Border, 0.6)
                                         border.width: 1
 
                                         RowLayout {
@@ -1094,7 +1090,7 @@ MouseArea {
                                                     text: wExpandedCard.modelData?.body ?? ""
                                                     font.pixelSize: Looks.font.pixelSize.tiny
                                                     font.family: Looks.font.family.ui
-                                                    color: Looks.colors.subfg
+                                                    color: root.tones.subfg
                                                     elide: Text.ElideRight
                                                     maximumLineCount: 2
                                                     wrapMode: Text.WordWrap
@@ -1115,7 +1111,7 @@ MouseArea {
                     text: "+" + (Notifications.appNameList.length - waffleLockNotificationsLoader.lockNotifMaxCount) + " " + Translation.tr("more")
                     font.pixelSize: Looks.font.pixelSize.tiny
                     font.family: Looks.font.family.ui
-                    color: Looks.colors.subfg
+                    color: root.tones.subfg
 
                     layer.enabled: root.effectsSafe
                     layer.effect: DropShadow {
@@ -1139,8 +1135,8 @@ MouseArea {
             width: hintText.implicitWidth + 32
             height: 36
             radius: height / 2
-            color: ColorUtils.transparentize(Looks.colors.bg1Base, 0.2)
-            border.color: Looks.colors.bg1Border
+            color: ColorUtils.transparentize(root.tones.bg1Base, 0.2)
+            border.color: root.tones.bg1Border
             border.width: 1
             opacity: root.showHintText ? hintOpacity : 0
             
@@ -1341,8 +1337,8 @@ MouseArea {
                 radius: Looks.radius.medium
                 
                 // Acrylic-like background (frosted glass effect)
-                color: Looks.colors.inputBg
-                border.color: passwordField.activeFocus ? Looks.colors.accent : Looks.colors.accentUnfocused
+                color: root.tones.inputBg
+                border.color: passwordField.activeFocus ? Looks.colors.accent : root.tones.accentUnfocused
                 border.width: passwordField.activeFocus ? 2 : 1
                 
                 Behavior on border.color {
@@ -1381,7 +1377,7 @@ MouseArea {
                         sourceComponent: FluentIcon {
                             icon: "fingerprint"
                             implicitSize: 20
-                            color: Looks.colors.subfg
+                            color: root.tones.subfg
                         }
                     }
                     
@@ -1412,7 +1408,7 @@ MouseArea {
                             verticalAlignment: Text.AlignVCenter
                             text: passwordField.placeholder
                             font: passwordField.font
-                            color: GlobalStates.screenUnlockFailed ? Looks.colors.danger : Looks.colors.subfg
+                            color: GlobalStates.screenUnlockFailed ? root.tones.danger : root.tones.subfg
                             visible: passwordField.text.length === 0 && !passwordField.inputMethodComposing
                             
                             layer.enabled: root.effectsSafe
@@ -1524,7 +1520,7 @@ MouseArea {
                     text: Translation.tr("Touch sensor to unlock")
                     font.pixelSize: Looks.font.pixelSize.small
                     font.family: Looks.font.family.ui
-                    color: Looks.colors.subfg
+                    color: root.tones.subfg
                     
                     layer.enabled: root.effectsSafe
                     layer.effect: DropShadow {
@@ -1627,7 +1623,7 @@ MouseArea {
                         icon: Battery.isCharging ? "battery-charging" : "battery-full"
                         implicitSize: 20
                         color: (Battery.isLow && !Battery.isCharging) 
-                            ? Looks.colors.danger 
+                            ? root.tones.danger
                             : root.textColor
                         
                         layer.enabled: root.effectsSafe
@@ -1646,7 +1642,7 @@ MouseArea {
                         font.pixelSize: Looks.font.pixelSize.normal
                         font.family: Looks.font.family.ui
                         color: (Battery.isLow && !Battery.isCharging) 
-                            ? Looks.colors.danger 
+                            ? root.tones.danger
                             : root.textColor
                         
                         layer.enabled: root.effectsSafe
@@ -1726,8 +1722,8 @@ MouseArea {
         width: Math.min(parent.width * 0.6, 640)
 
         // Waffle theme overrides
-        themeBgColor: ColorUtils.transparentize(Looks.colors.bg1Base, 0.15)
-        themeKeySurfaceColor: ColorUtils.transparentize(Looks.colors.bg2Base, 0.3)
+        themeBgColor: ColorUtils.transparentize(root.tones.bg1Base, 0.15)
+        themeKeySurfaceColor: ColorUtils.transparentize(root.tones.bg2Base, 0.3)
         themeTextColor: root.textColor
         themeSubtextColor: ColorUtils.transparentize(root.textColor, 0.4)
         themeAccentColor: Looks.colors.accent
@@ -1929,12 +1925,12 @@ MouseArea {
         // Acrylic-like button background
         color: {
             if (lockBtn.toggled) return Looks.colors.accent
-            if (lockBtnMouse.pressed) return Looks.colors.bg1Active
-            if (lockBtnMouse.containsMouse) return Looks.colors.bg1Hover
-            return Looks.colors.bg1Base
+            if (lockBtnMouse.pressed) return root.tones.bg1Active
+            if (lockBtnMouse.containsMouse) return root.tones.bg1Hover
+            return root.tones.bg1Base
         }
         
-        border.color: Looks.colors.bg1Border
+        border.color: root.tones.bg1Border
         border.width: 1
         
         Behavior on color {
@@ -1980,9 +1976,9 @@ MouseArea {
                 if (mediaBtnMouse.containsMouse) return Looks.colors.accentHover
                 return Looks.colors.accent
             } else {
-                if (mediaBtnMouse.pressed) return Looks.colors.bg2Active
-                if (mediaBtnMouse.containsMouse) return Looks.colors.bg2Hover
-                return Looks.colors.bg2Base
+                if (mediaBtnMouse.pressed) return root.tones.bg2Active
+                if (mediaBtnMouse.containsMouse) return root.tones.bg2Hover
+                return root.tones.bg2Base
             }
         }
         

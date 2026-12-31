@@ -1,4 +1,6 @@
 module qs.modules.waffle.lock
 
+WaffleLockColors 1.0 WaffleLockColors.qml
 WaffleLockSurface 1.0 WaffleLockSurface.qml
 WaffleLockSurfaceSafe 1.0 WaffleLockSurfaceSafe.qml
+WaffleLockVeil 1.0 WaffleLockVeil.qml

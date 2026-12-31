@@ -74,6 +74,18 @@ Item {
     readonly property real colourLeft: Math.max(0, Math.min(1, Number(root.scene?.saturation ?? 15) / 100))
     readonly property real scrimStrength: Math.max(0, Math.min(2, Number(root.scene?.scrimStrength ?? 100) / 100))
     readonly property string scrimStyle: String(root.scene?.scrim ?? "gradient")
+    // How much black each third of this wallpaper needs under the white words (the blur moves the picture a little, so
+    // it asks for more than 4.5). A dark one needs none and keeps the washes as designed.
+    function washFor(from: real, to: real): real {
+        if (!root.painted) return 0
+        const seen = Lume.readFrom(WallpaperLuma.imagePath(root.wallpaperPath), root.screenName,
+            root.width * 0.2, root.height * from, root.width * 0.6, root.height * (to - from))
+        return seen ? Lume.veil(seen.level * (1 - root.dim), seen.spread, 0.5, "black", "white", 5, 0, 0.75, undefined)
+            * Math.min(1, root.scrimStrength) : 0
+    }
+    readonly property real washTop: root.washFor(0, 0.33)
+    readonly property real washMiddle: root.washFor(0.33, 0.66)
+    readonly property real washFoot: root.washFor(0.66, 1)
     readonly property bool painted: root.source !== "colour"
     readonly property int driftMs: Math.max(4000, Math.round(Number(root.scene?.driftTime ?? 40) * 1000))
     readonly property bool blurEnabled: root.painted && root.blur > 0.01
@@ -274,15 +286,16 @@ Item {
             anchors.fill: parent
             visible: root.scrimStyle === "gradient"
             gradient: Gradient {
-                GradientStop { position: 0; color: Qt.rgba(0, 0, 0, 0.28 * root.scrimStrength) } // iris-literal: wallpaper legibility wash
-                GradientStop { position: 0.45; color: Qt.rgba(0, 0, 0, 0.12 * root.scrimStrength) } // iris-literal: wallpaper legibility wash
-                GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.42 * root.scrimStrength) } // iris-literal: wallpaper legibility wash
+                GradientStop { position: 0; color: Qt.rgba(0, 0, 0, Math.max(0.28 * root.scrimStrength, root.washTop)) } // iris-literal: wallpaper legibility wash
+                GradientStop { position: 0.3; color: Qt.rgba(0, 0, 0, Math.max(0.173 * root.scrimStrength, root.washTop)) } // iris-literal: on the line between its neighbours
+                GradientStop { position: 0.45; color: Qt.rgba(0, 0, 0, Math.max(0.12 * root.scrimStrength, root.washMiddle)) } // iris-literal: wallpaper legibility wash
+                GradientStop { position: 1; color: Qt.rgba(0, 0, 0, Math.max(0.42 * root.scrimStrength, root.washFoot)) } // iris-literal: wallpaper legibility wash
             }
         }
         Rectangle {
             anchors.fill: parent
             visible: root.scrimStyle === "flat"
-            color: Qt.rgba(0, 0, 0, 0.32 * root.scrimStrength) // iris-literal: wallpaper legibility wash
+            color: Qt.rgba(0, 0, 0, Math.max(0.32 * root.scrimStrength, root.washTop, root.washMiddle, root.washFoot)) // iris-literal: wallpaper legibility wash
         }
         // Rectangle only takes a linear gradient, so the vignette is a Shape.
         Loader {
@@ -352,6 +365,17 @@ Item {
             blurMax: 64
             // The plates keep the scene's colour left, a little more vivid, never a coloured window into a grey scene.
             saturation: (root.colourLeft - 1) * root.presence + 0.35 * root.colourLeft
+        }
+        // The words on a plate are white too: the glass darkens with the scene it is cut from.
+        Rectangle {
+            anchors.fill: parent
+            opacity: root.presence
+            gradient: Gradient {
+                GradientStop { position: 0; color: Qt.rgba(0, 0, 0, root.washTop) } // iris-literal: wallpaper legibility wash
+                GradientStop { position: 0.3; color: Qt.rgba(0, 0, 0, root.washTop) } // iris-literal: wallpaper legibility wash
+                GradientStop { position: 0.45; color: Qt.rgba(0, 0, 0, root.washMiddle) } // iris-literal: wallpaper legibility wash
+                GradientStop { position: 1; color: Qt.rgba(0, 0, 0, root.washFoot) } // iris-literal: wallpaper legibility wash
+            }
         }
     }
 
