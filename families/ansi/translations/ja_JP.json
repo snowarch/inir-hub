@@ -75,8 +75,6 @@
   "End %1?": "%1 を終了しますか?",
   "End process": "プロセスを終了",
   "Enter writes, Delete removes. A command has its own colours, and stays open if it never ends.": "Enter で入力、Delete で削除。コマンドは自分の色を持ち、終わらない場合は開いたままです。",
-  "Enter your password to restart": "再起動するにはパスワードを入力",
-  "Enter your password to shut down": "電源を切るにはパスワードを入力",
   "Every font of one width on this computer": "このコンピューターの等幅フォントすべて",
   "Every option is as ANSi came": "すべて ANSi の初期設定のままです",
   "Everything grows with it: the whole desktop is measured in letters": "すべてが一緒に大きくなります。デスクトップ全体が文字単位です",

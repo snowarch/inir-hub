@@ -228,7 +228,7 @@ MouseArea {
             onTextChanged: root.context.currentText = text
             Keys.onReturnPressed: root.submit()
             Keys.onEnterPressed: root.submit()
-            Keys.onEscapePressed: root.context.clearText()
+            Keys.onEscapePressed: { root.context.resetTargetAction(); root.context.clearText() }
         }
 
         NText {

@@ -75,8 +75,6 @@
   "End %1?": "إنهاء %1؟",
   "End process": "إنهاء العملية",
   "Enter writes, Delete removes. A command has its own colours, and stays open if it never ends.": "Enter للكتابة وDelete للإزالة. للأمر ألوانه الخاصة، ويبقى مفتوحًا إن لم ينتهِ.",
-  "Enter your password to restart": "أدخل كلمة المرور لإعادة التشغيل",
-  "Enter your password to shut down": "أدخل كلمة المرور لإيقاف التشغيل",
   "Every font of one width on this computer": "كل الخطوط ثابتة العرض على هذا الحاسوب",
   "Every option is as ANSi came": "كل الخيارات كما جاء ANSi",
   "Everything grows with it: the whole desktop is measured in letters": "كل شيء يكبر معه: سطح المكتب كله يُقاس بالأحرف",

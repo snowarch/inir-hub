@@ -75,8 +75,6 @@
   "End %1?": "结束 %1？",
   "End process": "结束进程",
   "Enter writes, Delete removes. A command has its own colours, and stays open if it never ends.": "Enter 编辑，Delete 移除。命令有自己的颜色，若不结束则一直保持打开。",
-  "Enter your password to restart": "输入密码以重启",
-  "Enter your password to shut down": "输入密码以关机",
   "Every font of one width on this computer": "此电脑上的所有等宽字体",
   "Every option is as ANSi came": "所有选项都是 ANSi 的初始值",
   "Everything grows with it: the whole desktop is measured in letters": "一切随之变大：整个桌面以字母为单位",

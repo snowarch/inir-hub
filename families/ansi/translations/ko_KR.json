@@ -75,8 +75,6 @@
   "End %1?": "%1을(를) 종료할까요?",
   "End process": "프로세스 종료",
   "Enter writes, Delete removes. A command has its own colours, and stays open if it never ends.": "Enter로 쓰고 Delete로 지웁니다. 명령은 자기 색을 쓰며, 끝나지 않으면 계속 열려 있습니다.",
-  "Enter your password to restart": "다시 시작하려면 비밀번호를 입력하세요",
-  "Enter your password to shut down": "종료하려면 비밀번호를 입력하세요",
   "Every font of one width on this computer": "이 컴퓨터의 모든 고정폭 글꼴",
   "Every option is as ANSi came": "모든 옵션이 ANSi 처음 그대로입니다",
   "Everything grows with it: the whole desktop is measured in letters": "모든 것이 함께 커집니다. 바탕 화면 전체를 글자로 잽니다",
