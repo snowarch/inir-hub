@@ -868,6 +868,8 @@ Item {
             readonly property string userName: SystemInfo.username
             readonly property string hint: root.context.unlockInProgress ? Translation.tr("Unlocking…")
                 : root.context.showFailure ? Voice.wrongPassword(Translation.tr("Incorrect password"))
+                : root.context.targetAction === LockUi.LockContext.ActionEnum.Poweroff ? Translation.tr("Shut Down")
+                : root.context.targetAction === LockUi.LockContext.ActionEnum.Reboot ? Translation.tr("Restart")
                 : root.context.fingerprintsConfigured ? Translation.tr("Touch the fingerprint reader or enter your password")
                 : ""
             function toggleKeyboard(): void { root.oskVisible = !root.oskVisible }

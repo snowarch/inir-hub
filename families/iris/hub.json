@@ -1,7 +1,10 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "2.33.196",
+  "version": "2.33.197",
   "changes": {
+    "2.33.197": [
+      "The Session button on the lock screen opens the power overlay inside the lock surface, so Sleep, Restart and Shut Down work while locked"
+    ],
     "2.33.196": [
       "Dock icons end at their full size when several apps open at once (#124)",
       "Under niri 26.12, typing in niri's overview searches in the launcher",

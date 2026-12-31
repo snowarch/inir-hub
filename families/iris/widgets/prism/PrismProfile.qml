@@ -88,7 +88,9 @@ PrismFolder {
             worded: keys.roomy
             glyph: "lock"
             name: Translation.tr("Lock")
-            onActivated: root.widget.lockScreen()
+            enabled: !GlobalStates.screenLocked
+            opacity: enabled ? 1 : 0.4
+            onActivated: if (!GlobalStates.screenLocked) root.widget.lockScreen()
         }
         FaceAction {
             id: settingsKey
@@ -98,7 +100,9 @@ PrismFolder {
             worded: keys.roomy
             glyph: "settings"
             name: Translation.tr("Settings")
-            onActivated: GlobalStates.openSettings()
+            enabled: !GlobalStates.screenLocked
+            opacity: enabled ? 1 : 0.4
+            onActivated: if (!GlobalStates.screenLocked) GlobalStates.openSettings()
         }
         FaceAction {
             id: sessionKey
