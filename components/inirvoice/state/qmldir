@@ -1,0 +1,5 @@
+singleton VoiceState 1.0 VoiceState.qml
+singleton VoiceStyle 1.0 VoiceStyle.qml
+singleton VoiceCatalog 1.0 VoiceCatalog.qml
+VoiceEngine 1.0 VoiceEngine.qml
+VoiceLibraryWorker 1.0 VoiceLibraryWorker.qml

@@ -1,0 +1,27 @@
+{
+    "id": "inirvoice",
+    "kind": "component",
+    "name": "iNiRVoice",
+    "summary": "Global dictation, voice memos, visual voice routines and neural TTS",
+    "description": "Complete native voice studio for iNiR across all five shell families (Material, iRiS, Waffle, NiHiL, and ANSi): animated bottom-pill global Wayland dictation (wtype/ydotool/clipboard + VAD auto-stop + Bluetooth A2DP-safe mic routing), interactive waveform Voice Memos Studio with auto-transcribe and OGG/MP3/WAV export, Visual Multi-Step Voice Routines Builder (auto-detected installed apps, web/video/background audio, native iNiR DND/Pomodoro/Game Mode/Theme actions), 10-language voice commands, neural TTS (Edge-TTS, Piper, espeak-ng), and hybrid offline Q5 Whisper + Groq/Gemini/OpenAI STT.",
+    "icon": "mic",
+    "preview": "preview.webp",
+    "version": "1.0.0",
+    "author": "LATAR-web",
+    "license": "MIT",
+    "minInir": "3.1.0",
+    "provides": "modules/inirvoice",
+    "parts": {
+        "panel": "Panel.qml"
+    },
+    "choices": {
+        "title": "Shell options",
+        "run": "choices.sh"
+    },
+    "families": [],
+    "permissions": [
+        "process",
+        "files",
+        "network"
+    ]
+}
