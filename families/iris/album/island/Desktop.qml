@@ -257,6 +257,7 @@ Column {
                 else ResourceUsage.releaseKeepAlive(vital)
             }
             Row {
+                id: meters
                 width: parent.width
                 spacing: Math.round(14 * page.d)
                 Repeater {
@@ -270,7 +271,7 @@ Column {
                             : one.modelData === "heat" ? { label: Translation.tr("Heat"), level: ResourceUsage.tempPercentage, value: ResourceUsage.maxTemp + "°", warn: ResourceUsage.tempWarningThreshold / 100 }
                             : { label: Translation.tr("Disk"), level: ResourceUsage.diskUsedPercentage, value: Math.round(ResourceUsage.diskUsedPercentage * 100) + "%", warn: 0.9 }
                         readonly property real level: Math.max(0, Math.min(1, Number(one.reading.level) || 0))
-                        width: (parent.width - 3 * parent.spacing) / 4
+                        width: (meters.width - 3 * meters.spacing) / 4
                         spacing: Math.round(4 * page.d)
                         Accessible.name: one.reading.label + ", " + one.reading.value
                         AlbumWords { width: parent.width; voice: "small"; text: one.reading.label }
