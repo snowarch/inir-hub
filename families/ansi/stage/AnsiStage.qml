@@ -66,8 +66,15 @@ Scope {
                 active: root.held === "launcher"
                 focus: active
                 anchors.fill: parent
-                sourceComponent: Launcher { open: window.asked && root.view === "launcher"; top0: window.roomTop; bottom0: window.roomBottom; onFinished: AnsiState.close() }
-                onLoaded: item.forceActiveFocus()
+                // By file: the launcher and the gallery compile when they first open, not before the first frame.
+                source: Qt.resolvedUrl("../launcher/Launcher.qml")
+                onLoaded: {
+                    item.open = Qt.binding(() => window.asked && root.view === "launcher")
+                    item.top0 = Qt.binding(() => window.roomTop)
+                    item.bottom0 = Qt.binding(() => window.roomBottom)
+                    item.finished.connect(AnsiState.close)
+                    item.forceActiveFocus()
+                }
             }
             Loader {
                 id: leader
@@ -85,8 +92,15 @@ Scope {
                 active: root.held === "gallery"
                 focus: active
                 anchors.fill: parent
-                sourceComponent: AnsiGallery { focus: true; open: window.asked && root.view === "gallery"; top0: window.roomTop; bottom0: window.roomBottom; onFinished: AnsiState.close() }
-                onLoaded: item.forceActiveFocus()
+                source: Qt.resolvedUrl("../gallery/AnsiGallery.qml")
+                onLoaded: {
+                    item.focus = true
+                    item.open = Qt.binding(() => window.asked && root.view === "gallery")
+                    item.top0 = Qt.binding(() => window.roomTop)
+                    item.bottom0 = Qt.binding(() => window.roomBottom)
+                    item.finished.connect(AnsiState.close)
+                    item.forceActiveFocus()
+                }
             }
             Loader {
                 id: pane

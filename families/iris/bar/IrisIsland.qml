@@ -3754,13 +3754,21 @@ Item {
                                 interval: 4000
                                 onTriggered: controlsLoader.kept = true
                             }
-                            onLoaded: controlsLoader.kept = true
+                            onLoaded: {
+                                controlsLoader.kept = true
+                                controlsLoader.item.width = Qt.binding(() => controlsLoader.width)
+                                controlsLoader.item.targetScreen = Qt.binding(() => root.targetScreen)
+                                controlsLoader.item.bodyRadius = Qt.binding(() => chassis.openRadius)
+                                controlsLoader.item.bodyInset = Qt.binding(() => root.padding)
+                                controlsLoader.item.settingsBeside = Qt.binding(() => root.navItems.includes("settings"))
+                            }
                             Layout.fillWidth: true
                             Layout.preferredHeight: item?.implicitHeight ?? 0
                             active: controlsPage.resident || controlsLoader.kept
                             asynchronous: !controlsPage.current
                             visible: active
-                            sourceComponent: IrisQuickPanel { width: controlsLoader.width; targetScreen: root.targetScreen; bodyRadius: chassis.openRadius; bodyInset: root.padding; settingsBeside: root.navItems.includes("settings") }
+                            // By file: the controls and every list behind them compile after the first frame.
+                            source: Qt.resolvedUrl("../control/IrisQuickPanel.qml")
                         }
                     }
                     Page {

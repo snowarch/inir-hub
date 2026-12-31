@@ -266,13 +266,6 @@ Item {
         activeAsync: backdropLoader.wanted && backdropLoader.source !== ""
     }
 
-    LazyLoader {
-        activeAsync: Config.ready && IrisGate.official && GlobalStates.deferredPanelsReady
-            && (Config.options?.enabledPanels ?? []).includes("irisBackground")
-            && (Config.options?.iris?.modules?.desktopWidgets ?? true)
-        component: Background { family: "iris" }
-    }
-
     PanelLoader {
         identifier: "irisOnScreenDisplay"
         extraCondition: (Config.options?.iris?.modules?.osd ?? true)

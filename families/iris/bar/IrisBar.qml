@@ -870,10 +870,12 @@ Scope {
     LazyLoader {
         id: proofLoader
         property string target: ""
-        active: false
-        IrisParts.IrisDesignProof {
-            target: proofLoader.target
-            onDone: result => {
+        // By file: a developer's sheet, it brought the whole lock into what compiles before the first frame.
+        source: proofLoader.target !== "" ? Qt.resolvedUrl("../components/IrisDesignProof.qml") : ""
+        onItemChanged: if (proofLoader.item) proofLoader.item.target = proofLoader.target
+        property Connections finished: Connections {
+            target: proofLoader.item
+            function onDone(result: string): void {
                 console.info("[iris] proof: " + result)
                 proofClose.start()
             }
@@ -1563,7 +1565,8 @@ Scope {
                         && (Config.options?.enabledPanels ?? []).includes("irisPalette")
                         && (Config.options?.iris?.modules?.palette ?? true)
                     asynchronous: true
-                    sourceComponent: IrisPalette { screen: barWindow.screen }
+                    // By file, like everything here that starts closed: its types compile after the first frame.
+                    Component.onCompleted: spotlightLoader.setSource(Qt.resolvedUrl("../palette/IrisPalette.qml"), { screen: barWindow.screen })
                 }
 
                 // Its body stays, so it grows from where the Island rests; its layout is built on open (KeepWarm).
@@ -1574,7 +1577,7 @@ Scope {
                     anchors.margins: IrisFrame.band
                     active: Config.ready && GlobalStates.deferredPanelsReady
                     asynchronous: true
-                    sourceComponent: IrisWallpaperPicker { screen: barWindow.screen }
+                    Component.onCompleted: galleryLoader.setSource(Qt.resolvedUrl("../wallpaper/IrisWallpaperPicker.qml"), { screen: barWindow.screen })
                 }
 
                 // A Place like Spotlight: its host stays, so it grows from where the Island rests; its stage is built on open.
@@ -1604,10 +1607,11 @@ Scope {
                     anchors.fill: parent
                     active: (Config.options?.iris?.dock?.enable ?? true) && GlobalStates.deferredPanelsReady
                     asynchronous: true
-                    sourceComponent: IrisDock {
-                        screen: barWindow.screen
-                        onPieceActivated: (slot, kind, rect) => stage.activate(slot, kind, rect)
-                        onPieceMenuRequested: (slot, kind, rect, menu) => {
+                    Component.onCompleted: dockLoader.setSource(Qt.resolvedUrl("../dock/IrisDock.qml"), { screen: barWindow.screen })
+                    Connections {
+                        target: dockLoader.item
+                        function onPieceActivated(slot: string, kind: string, rect: var): void { stage.activate(slot, kind, rect) }
+                        function onPieceMenuRequested(slot: string, kind: string, rect: var, menu: Item): void {
                             menu.model = stage.pieceMenu(slot, kind, rect)
                             menu.requestOpen()
                         }

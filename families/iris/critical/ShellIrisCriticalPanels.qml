@@ -7,6 +7,7 @@ import qs.modules.iris.background
 import qs.modules.iris.bar
 import qs.modules.iris.frame
 import qs.modules.iris.style
+import qs.modules.shared.background
 
 Item {
     id: root
@@ -20,6 +21,13 @@ Item {
         active: Config.ready && IrisGate.official
             && (Config.options?.enabledPanels ?? []).includes(identifier)
             && extraCondition
+    }
+
+    // The wallpaper is the first thing anyone sees, with desktop widgets on it or without.
+    CriticalPanelLoader {
+        identifier: "irisBackground"
+        extraCondition: Config.options?.iris?.modules?.desktopWidgets ?? true
+        component: Background { family: "iris" }
     }
 
     CriticalPanelLoader {
