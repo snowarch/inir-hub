@@ -1,7 +1,11 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "2.33.198",
+  "version": "2.33.199",
   "changes": {
+    "2.33.199": [
+      "The lock can sleep, restart and shut down: the key at the end of the empty password field opens the session screen",
+      "The Profile widget's Session button works on the lock"
+    ],
     "2.33.198": [
       "The lock reads the wallpaper: its words stay legible on a bright picture"
     ],

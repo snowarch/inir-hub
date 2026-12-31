@@ -1,7 +1,10 @@
 {
     "$schema": "../../schema/hub.schema.json",
-    "version": "2.34.72",
+    "version": "2.34.73",
     "changes": {
+    "2.34.73": [
+        "Esc on the lock cancels a shut down or restart that waits for the password"
+    ],
     "2.34.72": [
       "The lock and widgets with no plate stay legible on a bright wallpaper, in light and dark"
     ],

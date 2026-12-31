@@ -1,7 +1,10 @@
 {
   "$schema": "../../schema/hub.schema.json",
-  "version": "1.0.17",
+  "version": "1.0.18",
   "changes": {
+    "1.0.18": [
+      "The lock's shut down and restart lines come from the texts all families share"
+    ],
     "1.0.17": [
       "Settings opens as a window of the shell itself: sooner, and with no second copy of iNiR in memory",
       "Hovering near the edge of a list no longer scrolls it by itself"
