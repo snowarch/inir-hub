@@ -89,6 +89,10 @@ Item {
         : root.mode === "task" ? Math.max(0, Number(root.island?.task?.progress ?? 0))
         : root.mode === "feedback" && root.levelStyle !== "minimal" ? (root.island?.feedbackValue ?? 0) : 0
 
+    // What runs says its name as it starts; from then on it stands beside the hour with its mark and its figure.
+    readonly property bool speaks: root.island?.activitySpeaks ?? false
+    readonly property real runFigure: root.speaks ? root.figure : IrisStyle.typeLabel
+
     // Welded to the band (the notch) the body hangs square from it: the panel rounds only the far corners.
     readonly property bool welded: root.island?.notch ?? false
     readonly property bool atFoot: root.island?.bottomEdge ?? false
@@ -112,6 +116,7 @@ Item {
     // The time in the figures' face, its separator in the seal's ink.
     component Time: AText {
         property real figureSize: root.figure
+        property color separator: Airisu.sealText
         readonly property string said: String(DateTime.timeDisplay)
         readonly property int colon: said.indexOf(":")
         voice: "figure"
@@ -119,7 +124,7 @@ Item {
         size: figureSize
         color: root.ink
         textFormat: Text.StyledText
-        text: colon < 0 ? said : said.slice(0, colon) + "<font color=\"" + Airisu.sealText + "\">:</font>" + said.slice(colon + 1)
+        text: colon < 0 ? said : said.slice(0, colon) + "<font color=\"" + separator + "\">:</font>" + said.slice(colon + 1)
     }
 
     // The day as a seal (印): the weekday's kanji over the date, in the seal's pigment, square as a hanko is.
@@ -237,7 +242,7 @@ Item {
         }
         Column {
             Layout.fillWidth: true
-            Layout.preferredWidth: Math.max(artist.implicitWidth, track.implicitWidth)
+            Layout.preferredWidth: Math.ceil(Math.max(artist.implicitWidth, track.implicitWidth)) + 2
             Layout.maximumWidth: Math.round(200 * root.d)
             Layout.alignment: Qt.AlignVCenter
             spacing: Math.round(-1 * root.d)
@@ -267,6 +272,7 @@ Item {
 
     Face {
         id: record
+        Time { visible: !root.speaks; Layout.alignment: Qt.AlignVCenter; separator: root.ink }
         // The lamp: the one live mark, on and off at a slow beat.
         Rectangle {
             Layout.preferredWidth: Airisu.u(2)
@@ -284,7 +290,7 @@ Item {
             }
         }
         Gloss {
-            visible: !root.stacks
+            visible: !root.stacks && root.speaks
             text: Translation.tr("Recording")
         }
         Column {
@@ -292,13 +298,13 @@ Item {
             Layout.alignment: Qt.AlignVCenter
             spacing: Math.round(-2 * root.d)
             Ruby {
-                visible: root.stacks
+                visible: root.stacks && root.speaks
                 text: Translation.tr("Recording")
             }
             AText {
                 voice: "figure"
                 lean: Airisu.lean
-                size: root.figure
+                size: root.runFigure
                 color: root.ink
                 text: root.island?.clockText(RecorderStatus.elapsedSeconds) ?? ""
             }
@@ -309,12 +315,13 @@ Item {
     Face {
         id: timer
         readonly property bool paused: root.island?.timerPaused ?? false
+        Time { visible: !root.speaks; Layout.alignment: Qt.AlignVCenter }
         Mark {
             text: timer.paused ? "pause" : (root.island?.timerGlyph ?? "timer")
             color: timer.paused ? root.inkSecond : root.ink
         }
         Gloss {
-            visible: !root.stacks
+            visible: !root.stacks && root.speaks
             text: root.island?.timerLabel ?? ""
         }
         Column {
@@ -322,13 +329,13 @@ Item {
             Layout.alignment: Qt.AlignVCenter
             spacing: Math.round(-2 * root.d)
             Ruby {
-                visible: root.stacks
+                visible: root.stacks && root.speaks
                 text: root.island?.timerLabel ?? ""
             }
             AText {
                 voice: "figure"
                 lean: Airisu.lean
-                size: root.figure
+                size: root.runFigure
                 color: timer.paused ? root.inkSecond : Airisu.sealText
                 text: root.island?.clockText(root.island?.timerSeconds ?? 0) ?? ""
             }
@@ -338,10 +345,12 @@ Item {
 
     Face {
         id: task
+        Time { visible: !root.speaks; Layout.alignment: Qt.AlignVCenter }
         Mark { text: String(root.island?.task?.glyph ?? "bolt") }
         Column {
+            visible: root.speaks
             Layout.fillWidth: true
-            Layout.preferredWidth: Math.max(taskDetail.implicitWidth, taskTitle.implicitWidth)
+            Layout.preferredWidth: Math.ceil(Math.max(taskDetail.implicitWidth, taskTitle.implicitWidth)) + 2
             Layout.maximumWidth: Math.round(200 * root.d)
             Layout.alignment: Qt.AlignVCenter
             spacing: Math.round(-1 * root.d)
@@ -364,7 +373,7 @@ Item {
         AText {
             voice: "figure"
             lean: Airisu.lean
-            size: root.figure
+            size: root.runFigure
             color: root.ink
             text: Number(root.island?.task?.progress ?? -1) >= 0 ? (root.island?.percentOf(root.island?.task) ?? "") + "%"
                 : (root.island?.elapsedOf(root.island?.task) ?? "")
